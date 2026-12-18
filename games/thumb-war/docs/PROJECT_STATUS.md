@@ -5,7 +5,7 @@
   - Pure, integer-only 60 Hz `step(state, in1, in2)`: state machine, 8 moves with frame data, cancels / upgrade / buffer / fumble, clash and parry, pin / kick-out / reversal / Grit, 30 s clock phases, Grip regen, stall rule, 22 event types, replays, Bo1 / Bo3 match layer. Every tunable is in `packages/sim/src/config.ts`.
   - Four bots (Coach, Hustler, Lightning, Professor) on the same 1-byte inputs with reaction-delayed perception.
   - Balance CLI: 20,000 bouts in ~4 s; report in `docs/balance/BALANCE-REPORT.md`.
-- **Gate evidence:** §16.1: 83 Vitest tests (51 sim rules + 4 property tests, 10 bot / match, 22 golden); §16.2: 21 golden replays identical in Node, Chromium and WebKit (Playwright); balance draft: median 22.7 s, finish variety OK, Trap Artist fails the style gate (42–45%).
+- **Gate evidence:** §16.1: 83 Vitest tests (47 sim rules + 4 property tests, 10 bot / match, 22 golden); §16.2: 21 golden replays identical in Node, Chromium and WebKit (Playwright); balance draft: median 22.7 s, finish variety OK, Trap Artist fails the style gate (42–45%).
 - **Blocked on the CD:** D8 (Parry timing) and D9 (late-bout Grip), see `DECISIONS.md`. D5 (Cloudflare account) before P2 previews; D6 before P4.
 - **Waiting on local research** (no `local/*` branch yet): G1 base arrangement / distance / surface, B1 reach, A1 frame data, C1 pin and kick-out timing. Numbers marked `[VERIFY]` in `config.ts` (`RESEARCH_TODO`).
 - **Next (cloud):** P2 Feel: input recognizer, renderer with stand-in hands, vs-AI mode, preview deploy; tuning pass 2 (bimodal bout length, Trap Artist, slip-refill exploit, Flank's role, Professor bot v2).
