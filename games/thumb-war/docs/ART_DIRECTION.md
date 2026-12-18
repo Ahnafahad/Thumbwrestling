@@ -48,7 +48,7 @@ Chunky, rounded fingers that touch but stay **separated by ink**. The thumb is t
 - Arena: toon ramp; the bokeh and crowd may be soft. That is where the "painted" depth comes from.
 
 ## 8. Camera & composition
-Player-selectable (D1). Eight presets are being evaluated in the look-dev scene: Over-the-Knuckle (A, default), High Knuckle, Top-Down, Three-Quarter, Low Over-the-Shoulder, Ringside Broadcast, Side Profile (B) and Hero Low Angle. The final shortlist is a CD call (see DECISIONS.md). Gameplay cameras must keep both tips and their contact discs in frame. Hero and broadcast angles suit intros, replays and the win screen.
+Decided (D1 + D7): **Side Profile is the default play camera**; Over-the-Knuckle is the selectable alternative; **Hero Low Angle** and **Ringside Broadcast** are for the chant intro, replays and the win screen only. Gameplay cameras keep both tips and their contact discs in frame. In Side Profile your hand is on the left (right in left-hand mode). Hands must read well in profile: the side silhouette of the fist and the thumb's bend are the hero shapes.
 
 ## 9. UI/HUD
 Inter Display Black for titles; the gold-on-dark title plate from the board. Rounded pill buttons. HUD sits outside the fight zone and respects safe areas.

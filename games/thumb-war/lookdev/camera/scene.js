@@ -309,13 +309,13 @@ function animate(t) {
 // ---------- camera presets (D1 exploration) ----------
 // yaw 0 = behind your own hand looking at the opponent; pitch in degrees above horizontal.
 export const PRESETS = [
-  { id: 'knuckle', name: 'Over-the-Knuckle', yaw: 0, pitch: 48, dist: 0.6, look: [0, 0.12, 0.02], fov: 34, note: 'A, current default' },
+  { id: 'knuckle', name: 'Over-the-Knuckle', yaw: 0, pitch: 48, dist: 0.6, look: [0, 0.12, 0.02], fov: 34, note: 'A, alternative' },
   { id: 'high', name: 'High Knuckle', yaw: 0, pitch: 66, dist: 0.6, look: [0, 0.1, 0.02], fov: 34 },
   { id: 'top', name: 'Top-Down', yaw: 0, pitch: 88, dist: 0.62, look: [0, 0.08, 0.0], fov: 34 },
   { id: 'threeq', name: 'Three-Quarter', yaw: 35, pitch: 32, dist: 0.6, look: [0, 0.12, 0.0], fov: 34 },
   { id: 'shoulder', name: 'Low Over-the-Shoulder', yaw: 16, pitch: 16, dist: 0.44, look: [0, 0.15, 0.04], fov: 40 },
   { id: 'broadcast', name: 'Ringside Broadcast', yaw: 118, pitch: 22, dist: 0.85, look: [0, 0.11, 0.0], fov: 30 },
-  { id: 'side', name: 'Side Profile', yaw: 90, pitch: 8, dist: 0.7, look: [0, 0.13, 0.0], fov: 30, note: 'B' },
+  { id: 'side', name: 'Side Profile', yaw: 90, pitch: 8, dist: 0.7, look: [0, 0.13, 0.0], fov: 30, note: 'B, default' },
   { id: 'hero', name: 'Hero Low Angle', yaw: -30, pitch: 5, dist: 0.38, look: [0, 0.16, 0.0], fov: 44 },
 ];
 const camera = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, 0.01, 20);
@@ -349,7 +349,7 @@ if (!STILL) {
   ui.querySelector('#pause').addEventListener('click', (e) => { paused = !paused; e.target.textContent = paused ? 'Play' : 'Pause'; });
   ui.querySelector('#mask').addEventListener('click', (e) => { MASKS = !MASKS; e.target.textContent = `Masks: ${MASKS ? 'on' : 'off'}`; });
 }
-goTo(q.get('cam') || 'knuckle', true);
+goTo(q.get('cam') || 'side', true);
 
 if (STILL) {
   animate(Number(q.get('t') || 1.5));

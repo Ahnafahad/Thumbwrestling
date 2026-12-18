@@ -4,7 +4,7 @@
 > simulation rules, technical architecture, content specs, quality gates and build order in one
 > document. Everything else (code, assets, research) traces back to a section here.
 >
-> **Status:** `DRAFT v1.2 — D1–D4 decided; D5 deferred; D6, D7 open`
+> **Status:** `DRAFT v1.3 — D1–D4, D7 decided; D5 deferred; D6 open`
 > **Creative Director:** project owner. **Lead developer:** Claude (cloud session).
 > **Supersedes:** [`reference/blueprint-v0.md`](reference/blueprint-v0.md) (brainstorm, kept for history).
 > **Companion:** [`01-LOCAL-WORK-ORDER.md`](01-LOCAL-WORK-ORDER.md) — the work the local machine does (video analysis, Blender, asset generation).
@@ -247,11 +247,11 @@ Desktop and accessibility input: **WASD/arrows** = direction, **hold Shift** = l
 ## 6. Camera & presentation
 
 ### 6.1 Camera angle — `DECIDED D1`: **player-selectable**, both A and B ship
-The camera is a player setting (Settings → Camera, also offered once in onboarding). Default: **A**. Each player picks their own camera; it is never synced online and never affects the sim (presentation-only, C4).
+The camera is a player setting (Settings → Camera, also offered once in onboarding). **Default: B Side Profile** (D7). A Over-the-Knuckle is the alternative. Each player picks their own camera; it is never synced online and never affects the sim (presentation-only, C4).
 Exact preset framings are still being explored (see §12.1 look-dev); A and B below are the two families.
-- **A (recommended):** portrait view from behind and above your own hand, about 50° pitch. Your thumb at the bottom, the opponent's at the top, like looking down at a real thumb war.
+- **A (selectable alternative):** portrait view from behind and above your own hand, about 50° pitch. Your thumb at the bottom, the opponent's at the top, like looking down at a real thumb war.
   *Why:* matches real thumb wrestling; **swipe up = toward the opponent** is literal; portrait fits one-handed phone use; height (who's on top) reads through scale, shadow and occlusion.
-- **B:** side-profile 2.5D, like Street Fighter. Works best in landscape; in portrait it frames wider. Trade-offs: "up" no longer means "toward the opponent", and lateral flanks read less clearly.
+- **B (default):** side-profile 2.5D, like Street Fighter. Portrait stays the primary orientation (pillar: one-handed); B frames wider in portrait and fills the screen in landscape. Onboarding teaches B's swipe mapping first. Trade-offs: "up" no longer means "toward the opponent", and lateral flanks read less clearly.
 
 **Input is view-relative** (§5.1): the recognizer maps screen swipes to sim directions per camera, so the 1-byte input stays camera-independent.
 
@@ -463,7 +463,7 @@ No third-party analytics. Optional anonymous aggregate funnel counters stored in
 | ~~D1~~ | Camera | **DECIDED:** player-selectable, A and B (§6.1); preset framings still being explored | — |
 | ~~D2~~ | Match format | **DECIDED:** player-selectable, Bo1 or Bo3 (§4.9) | — |
 | ~~D3~~ | Art direction | **DECIDED:** Inked Comic × Title Bout (ART_DIRECTION.md) | — |
-| **D7** | Which camera presets ship (D1 allows several) | Over-the-Knuckle (default) + Side Profile for play; Hero and Broadcast for intros and replays | final camera code (P2) |
+| ~~D7~~ | Camera presets that ship | **DECIDED:** Side Profile = default play camera; Over-the-Knuckle = selectable alternative; Hero Low Angle + Ringside Broadcast = intros, replays, win screen only | — |
 | ~~D4~~ | Name | **DECIDED:** "Thumb War". Trademark check before public launch | — |
 | D5 | Cloudflare account | **DEFERRED** by the CD: create the free account later, needed at P2 for previews | public previews, TURN |
 | **D6** | Real-money monetization at 1.0 | **none** | economy |
@@ -542,4 +542,5 @@ Which local analysis job (work order) feeds which section of this bible:
 | 2026-12-18 | D3 | Realistic look rejected; direction is "slightly cartoon". Three mood-board options produced | CD (narrowed) |
 | 2026-12-18 | D3 | Art direction: mood-board options 1 + 3 mixed ("Inked Comic × Title Bout"); ART_DIRECTION.md written | CD |
 | 2026-12-18 | D4 | Name: "Thumb War" | CD |
+| 2026-12-18 | D7 | Side Profile is the default play camera; Over-the-Knuckle selectable; Hero + Broadcast for intros/replays | CD |
 | 2026-12-18 | D5 | Cloudflare account deferred to later (needed by P2) | CD |
