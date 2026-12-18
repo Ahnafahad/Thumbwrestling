@@ -1,0 +1,27 @@
+{
+  "name": "studio-template-2d-phaser",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 4171",
+    "build": "vite build && node scripts/check-prod-build.mjs dist",
+    "build:test": "vite build --mode test --outDir dist-test",
+    "preview": "vite preview --port 4171",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "playtest": "npm run build:test && playwright test",
+    "verify": "npm run typecheck && npm test && npm run build && npm run playtest"
+  },
+  "dependencies": {
+    "phaser": "4.3.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "^22.20.8",
+    "fast-check": "^5.0.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

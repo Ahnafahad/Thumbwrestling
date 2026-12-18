@@ -1,0 +1,99 @@
+{
+  "$comment": "Pinned upstream skill sources. Edit commits here, then run scripts/install-skills.sh --force. Every entry was security-reviewed at the pinned commit (see docs/SKILL_INVENTORY.md).",
+  "sources": [
+    {
+      "id": "gamedev",
+      "repo": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills",
+      "commit": "47ad654288b1dfa9056d8109af64e0e337e9e4d9",
+      "license": "Apache-2.0",
+      "include": [
+        "router",
+        "skills/disciplines/*",
+        "skills/genres/*",
+        "skills/web-engines/*",
+        "skills/workflows/game-docs",
+        "skills/workflows/game-jam",
+        "skills/workflows/game-loop",
+        "skills/workflows/itch-publish",
+        "skills/workflows/prototype-fast"
+      ],
+      "rename": { "router": "gamedev-router" },
+      "excluded_reason": "Godot/Unity/Unreal/Roblox/Bevy/Defold/LOVE/pygame/Ebitengine skills: this studio targets browser games. steam-publish: needs paid Steamworks account."
+    },
+    {
+      "id": "threejs-game",
+      "repo": "https://github.com/majidmanzarpour/threejs-game-skills",
+      "commit": "def2d5b2525bde4cfc1a4f4be33049f7a09c60c9",
+      "license": "MIT",
+      "include": [
+        "skills/threejs-game-director",
+        "skills/threejs-gameplay-systems",
+        "skills/threejs-aaa-graphics-builder",
+        "skills/threejs-aaa-vfx-builder",
+        "skills/threejs-game-ui-designer",
+        "skills/threejs-debug-profiler",
+        "skills/threejs-qa-release"
+      ],
+      "excluded_reason": "threejs-3d-generator (Tripo API), threejs-image-generator (Gemini API), threejs-audio-generator (ElevenLabs API) require paid API keys."
+    },
+    {
+      "id": "threejs-graphics",
+      "repo": "https://github.com/scottstts/Threejs-Awesome-Graphics-Agent-Skills",
+      "commit": "9384ecd3073733427b21748eb07d10b288142392",
+      "license": "MIT",
+      "include": ["skills/*"],
+      "strip_files_larger_than_kb": 200,
+      "strip_note": "Large example textures/LUTs (~71 MB) are not committed. Run scripts/install-skills.sh --heavy-assets to restore them into the working tree when an example needs them."
+    },
+    {
+      "id": "threejs-technical",
+      "repo": "https://github.com/cesartevisual/threejs-skills",
+      "commit": "b7d31cb4a05806ace4143fb33f840e51fc871827",
+      "license": "MIT",
+      "include": ["skills/*"]
+    },
+    {
+      "id": "anthropic",
+      "repo": "https://github.com/anthropics/skills",
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "license": "Apache-2.0 (per-skill LICENSE.txt)",
+      "include": [
+        "skills/webapp-testing",
+        "skills/canvas-design",
+        "skills/algorithmic-art",
+        "skills/mcp-builder",
+        "skills/web-artifacts-builder",
+        "skills/theme-factory"
+      ],
+      "excluded_reason": "frontend-design: provided by the frontend-design marketplace plugin (use --fallback to vendor). skill-creator: already provided account-wide as anthropic-skills:skill-creator."
+    }
+  ],
+  "optional": [
+    {
+      "id": "superpowers",
+      "flag": "--fallback",
+      "repo": "https://github.com/obra/superpowers",
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "license": "MIT",
+      "include": ["skills/*"],
+      "note": "Preferred install is the Superpowers marketplace plugin. Vendor only if the plugin is unavailable, otherwise skills appear twice."
+    },
+    {
+      "id": "frontend-design",
+      "flag": "--fallback",
+      "repo": "https://github.com/anthropics/skills",
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "license": "Apache-2.0",
+      "include": ["skills/frontend-design"]
+    },
+    {
+      "id": "threejs-specialist",
+      "flag": "--specialist",
+      "repo": "https://github.com/wolffe/three.js-skills",
+      "commit": "b4ad4ad9a7e2f7958f3ef9ba8b3f39ebf0939ff6",
+      "license": "MIT",
+      "include": ["skills/*/*"],
+      "note": "Opinionated WebGPU/TSL specialist pack (terrain, water, weather, vehicles, megacity). Install per game, not studio-wide, so it does not dictate rendering architecture."
+    }
+  ]
+}

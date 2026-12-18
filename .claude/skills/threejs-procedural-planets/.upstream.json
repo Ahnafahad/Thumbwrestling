@@ -1,0 +1,9 @@
+{
+  "source": "threejs-graphics",
+  "repo": "https://github.com/scottstts/Threejs-Awesome-Graphics-Agent-Skills",
+  "commit": "9384ecd3073733427b21748eb07d10b288142392",
+  "path": "skills/threejs-procedural-planets",
+  "license": "MIT",
+  "upstream_name": "threejs-procedural-planets",
+  "stripped_large_files": 0
+}

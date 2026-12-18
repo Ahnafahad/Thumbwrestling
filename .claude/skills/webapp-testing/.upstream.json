@@ -1,0 +1,9 @@
+{
+  "source": "anthropic",
+  "repo": "https://github.com/anthropics/skills",
+  "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+  "path": "skills/webapp-testing",
+  "license": "Apache-2.0 (per-skill LICENSE.txt)",
+  "upstream_name": "webapp-testing",
+  "stripped_large_files": 0
+}

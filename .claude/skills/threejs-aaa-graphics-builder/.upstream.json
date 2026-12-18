@@ -1,0 +1,9 @@
+{
+  "source": "threejs-game",
+  "repo": "https://github.com/majidmanzarpour/threejs-game-skills",
+  "commit": "def2d5b2525bde4cfc1a4f4be33049f7a09c60c9",
+  "path": "skills/threejs-aaa-graphics-builder",
+  "license": "MIT",
+  "upstream_name": "threejs-aaa-graphics-builder",
+  "stripped_large_files": 0
+}

@@ -1,0 +1,9 @@
+{
+  "source": "gamedev",
+  "repo": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills",
+  "commit": "47ad654288b1dfa9056d8109af64e0e337e9e4d9",
+  "path": "skills/genres/tower-defense",
+  "license": "Apache-2.0",
+  "upstream_name": "tower-defense",
+  "stripped_large_files": 0
+}

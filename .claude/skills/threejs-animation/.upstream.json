@@ -1,0 +1,9 @@
+{
+  "source": "threejs-technical",
+  "repo": "https://github.com/cesartevisual/threejs-skills",
+  "commit": "b7d31cb4a05806ace4143fb33f840e51fc871827",
+  "path": "skills/threejs-animation",
+  "license": "MIT",
+  "upstream_name": "threejs-animation",
+  "stripped_large_files": 0
+}
