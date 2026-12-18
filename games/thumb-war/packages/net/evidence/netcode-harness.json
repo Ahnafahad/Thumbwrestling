@@ -1,0 +1,74 @@
+{
+  "simVersion": "mock-1",
+  "baseSeed": 1,
+  "bouts": 1000,
+  "passed": 1000,
+  "desyncs": 0,
+  "failures": [],
+  "rollbackHistogram": [
+    1884919,
+    37477,
+    45988,
+    34206,
+    16396,
+    4049,
+    861,
+    710,
+    840
+  ],
+  "totalTicks": 2025446,
+  "framesResimulated": 334756,
+  "stallTicks": 14352,
+  "syncSkips": 2347,
+  "maxPredicted": 8,
+  "checksumsCompared": 65559,
+  "avgPacketBytes": 42.98518844738393,
+  "byRtt": [
+    {
+      "label": "20–60 ms",
+      "bouts": 222,
+      "avgRollbackPerTick": 0.0478329768725274,
+      "stallPct": 0,
+      "p99Depth": 1,
+      "desyncs": 0
+    },
+    {
+      "label": "60–100 ms",
+      "bouts": 194,
+      "avgRollbackPerTick": 0.11967502271633973,
+      "stallPct": 0.00025452481489682835,
+      "p99Depth": 2,
+      "desyncs": 0
+    },
+    {
+      "label": "100–140 ms",
+      "bouts": 222,
+      "avgRollbackPerTick": 0.16293581992020142,
+      "stallPct": 0.04817353176665277,
+      "p99Depth": 3,
+      "desyncs": 0
+    },
+    {
+      "label": "140–180 ms",
+      "bouts": 248,
+      "avgRollbackPerTick": 0.24142110596697597,
+      "stallPct": 0.7856617720110477,
+      "p99Depth": 4,
+      "desyncs": 0
+    },
+    {
+      "label": "180–200 ms",
+      "bouts": 114,
+      "avgRollbackPerTick": 0.3116845803241436,
+      "stallPct": 4.432052169446222,
+      "p99Depth": 5,
+      "desyncs": 0
+    }
+  ],
+  "finalDelayCounts": {
+    "3f": 1086,
+    "2f": 838,
+    "1f": 76
+  },
+  "wallMs": 8447
+}
