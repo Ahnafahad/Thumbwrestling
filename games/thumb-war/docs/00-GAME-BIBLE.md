@@ -4,7 +4,7 @@
 > simulation rules, technical architecture, content specs, quality gates and build order in one
 > document. Everything else (code, assets, research) traces back to a section here.
 >
-> **Status:** `DRAFT v1.0 — design lock pending Creative Director sign-off on §17 Open Decisions`
+> **Status:** `DRAFT v1.1 — D1, D2, D4 decided; D3 art direction down to 3 mood-board options; D5 deferred; D6 open`
 > **Creative Director:** project owner. **Lead developer:** Claude (cloud session).
 > **Supersedes:** [`reference/blueprint-v0.md`](reference/blueprint-v0.md) (brainstorm, kept for history).
 > **Companion:** [`01-LOCAL-WORK-ORDER.md`](01-LOCAL-WORK-ORDER.md) — the work the local machine does (video analysis, Blender, asset generation).
@@ -207,8 +207,12 @@ This is the core "fast and slow" mind game: Jabs are too fast to react to and mu
 - **Fumble:** a swipe that arrives while the buffer is already full costs 3 Grip and replaces the buffered swipe. Mashing drains you into **Slipped** (0 Grip → 60 f lockout, only Tuck allowed, first 30 f vulnerable).
 - **Stall rule:** 3 Retreats without your tip crossing the center line triggers a **Slip Warning**: Grip regen becomes −5/s until you cross center.
 
-### 4.9 Winning a match
-`OPEN D2`: **(A, recommended)** best-of-3 bouts (≈ 1–1.5 min per match) or **(B)** single bout. Between bouts: 1.5 s reset with a replay of the finishing moment.
+### 4.9 Winning a match — `DECIDED D2`: **player-selectable**, single bout or best-of-3
+Format is a match setting: **Bo1** (≈ 30 s) or **Bo3** (≈ 1–1.5 min). Between bouts in Bo3: 1.5 s reset with a replay of the finishing moment.
+- **vs AI:** the player picks. **Challenge a Friend:** the challenger picks; it travels in the link (`/f/<room>?fmt=1|3`) and is shown before accepting.
+- **Quick Match:** preference Bo1 / Bo3 / **Any (default)**. Two queues; *Any* joins both. After 10 s with no match, the player is offered the other format (C18 bot offer still applies at 20 s).
+- **Trophies** `[TUNE]`: Bo1 win +18 / loss −12; Bo3 win +30 / loss −20, so neither format is a faster way to farm trophies.
+- The sim stays per-bout. The match layer counts bouts. Replays and the server verifier carry `format`.
 
 ### 4.10 Events emitted by the sim
 `moveStart, hitNudge, hitPress, clashEven, parry, whiff, slip, pinRingOn/Off, pinLanded, beat, kickOut, reversal, gritReady, gritUsed, phaseChange, bell, boutEnd`, each stamped `(frame, player)`. Presentation de-duplicates by `(frame, type, player)` so rollbacks never double-fire effects.
@@ -242,10 +246,22 @@ Desktop and accessibility input: **WASD/arrows** = direction, **hold Shift** = l
 
 ## 6. Camera & presentation
 
-### 6.1 Camera angle — `OPEN D1`, **recommended: Option A "Over-the-Knuckle"**
+### 6.1 Camera angle — `DECIDED D1`: **player-selectable**, both A and B ship
+The camera is a player setting (Settings → Camera, also offered once in onboarding). Default: **A**. Each player picks their own camera; it is never synced online and never affects the sim (presentation-only, C4).
+Exact preset framings are still being explored (see §12.1 look-dev); A and B below are the two families.
 - **A (recommended):** portrait view from behind and above your own hand, about 50° pitch. Your thumb at the bottom, the opponent's at the top, like looking down at a real thumb war.
   *Why:* matches real thumb wrestling; **swipe up = toward the opponent** is literal; portrait fits one-handed phone use; height (who's on top) reads through scale, shadow and occlusion.
-- **B:** side-profile 2.5D, like Street Fighter. *Against:* needs landscape (two hands to hold the phone), makes "up" mean "jump" instead of "forward", and hides lateral flanks.
+- **B:** side-profile 2.5D, like Street Fighter. Works best in landscape; in portrait it frames wider. Trade-offs: "up" no longer means "toward the opponent", and lateral flanks read less clearly.
+
+**Input is view-relative** (§5.1): the recognizer maps screen swipes to sim directions per camera, so the 1-byte input stays camera-independent.
+
+| Sim action | Camera A swipe | Camera B swipe (you on the left) |
+|---|---|---|
+| Toward the opponent (Jab / Lunge) | up | right |
+| Away from the opponent (Tuck / Retreat) | down | left |
+| Lateral step (Step / Flank L-R) | left / right | up = far side, down = near side |
+
+Left-hand mode mirrors B (you on the right, toward = left). Quality gate addition (§16): both cameras get playtest screenshots, onboarding is completed in both, and readability must pass in both. Bots and balance are unaffected.
 
 ### 6.2 Dynamic camera (presentation only)
 Gentle follow of the contact midpoint. Push-in on Pin. Short dutch tilt and kick on a Parry. Slow orbit and zoom on the bout winner. Never moves during the first 4 f after any input, to protect readability.
@@ -303,9 +319,9 @@ Mapping these archetypes to Laugh's theory of player types is `[VERIFY:D5]`. Dif
 
 **Challenge a Friend:** tap → link generated (`/f/<room>`) → native share sheet. Opening the link drops the friend straight into the chant intro: no account, no menus.
 
-**Quick Match:** trophy-band matchmaking (±150, widening by 50 every 5 s). After 20 s it offers "Fight a bot while you wait" without leaving the queue (C18).
+**Quick Match:** trophy-band matchmaking (±150, widening by 50 every 5 s), per format queue (Bo1 / Bo3 / Any, §4.9). After 20 s it offers "Fight a bot while you wait" without leaving the queue (C18).
 
-**Settings:** sound / music / announcer volumes, haptics (where supported), left-hand mode, reduced motion, coaching bar on/off, show input trail.
+**Settings:** camera (A / B), default match format, sound / music / announcer volumes, haptics (where supported), left-hand mode, reduced motion, coaching bar on/off, show input trail.
 
 ---
 
@@ -322,7 +338,7 @@ Mapping these archetypes to Laugh's theory of player types is `[VERIFY:D5]`. Dif
 ## 11. Progression, economy, cosmetics, styles
 
 ### 11.1 Trophies
-Win +30, loss −20 `[TUNE]`. Losses can't drop you below a Trophy Road tier floor in the first 3 tiers (beginner protection). Trophy Road milestones every 100 grant coins, cosmetics and style unlocks.
+Bo3 win +30, loss −20; Bo1 win +18, loss −12 `[TUNE]` (§4.9). Losses can't drop you below a Trophy Road tier floor in the first 3 tiers (beginner protection). Trophy Road milestones every 100 grant coins, cosmetics and style unlocks.
 
 ### 11.2 Grip Coins (earn-only)
 Win 20, loss 8, first win of the day +50 `[TUNE]`. Shop prices 100–800. **No real-money purchases at 1.0** (C19).
@@ -342,9 +358,12 @@ Launch set ≈ 24 items `[TUNE]`: knuckle wraps (6), thumb-tip masks incl. mini 
 
 ## 12. Art & audio direction
 
-### 12.1 Direction — `OPEN D3`, recommended: **"Tabletop Title Bout"**
+### 12.1 Direction — `OPEN D3` (narrowed): **slightly cartoon, not realistic**
+CD direction (2026-12-18): no realism. Slightly cartoonish, animated, not mechanical. Blend three CD references: **R1** line-art hand (how much detail: creases, nail, knuckles), **R2** cartoon thumbs-up (soft cartoon shading/texture), **R3** a thumb-wrestling game (masks on thumbs, ring, crowd; its execution is the "too amateur" floor). Three options are on the mood board ([`../lookdev/moodboard/out/contact-sheet.png`](../lookdev/moodboard/out/contact-sheet.png)): **1 Inked Comic**, **2 Soft Vinyl Toy**, **3 Painted Title Bout**. The CD picks one (or a mix). That choice locks the rig contract (§12.4) and unblocks the local asset work.
+
+*Earlier proposal, kept for history:*
 Stylized, chunky, soft-vinyl / clay hands with warm subsurface tint. The two interlocked hands sit **inside a miniature wrestling ring** (ropes, turnbuckles, canvas) under a single hot overhead spotlight, with a dark bokeh crowd. Playful, readable at thumbnail size, and cosmetics pop on it.
-*Alternative:* realistic hands. *Against:* uncanny at small sizes, harder to make cosmetics charming, much heavier asset work.
+*Realistic hands:* **rejected by the CD** after look-dev (they read as mechanical and mannequin-like).
 
 ### 12.2 Palette and lighting
 Warm key spotlight (3200 K feel), cool rim from the crowd side, teal/coral team rims, ACES-like tone mapping, subtle bloom on VFX only.
@@ -438,11 +457,11 @@ No third-party analytics. Optional anonymous aggregate funnel counters stored in
 
 | ID | Decision | Recommendation | Blocks |
 |---|---|---|---|
-| **D1** | Camera: A Over-the-Knuckle vs B Side-Profile | **A** | rig contract, renderer, controls |
-| **D2** | Match = best-of-3 bouts vs single bout | **Best-of-3** | trophies, flow, session length |
-| **D3** | Art direction: Tabletop Title Bout (stylized) vs realistic | **Stylized** | all asset work on the local machine |
-| **D4** | Final name (trademark check) | keep "Thumb War" as working title | store/PWA name, logo |
-| **D5** | Cloudflare account for preview + launch hosting | create free account when Phase 2 starts | public previews, TURN |
+| ~~D1~~ | Camera | **DECIDED:** player-selectable, A and B (§6.1); preset framings still being explored | — |
+| ~~D2~~ | Match format | **DECIDED:** player-selectable, Bo1 or Bo3 (§4.9) | — |
+| **D3** | Art direction: pick mood-board option 1, 2 or 3 (realism rejected) | **Option 1 Inked Comic** (most readable, cheapest), with Option 3's arena light | all asset work on the local machine |
+| ~~D4~~ | Name | **DECIDED:** "Thumb War". Trademark check before public launch | — |
+| D5 | Cloudflare account | **DEFERRED** by the CD: create the free account later, needed at P2 for previews | public previews, TURN |
 | **D6** | Real-money monetization at 1.0 | **none** | economy |
 
 ---
@@ -514,4 +533,8 @@ Which local analysis job (work order) feeds which section of this bible:
 |---|---|---|---|
 | 2026-12-18 | C1–C22 | Challenge review of blueprint v0 (§2) recorded as PROPOSED | Lead dev |
 | 2026-12-18 | — | Real-time + rollback, 30 s cap, mobile browser, $0 budget | LOCKED (from v0, CD) |
-| — | D1–D6 | awaiting CD | — |
+| 2026-12-18 | D1 | Camera is player-selectable: A (Over-the-Knuckle, default) and B (Side-Profile); view-relative input | CD |
+| 2026-12-18 | D2 | Match format is player-selectable: Bo1 or Bo3; trophies scaled per format | CD |
+| 2026-12-18 | D3 | Realistic look rejected; direction is "slightly cartoon". Three mood-board options produced | CD (narrowed) |
+| 2026-12-18 | D4 | Name: "Thumb War" | CD |
+| 2026-12-18 | D5 | Cloudflare account deferred to later (needed by P2) | CD |

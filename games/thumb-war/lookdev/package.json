@@ -1,0 +1,12 @@
+{
+  "name": "thumb-war-lookdev",
+  "private": true,
+  "description": "Art-direction look-dev for Thumb War (decision aids, not game code).",
+  "type": "module",
+  "scripts": {
+    "moodboard": "node moodboard/board.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  }
+}
