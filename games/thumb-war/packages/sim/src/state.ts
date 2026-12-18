@@ -112,10 +112,10 @@ function makeThumb(side: 1 | -1, style: StyleId, grit: number, gritUsed: boolean
   const baseY = -side * w.baseY;
   const max = g(mods.maxGrip);
   return {
-    x: w.baseX * -side,
+    x: -side * w.baseX + 0,
     y: baseY + side * w.restReach,
     h: w.restHeight,
-    baseX: w.baseX * -side,
+    baseX: -side * w.baseX + 0,
     baseY,
     side,
     state: S.neutral,

@@ -62,7 +62,8 @@ function clampTip(t: Thumb): void {
   const dy = t.y - t.baseY;
   const d2 = dx * dx + dy * dy;
   if (d2 > W.reach * W.reach) {
-    const d = isqrt(d2);
+    const r = isqrt(d2);
+    const d = r * r === d2 ? r : r + 1; // ceil(sqrt): truncation can then only land inside the disc
     t.x = t.baseX + idiv(dx * W.reach, d);
     t.y = t.baseY + idiv(dy * W.reach, d);
   }
@@ -481,7 +482,8 @@ function moveTip(b: Bout, i: number): void {
   t.h = approach(t.h, targetHeight(t), W.heightRate);
 }
 
-function contactR(target: Thumb): number {
+/** Contact radius against `target` (smaller while it Tucks, §4.3). */
+export function contactR(target: Thumb): number {
   const tucked = (target.state === S.active && target.move === M.tuck) || target.slipTuck > 0;
   return W.contactR + (tucked ? W.tuckContactBonus : 0);
 }
@@ -517,8 +519,10 @@ function interactions(b: Bout, pinDue: boolean[], ev: SimEvent[] | null): void {
         emit(ev, F, 'clashEven', 0);
         emit(ev, F, 'clashEven', 1);
         if (sudden) {
-          if (a.grip <= c.grip) a.grip = 0;
-          if (c.grip <= a.grip) c.grip = 0;
+          const ga = a.grip;
+          const gc = c.grip;
+          if (ga <= gc) a.grip = 0;
+          if (gc <= ga) c.grip = 0;
         }
       } else {
         const w = d > 0 ? 1 : 0; // the later side met the attack: it wins

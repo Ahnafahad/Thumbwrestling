@@ -2,7 +2,7 @@
 // product stays under 2^53, so IEEE doubles compute them exactly and identically on every JS engine.
 
 /** Truncating integer division (same as C). */
-export const idiv = (a: number, b: number): number => Math.trunc(a / b);
+export const idiv = (a: number, b: number): number => Math.trunc(a / b) + 0; // + 0 folds -0 into 0
 
 /** floor(sqrt(n)) for 0 ≤ n < 2^53, by integer Newton iteration (no Math.sqrt in the sim). */
 export function isqrt(n: number): number {
