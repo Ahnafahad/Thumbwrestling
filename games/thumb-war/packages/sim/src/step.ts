@@ -246,9 +246,10 @@ function intake(b: Bout, i: number, byteIn: number, pre: Pre, ev: SimEvent[] | n
     return;
   }
 
-  const pinnable = pre.canPin && (t.state === S.neutral || t.state === S.active);
+  const free = t.state === S.neutral || t.state === S.active;
   if ((inp.tap && inp.dir === Dir.none) || (inp.dir === Dir.down && pre.canPin)) {
-    if (pinnable) startPin(b, i, ev);
+    if (pre.canPin && free) startPin(b, i, ev);
+    else if (inp.tap && !free) bufferInput(b, i, byte, ev); // buffered like a swipe: fires if the ring is lit then
     return; // a tap with no ring lit does nothing
   }
   if (inp.dir === Dir.none || inp.dir > Dir.right) return;
@@ -618,7 +619,7 @@ function upkeep(b: Bout, ev: SimEvent[] | null): void {
     const pinnedish = t.state === S.pinned || t.state === S.pinning;
     if (!pinnedish && t.state !== S.slipped) {
       if (t.stallWarn) t.grip -= CONFIG.grip.stallDrainPerFrame;
-      else if (b.phase === Phase.opening && F - t.lastSpend >= K.regenDelay) t.grip += K.regenPerFrame;
+      else if (F - t.lastSpend >= K.regenDelay) t.grip += b.phase === Phase.opening ? K.regenPerFrame : K.lateRegenPerFrame;
     }
     if (t.grip > t.gripMax) t.grip = t.gripMax;
     if (t.grip <= 0 && t.state !== S.slipped && !pinnedish) {

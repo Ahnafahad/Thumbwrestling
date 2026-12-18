@@ -58,15 +58,18 @@ export const CONFIG = {
   },
 
   // ── Moves and frame data §4.3 ─────────────────────────────────────────────────────
+  // Grip costs: tuning pass 1 (2026-12-18, balance report). Bible values were jab 6, lunge 18, tuck 4, retreat 8,
+  // step 5, flank 12, counter 10, pin 15. With those, nobody can afford a pin after 0:15 and half of all bouts
+  // idle to the bell. Pin 15 → 5 (a whiffed pin is already punished by 24 f vulnerable), others ≈ ×0.7.
   moves: {
-    jab: { s: 4, a: 4, rWhiff: 8, rHit: 6, cost: 6, dispMin: 120, dispMax: 220, arcForward: 0, height: 600, whiffVulnerable: false, attack: true },
-    lunge: { s: 12, a: 6, rWhiff: 22, rHit: 14, cost: 18, dispMin: 300, dispMax: 480, arcForward: 0, height: 700, whiffVulnerable: true, attack: true },
+    jab: { s: 4, a: 4, rWhiff: 8, rHit: 6, cost: 4, dispMin: 120, dispMax: 220, arcForward: 0, height: 600, whiffVulnerable: false, attack: true },
+    lunge: { s: 12, a: 6, rWhiff: 22, rHit: 14, cost: 13, dispMin: 300, dispMax: 480, arcForward: 0, height: 700, whiffVulnerable: true, attack: true },
     tuck: { s: 2, a: 6, rWhiff: 6, rHit: 6, cost: 4, dispMin: 100, dispMax: 180, arcForward: 0, height: 250, whiffVulnerable: false, attack: false },
-    retreat: { s: 4, a: 8, rWhiff: 12, rHit: 12, cost: 8, dispMin: 250, dispMax: 400, arcForward: 0, height: 500, whiffVulnerable: false, attack: false },
-    step: { s: 3, a: 5, rWhiff: 7, rHit: 7, cost: 5, dispMin: 120, dispMax: 220, arcForward: 0, height: 500, whiffVulnerable: false, attack: false },
-    flank: { s: 8, a: 8, rWhiff: 16, rHit: 16, cost: 12, dispMin: 300, dispMax: 450, arcForward: 80, height: 700, whiffVulnerable: true, attack: true },
-    counter: { s: 2, a: 6, rWhiff: 20, rHit: 10, cost: 10, dispMin: 150, dispMax: 150, arcForward: 0, height: 650, whiffVulnerable: true, attack: false },
-    pin: { s: 6, a: 0, rWhiff: 24, rHit: 0, cost: 15, dispMin: 0, dispMax: 0, arcForward: 0, height: 750, whiffVulnerable: true, attack: false },
+    retreat: { s: 4, a: 8, rWhiff: 12, rHit: 12, cost: 6, dispMin: 250, dispMax: 400, arcForward: 0, height: 500, whiffVulnerable: false, attack: false },
+    step: { s: 3, a: 5, rWhiff: 7, rHit: 7, cost: 4, dispMin: 120, dispMax: 220, arcForward: 0, height: 500, whiffVulnerable: false, attack: false },
+    flank: { s: 8, a: 8, rWhiff: 16, rHit: 16, cost: 9, dispMin: 300, dispMax: 450, arcForward: 80, height: 700, whiffVulnerable: true, attack: true },
+    counter: { s: 2, a: 6, rWhiff: 20, rHit: 10, cost: 7, dispMin: 150, dispMax: 150, arcForward: 0, height: 650, whiffVulnerable: true, attack: false },
+    pin: { s: 6, a: 0, rWhiff: 24, rHit: 0, cost: 5, dispMin: 0, dispMax: 0, arcForward: 0, height: 750, whiffVulnerable: true, attack: false },
   } satisfies Record<MoveId, MoveData>,
 
   cancel: {
@@ -140,6 +143,11 @@ export const CONFIG = {
     bellAt: 1800, //   0:30
     regenPerFrame: 150, //   +15 Grip/s in fixed point (Opening Clash only)
     regenDelay: 30, //       frames without spending before regen starts
+    /**
+     * Regen after 0:15. The bible says it stops (0). Balance runs show the endgame then starves (nobody can afford
+     * moves or pins); a trickle is the CD's call (rule change). Measured in the balance report.
+     */
+    lateRegenPerFrame: 0,
     sweatyCostNum: 3, //     costs ×1.5 from Sweaty Palms on
     sweatyCostDen: 2,
     bellGripMargin: 3, //    bell: higher Grip by ≥ 3 wins

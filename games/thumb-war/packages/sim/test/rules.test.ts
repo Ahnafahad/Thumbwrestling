@@ -5,6 +5,7 @@ import {
 } from '../src/index.ts';
 import { first, has, run } from './helpers.ts';
 
+const C = CONFIG.moves;
 const far = (b: Bout) => { b.p[1].x = 700; b.p[1].y = 600; }; // P2 tip out of every move's range
 
 const LUNGE = swipe(Dir.up, true);
@@ -77,7 +78,7 @@ describe('frame data (§4.3)', () => {
   }
   it('Grip costs are charged at move start', () => {
     const { trace } = run({ 1: [LUNGE, 0] }, 2, undefined, far);
-    expect(trace[0]!.p[0].grip).toBe(g(100 - CONFIG.moves.lunge.cost));
+    expect(trace[0]!.p[0].grip).toBe(g(100 - C.lunge.cost));
   });
   it('swipe level scales displacement linearly between min and max', () => {
     for (const level of [0, 7]) {
@@ -92,7 +93,7 @@ describe('cancels, upgrade, buffer, fumble (§4.3, §4.8, §5.2)', () => {
     const { ev, trace } = run({ 1: [JAB, 0], 2: [swipe(Dir.left), 0] }, 4, undefined, far);
     expect(has(ev, 'cancel', 0)).toBe(true);
     expect(trace[1]!.p[0].move).toBe(M.step);
-    expect(trace[1]!.p[0].grip).toBe(g(100 - 6 - 5 - 4));
+    expect(trace[1]!.p[0].grip).toBe(g(100 - C.jab.cost - C.step.cost - CONFIG.cancel.extraCost));
   });
   it('a cancelled-into Lunge is telegraphed (+3 startup)', () => {
     // Step → Lunge is a cancel. (Jab → Lunge, same direction, is an upgrade: see the next test.)
@@ -107,7 +108,7 @@ describe('cancels, upgrade, buffer, fumble (§4.3, §4.8, §5.2)', () => {
     expect(t.move).toBe(M.lunge);
     expect(t.ms).toBe(CONFIG.moves.lunge.s);
     expect(t.moveStart).toBe(1);
-    expect(t.grip).toBe(g(100 - 18));
+    expect(t.grip).toBe(g(100 - C.lunge.cost));
   });
   it('max 2 cancels in a chain; a third swipe is buffered', () => {
     const { ev, trace } = run({ 1: [JAB, 0], 2: [swipe(Dir.left), 0], 3: [swipe(Dir.right), 0], 4: [swipe(Dir.down), 0] }, 5, undefined, far);
@@ -125,7 +126,7 @@ describe('cancels, upgrade, buffer, fumble (§4.3, §4.8, §5.2)', () => {
     const { ev, trace } = run({ 1: [JAB, 0], 9: [swipe(Dir.left), 0], 10: [swipe(Dir.right), 0] }, 11, undefined, far);
     expect(has(ev, 'fumble', 0)).toBe(true);
     expect(trace[9]!.p[0].buf).toBe(swipe(Dir.right));
-    expect(trace[9]!.p[0].grip).toBe(g(100 - 6 - 3));
+    expect(trace[9]!.p[0].grip).toBe(g(100 - C.jab.cost - CONFIG.buffer.fumbleCost));
   });
   it('mashing drains Grip into Slipped (60 f, first 30 vulnerable, back at 35 Grip)', () => {
     const script: Record<number, [number, number]> = {};
@@ -186,18 +187,18 @@ describe('clash and parry (§4.5)', () => {
     const b = trace[c.f - 1]!;
     expect(b.p[0].state).toBe(S.clashed);
     expect(b.p[0].grip).toBe(b.p[1].grip);
-    expect(b.p[0].grip).toBe(g(100 - 6 - 12));
+    expect(b.p[0].grip).toBe(g(100 - C.jab.cost - CONFIG.clash.evenGrip));
     expect(b.hitstop).toBe(CONFIG.clash.evenHitstop);
   });
-  it('a reactive Counter into a Lunge parries: attacker −25 Grip, Parried 30 f; defender pays nothing more', () => {
+  it('a reactive Counter into a Lunge parries: attacker −25 Grip, Parried 30 f; defender pays only the Counter', () => {
     const { ev, trace } = run({ 1: [LUNGE, 0], 13: [0, JAB] }, 60);
     expect(first(ev, 'moveStart', 1)!.v).toBe(M.counter);
     const p = first(ev, 'parry', 1)!;
     expect(p).toBeDefined();
     const b = trace[p.f - 1]!;
     expect(b.p[0].state).toBe(S.parried);
-    expect(b.p[0].grip).toBe(g(100 - 18 - 25));
-    expect(b.p[1].grip).toBe(g(100 - 10));
+    expect(b.p[0].grip).toBe(g(100 - C.lunge.cost - CONFIG.clash.parryGrip));
+    expect(b.p[1].grip).toBe(g(100 - C.counter.cost));
     expect(b.hitstop).toBe(CONFIG.clash.parryHitstop);
   });
   it('a Counter that meets nothing whiffs: 20 f recovery and vulnerable', () => {
@@ -224,6 +225,11 @@ describe('pin, kick-out, reversal, Grit (§4.6)', () => {
     const { ev } = run({ 1: [LUNGE, 0] }, 60);
     expect(first(ev, 'pinRingOn', 1)!.f).toBe(33);
     expect(first(ev, 'pinRingOff', 1)!.f).toBe(43);
+  });
+  it('a tap during recovery is buffered and pins on the first actionable frame', () => {
+    const { ev } = run({ 1: [LUNGE, 0], 28: [TAP, 0] }, 60);
+    expect(first(ev, 'moveStart', 0) && ev.filter((e) => e.type === 'moveStart' && e.p === 0).map((e) => e.f)).toEqual([1, 33]);
+    expect(has(ev, 'pinLanded', 0)).toBe(true);
   });
   it('tap while the ring is lit pins after 6 f startup; 3 beats of 30 f lose the fall', () => {
     const { ev, b } = run(PIN, 200);
@@ -286,7 +292,7 @@ describe('pin, kick-out, reversal, Grit (§4.6)', () => {
     expect(has(ev, 'reversal')).toBe(false);
   });
   it('reverse pin (b): parrying a Lunge that leaves the attacker at 0 Grip pins them at beat 2', () => {
-    const { ev, b } = run({ 1: [LUNGE, 0], 13: [0, JAB] }, 300, undefined, (b) => { b.p[0].grip = g(40); });
+    const { ev, b } = run({ 1: [LUNGE, 0], 13: [0, JAB] }, 300, undefined, (b) => { b.p[0].grip = g(C.lunge.cost + 20); });
     expect(has(ev, 'parry', 1)).toBe(true);
     expect(has(ev, 'reversal', 1)).toBe(true);
     expect(b.winner).toBe(1);
@@ -324,14 +330,14 @@ describe('clock and Grip economy (§4.7, §4.8)', () => {
   });
   it('Grip regenerates +15/s after 30 f without spending, in the Opening Clash only', () => {
     const { trace } = run({ 1: [LUNGE, 0] }, 100, undefined, far);
-    expect(trace[29]!.p[0].grip).toBe(g(82)); // frame 30
-    expect(trace[30]!.p[0].grip).toBe(g(82) + 150); // frame 31 = 30 f after the spend
+    expect(trace[29]!.p[0].grip).toBe(g(100 - C.lunge.cost)); // frame 30
+    expect(trace[30]!.p[0].grip).toBe(g(100 - C.lunge.cost) + 150); // frame 31 = 30 f after the spend
     const late = run({ 1: [LUNGE, 0] }, 100, undefined, (b) => { far(b); b.frame = 900; b.phase = Phase.sweaty; });
-    expect(late.b.p[0].grip).toBe(g(100) - 1.5 * g(18));
+    expect(late.b.p[0].grip).toBe(g(100) - 1.5 * g(C.lunge.cost));
   });
   it('Sweaty Palms: costs ×1.5', () => {
     const { trace } = run({ 1: [JAB, 0] }, 2, undefined, (b) => { far(b); b.frame = 899; });
-    expect(trace[0]!.p[0].grip).toBe(g(100) - 9 * GRIP_SCALE);
+    expect(trace[0]!.p[0].grip).toBe(g(100) - (3 * C.jab.cost * GRIP_SCALE) / 2);
   });
   it('stall rule: 3 Retreats without crossing center → Slip Warning, −5 Grip/s until crossing', () => {
     const R = swipe(Dir.down, true, 0);
