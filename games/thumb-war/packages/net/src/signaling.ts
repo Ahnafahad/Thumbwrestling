@@ -35,8 +35,8 @@ export type RoomClientMessage =
   | { t: 'bye' };
 
 export type RoomServerMessage =
-  /** Slot 0 is the offerer. */
-  | { t: 'joined'; slot: 0 | 1; fmt: WireFormat; peerPresent: boolean }
+  /** Slot 0 is the offerer. `seed` is chosen by the server so no client can pick a favourable one; replays must carry it. */
+  | { t: 'joined'; slot: 0 | 1; fmt: WireFormat; seed: number; peerPresent: boolean }
   | { t: 'peer'; present: boolean }
   | { t: 'sdp'; kind: 'offer' | 'answer'; sdp: string }
   | { t: 'ice'; candidates: string[] }

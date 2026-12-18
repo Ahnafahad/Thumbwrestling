@@ -1,0 +1,18 @@
+// Thumb War backend. LOCAL ONLY: no account, no deploy until decision D5 (bible §17).
+// Secrets: ROOM_SECRET via `wrangler secret put ROOM_SECRET` in production;
+// locally copy .dev.vars.example to .dev.vars (gitignored) and fill in a random value.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "thumb-war-server",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "durable_objects": {
+    "bindings": [
+      { "name": "ROOM", "class_name": "RoomDO" },
+      { "name": "MATCHMAKER", "class_name": "MatchmakerDO" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RoomDO", "MatchmakerDO"] }],
+  "observability": { "enabled": false }
+}

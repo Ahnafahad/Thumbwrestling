@@ -1,7 +1,7 @@
 /**
  * Bible §16.3: 1,000 bouts between two headless peers over the lossy transport.
  * Usage: npm run harness -w @thumb-war/net [-- <bouts> [baseSeed]]
- * Writes evidence/netcode-harness.md and reports/netcode-harness.json; exits 1 on any failure.
+ * Writes evidence/netcode-harness.md and evidence/netcode-harness.json; exits 1 on any failure.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';

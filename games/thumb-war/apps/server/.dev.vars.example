@@ -1,0 +1,2 @@
+# Copy to .dev.vars (gitignored). Generate with: node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+ROOM_SECRET=replace-with-32-plus-random-bytes-base64

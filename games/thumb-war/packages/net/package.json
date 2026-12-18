@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Rollback netcode for Thumb War: session, transports (loopback, lossy-sim, WebRTC), replays, harness",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./core": "./src/core.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

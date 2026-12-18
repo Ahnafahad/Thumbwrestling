@@ -1,0 +1,291 @@
+import { DurableObject } from 'cloudflare:workers';
+import {
+  decodeReplay,
+  MAX_REPLAY_BYTES,
+  verifyReplay,
+  type RoomServerMessage,
+  type WireFormat,
+} from '@thumb-war/net/core';
+import type { Env } from './env.ts';
+import { SIMS } from './sim-registry.ts';
+import { parseFrame, toRoomMessage } from './validate.ts';
+
+/**
+ * RoomDO: one per match. Short-lived WebRTC signaling relay (bible §13.4, §14) plus the two players'
+ * result submissions (/verify). Reached only through the Worker, which has already checked the
+ * room token and passes the slot / format in internal headers.
+ *
+ * Uses the WebSocket Hibernation API so an idle room costs no duration. Every inbound message is
+ * validated, counted and capped. The whole room deletes itself 15 minutes after creation.
+ */
+
+interface Meta {
+  fmt: WireFormat;
+  /** Match seed chosen here, so no client can choose it. Replays must carry it. */
+  seed: number;
+  createdAt: number;
+  friend: boolean;
+  claimed: boolean;
+  /** Connections accepted per slot (reconnects allowed, but bounded). */
+  connects: [number, number];
+  /** SDP messages relayed per slot. */
+  sdps: [number, number];
+}
+
+interface Attachment {
+  slot: 0 | 1;
+  /** Messages received on this socket. */
+  n: number;
+  /** Connection generation: equals meta.connects[slot] while this is the slot's live socket. */
+  gen: number;
+}
+
+export interface Submission {
+  slot: 0 | 1;
+  /** SHA-256 hex of the exact replay bytes. */
+  hash: string;
+  ok: boolean;
+  error?: string;
+  winner?: number;
+  boutWinners?: number[];
+}
+
+export type VerifyStatus = 'pending' | 'verified' | 'disputed' | 'invalid';
+
+export const ROOM_TTL_MS = 15 * 60 * 1000;
+export const MAX_MESSAGES_PER_SOCKET = 20;
+export const MAX_CONNECTS_PER_SLOT = 4;
+export const MAX_SDP_PER_SLOT = 4;
+
+export class RoomDO extends DurableObject<Env> {
+  async fetch(req: Request): Promise<Response> {
+    const url = new URL(req.url);
+    switch (url.pathname) {
+      case '/init':
+        return this.init(req);
+      case '/claim':
+        return this.claim();
+      case '/ws':
+        return this.handleConnect(req);
+      case '/verify':
+        return this.verify(req);
+      default:
+        return new Response('not found', { status: 404 });
+    }
+  }
+
+  // ------------------------------------------------------------------ friend rooms
+
+  /** Friend room creation (host). Fails if the id is already in use. */
+  private async init(req: Request): Promise<Response> {
+    const body = (await req.json().catch(() => null)) as { fmt?: unknown } | null;
+    const fmt = body?.fmt;
+    if (fmt !== 1 && fmt !== 3) return new Response('bad fmt', { status: 400 });
+    if (await this.meta()) return new Response('exists', { status: 409 });
+    await this.create(fmt, true);
+    return Response.json({ fmt });
+  }
+
+  /** The guest slot of a friend room can be claimed exactly once. */
+  private async claim(): Promise<Response> {
+    const meta = await this.meta();
+    if (!meta || !meta.friend) return new Response('no such room', { status: 404 });
+    if (meta.claimed) return new Response('room full', { status: 409 });
+    meta.claimed = true;
+    await this.ctx.storage.put('meta', meta);
+    return Response.json({ fmt: meta.fmt });
+  }
+
+  // ------------------------------------------------------------------ signaling
+
+  private async handleConnect(req: Request): Promise<Response> {
+    if (req.headers.get('Upgrade')?.toLowerCase() !== 'websocket') return new Response('expected websocket', { status: 426 });
+    const slot = Number(req.headers.get('x-slot'));
+    const fmt = Number(req.headers.get('x-fmt'));
+    if ((slot !== 0 && slot !== 1) || (fmt !== 1 && fmt !== 3)) return new Response('bad internal headers', { status: 400 });
+
+    let meta = await this.meta();
+    // Matchmade rooms are created by their first valid connection (the token proves the matchmaker made it).
+    if (!meta) meta = await this.create(fmt, false);
+    if (meta.fmt !== fmt) return new Response('format mismatch', { status: 403 });
+    if (Date.now() - meta.createdAt > ROOM_TTL_MS) return new Response('room expired', { status: 410 });
+    if (meta.connects[slot]! >= MAX_CONNECTS_PER_SLOT) return new Response('too many reconnects', { status: 429 });
+    meta.connects[slot]!++;
+    await this.ctx.storage.put('meta', meta);
+
+    // A reconnect replaces the slot's previous socket. Stale sockets are also ignored by
+    // generation, so correctness never depends on the close reaching the old client.
+    for (const old of this.ctx.getWebSockets(tag(slot))) {
+      send(old, { t: 'error', code: 'replaced' });
+      old.close(4000, 'replaced');
+    }
+
+    const pair = new WebSocketPair();
+    const [client, server] = [pair[0], pair[1]];
+    this.ctx.acceptWebSocket(server, [tag(slot)]);
+    server.serializeAttachment({ slot, n: 0, gen: meta.connects[slot]! } satisfies Attachment);
+
+    const other = (1 - slot) as 0 | 1;
+    const peerPresent = this.live(other, meta).length > 0;
+    send(server, { t: 'joined', slot, fmt: meta.fmt, seed: meta.seed, peerPresent });
+    // Deliver an SDP the other side sent before we arrived.
+    const pending = await this.ctx.storage.get<{ kind: 'offer' | 'answer'; sdp: string }>(`pending:${slot}`);
+    if (pending) {
+      send(server, { t: 'sdp', kind: pending.kind, sdp: pending.sdp });
+      await this.ctx.storage.delete(`pending:${slot}`);
+    }
+    for (const ws of this.live(other, meta)) send(ws, { t: 'peer', present: true });
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  async webSocketMessage(ws: WebSocket, raw: string | ArrayBuffer): Promise<void> {
+    const att = ws.deserializeAttachment() as Attachment | null;
+    if (!att) return ws.close(1011, 'no state');
+    att.n++;
+    ws.serializeAttachment(att);
+    if (att.n > MAX_MESSAGES_PER_SOCKET) return ws.close(1008, 'message limit');
+    const meta = await this.meta();
+    if (!meta) return ws.close(1011, 'room gone');
+    if (att.gen !== meta.connects[att.slot]) return ws.close(4000, 'replaced');
+
+    const msg = toRoomMessage(parseFrame(raw));
+    if (!msg) {
+      send(ws, { t: 'error', code: 'bad_message' });
+      return;
+    }
+    const other = (1 - att.slot) as 0 | 1;
+    if (msg.t === 'bye') return ws.close(1000, 'bye');
+
+    if (msg.t === 'sdp') {
+      // Slot 0 offers, slot 1 answers: nobody can inject the other side's description.
+      if ((msg.kind === 'offer') !== (att.slot === 0)) {
+        send(ws, { t: 'error', code: 'wrong_role' });
+        return;
+      }
+      if (meta.sdps[att.slot]! >= MAX_SDP_PER_SLOT) return ws.close(1008, 'sdp limit');
+      meta.sdps[att.slot]!++;
+      await this.ctx.storage.put('meta', meta);
+      const peers = this.live(other, meta);
+      if (peers.length === 0) await this.ctx.storage.put(`pending:${other}`, { kind: msg.kind, sdp: msg.sdp });
+      for (const p of peers) send(p, msg satisfies RoomServerMessage);
+      return;
+    }
+    // Trickled ICE (optional path).
+    for (const p of this.live(other, meta)) send(p, msg);
+  }
+
+  async webSocketClose(ws: WebSocket, code: number): Promise<void> {
+    const att = ws.deserializeAttachment() as Attachment | null;
+    try {
+      ws.close(code === 1005 || code === 1006 ? 1000 : code, 'closed');
+    } catch {
+      /* already closed */
+    }
+    const meta = await this.meta();
+    if (!att || !meta || att.gen !== meta.connects[att.slot]) return; // a replaced socket leaving is not news
+    for (const p of this.live((1 - att.slot) as 0 | 1, meta)) send(p, { t: 'peer', present: false });
+  }
+
+  async webSocketError(ws: WebSocket): Promise<void> {
+    await this.webSocketClose(ws, 1011);
+  }
+
+  // ------------------------------------------------------------------ results (/verify)
+
+  private async verify(req: Request): Promise<Response> {
+    const slot = Number(req.headers.get('x-slot'));
+    if (slot !== 0 && slot !== 1) return new Response('bad internal headers', { status: 400 });
+    const meta = await this.meta();
+    if (!meta) return new Response('no such room', { status: 404 });
+    if (await this.ctx.storage.get(`result:${slot}`)) return Response.json({ error: 'already submitted' }, { status: 409 });
+
+    const bytes = new Uint8Array(await req.arrayBuffer());
+    if (bytes.length > MAX_REPLAY_BYTES) return Response.json({ error: 'too large' }, { status: 413 });
+    const hash = await sha256Hex(bytes);
+    const sub: Submission = { slot, hash, ok: false };
+
+    const decoded = decodeReplay(bytes);
+    if (!decoded.ok) sub.error = decoded.error;
+    else if (decoded.replay.format !== meta.fmt) sub.error = 'format mismatch';
+    else if (decoded.replay.seed !== meta.seed) sub.error = 'seed mismatch';
+    else {
+      const sim = SIMS.find((s) => s.simVersion === decoded.replay.simVersion);
+      if (!sim) sub.error = 'unknown sim version';
+      else {
+        const v = verifyReplay(sim, decoded.replay);
+        if (!v.ok) sub.error = v.error;
+        else {
+          sub.ok = true;
+          sub.winner = v.match.winner;
+          sub.boutWinners = v.match.boutWinners;
+        }
+      }
+    }
+    // An invalid submission still uses up the slot's one attempt.
+    await this.ctx.storage.put(`result:${slot}`, sub);
+
+    const other = await this.ctx.storage.get<Submission>(`result:${1 - slot}`);
+    const status = combine(sub, other);
+    if (status !== 'pending') await this.ctx.storage.put('final', { status, winner: status === 'verified' ? sub.winner : undefined });
+    const body: Record<string, unknown> = { status };
+    if (!sub.ok) body.error = sub.error;
+    if (status === 'verified') {
+      body.winner = sub.winner;
+      body.boutWinners = sub.boutWinners;
+    }
+    return Response.json(body, { status: sub.ok ? 200 : 422 });
+  }
+
+  // ------------------------------------------------------------------ lifecycle
+
+  async alarm(): Promise<void> {
+    for (const ws of this.ctx.getWebSockets()) ws.close(1001, 'room expired');
+    await this.ctx.storage.deleteAll();
+  }
+
+  /** The slot's current socket (at most one), ignoring replaced ones that haven't closed yet. */
+  private live(slot: 0 | 1, meta: Meta): WebSocket[] {
+    return this.ctx.getWebSockets(tag(slot)).filter((w) => (w.deserializeAttachment() as Attachment | null)?.gen === meta.connects[slot]);
+  }
+
+  private meta(): Promise<Meta | undefined> {
+    return this.ctx.storage.get<Meta>('meta');
+  }
+
+  private async create(fmt: WireFormat, friend: boolean): Promise<Meta> {
+    const meta: Meta = {
+      fmt,
+      seed: crypto.getRandomValues(new Uint32Array(1))[0]!,
+      createdAt: Date.now(),
+      friend,
+      claimed: false,
+      connects: [0, 0],
+      sdps: [0, 0],
+    };
+    await this.ctx.storage.put('meta', meta);
+    await this.ctx.storage.setAlarm(meta.createdAt + ROOM_TTL_MS);
+    return meta;
+  }
+}
+
+/** Both players must submit byte-identical replays that verify. */
+export function combine(mine: Submission, other: Submission | undefined): VerifyStatus {
+  if (!other) return 'pending';
+  if (!mine.ok || !other.ok) return mine.ok || other.ok ? 'disputed' : 'invalid';
+  return mine.hash === other.hash ? 'verified' : 'disputed';
+}
+
+const tag = (slot: 0 | 1) => `s${slot}`;
+
+function send(ws: WebSocket, msg: RoomServerMessage): void {
+  try {
+    ws.send(JSON.stringify(msg));
+  } catch {
+    /* socket closing */
+  }
+}
+
+async function sha256Hex(bytes: Uint8Array): Promise<string> {
+  const d = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  return [...d].map((x) => x.toString(16).padStart(2, '0')).join('');
+}
