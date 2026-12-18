@@ -1,0 +1,49 @@
+name: studio-tests
+# Free for public repos; private repos get 2,000 free Actions minutes/month. A full run is ~6–8 min.
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  studio-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Harness copies in sync
+        run: node scripts/sync-shared.mjs --check
+      - name: Asset pipeline self-test
+        working-directory: packages/asset-pipeline
+        run: sudo apt-get install -y ffmpeg >/dev/null && npm install --no-audit --no-fund && npm test
+
+  template:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        template: [2d-phaser, 3d-threejs]
+    defaults:
+      run:
+        working-directory: templates/${{ matrix.template }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci || npm install --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run playtest -- --trace off
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playtest-${{ matrix.template }}
+          path: templates/${{ matrix.template }}/reports/
+          retention-days: 7

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(npm run typecheck)",
+      "Bash(npm run test)",
+      "Bash(npm test)",
+      "Bash(npm run build)",
+      "Bash(npm run build:test)",
+      "Bash(npm run playtest)",
+      "Bash(npm run verify)",
+      "Bash(npx playwright test:*)",
+      "Bash(npx vitest:*)",
+      "Bash(node scripts/run-playtest.mjs:*)",
+      "Bash(node scripts/install-skills.mjs --check)",
+      "Bash(node scripts/sync-shared.mjs:*)",
+      "Bash(bash scripts/verify-environment.sh:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./**/.env)",
+      "Read(./**/.dev.vars)"
+    ]
+  }
+}

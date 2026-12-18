@@ -1,0 +1,11 @@
+{
+    "projects": [
+        {
+            "slug": "thumb-war",
+            "path": "games/thumb-war",
+            "template": "custom (monorepo, see bible \u00a713.2)",
+            "created": "2026-12-18",
+            "stage": "3 Game bible (draft, awaiting CD decisions D1\u2013D6)"
+        }
+    ]
+}

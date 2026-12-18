@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Game Studio</title>
+<style>
+  :root { --bg:#0e1016; --panel:#161a24; --line:#262c3b; --ink:#e9ecf5; --dim:#8f98b3; --ok:#4ade80; --bad:#f87171; --warn:#fbbf24; --accent:#7dd3fc; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 ui-sans-serif, system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:28px 32px 8px; display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
+  h1 { margin:0; font-size:26px; letter-spacing:.02em; } h2 { font-size:15px; text-transform:uppercase; letter-spacing:.12em; color:var(--dim); margin:0 0 12px; }
+  .gen { color:var(--dim); font-size:13px; }
+  nav { display:flex; gap:6px; padding:8px 32px 0; flex-wrap:wrap; }
+  nav button { background:none; border:1px solid var(--line); color:var(--dim); border-radius:999px; padding:6px 14px; cursor:pointer; font:inherit; }
+  nav button[aria-selected=true] { color:var(--ink); border-color:var(--accent); }
+  main { padding:20px 32px 48px; display:grid; gap:20px; }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px; }
+  .card { border:1px solid var(--line); border-radius:10px; padding:14px; }
+  .card h3 { margin:0 0 6px; font-size:16px; }
+  .pill { display:inline-block; font-size:12px; padding:2px 8px; border-radius:999px; border:1px solid var(--line); color:var(--dim); margin-right:4px; }
+  .ok { color:var(--ok); border-color:#14532d; } .bad { color:var(--bad); border-color:#7f1d1d; }
+  pre { white-space:pre-wrap; background:#0b0d13; border-radius:8px; padding:12px; font-size:13px; color:#cfd6ea; margin:8px 0 0; }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td, th { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; } th { color:var(--dim); font-weight:500; }
+  .shots { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:8px; margin-top:10px; }
+  .shots img { width:100%; aspect-ratio:16/10; object-fit:contain; background:#000; border-radius:8px; border:1px solid var(--line); }
+  input[type=search] { width:100%; background:#0b0d13; border:1px solid var(--line); color:var(--ink); border-radius:8px; padding:8px 12px; font:inherit; margin-bottom:10px; }
+  .muted { color:var(--dim); }
+</style>
+</head>
+<body>
+<header><h1>Game Studio</h1><span class="gen" id="gen">loading…</span></header>
+<nav role="tablist" id="tabs"></nav>
+<main id="main"></main>
+<script>
+const tabs = ['Games', 'Playtests', 'Templates', 'Skills', 'Agents', 'Assets', 'Docs'];
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let data;
+const views = {
+  Games: () => data.games.length ? data.games.map((g) => `<section><h2>${esc(g.slug)}</h2><span class="pill">${esc(g.stage)}</span><span class="pill">${esc(g.template)}</span>
+      ${g.status ? `<pre>${esc(g.status)}</pre>` : '<p class="muted">No PROJECT_STATUS.md</p>'}${g.decisions ? `<pre>${esc(g.decisions)}</pre>` : ''}</section>`).join('') : '<section><p class="muted">No games registered.</p></section>',
+  Playtests: () => data.reports.length ? data.reports.map((r) => `<section><h2>${esc(r.game)} <span class="pill ${r.passed ? 'ok' : 'bad'}">${r.passed ? 'PASS' : 'FAIL'}</span></h2>
+      <span class="gen">${esc(r.date)}</span>
+      <p>${Object.entries(r.steps).map(([k, v]) => `<span class="pill ${v === 0 ? 'ok' : 'bad'}">${esc(k)} ${v === 0 ? '✓' : '✗'}</span>`).join('')}</p>
+      <table><tr><th>Test</th><th>Project</th><th>Status</th><th>Notes</th></tr>${r.tests.map((t) => `<tr><td>${esc(t.title)}</td><td>${esc(t.project)}</td><td class="${t.status === 'passed' ? 'ok' : 'bad'}">${esc(t.status)}</td><td class="muted">${(t.annotations ?? []).map((a) => esc(a.type + ': ' + a.description)).join('<br>')}</td></tr>`).join('')}</table>
+      <div class="shots">${r.screenshots.map((s) => `<a href="${esc(s)}" target="_blank"><img loading="lazy" alt="${esc(s)}" src="${esc(s)}"></a>`).join('')}</div></section>`).join('') : '<section><p class="muted">No reports yet. Run <code>node scripts/run-playtest.mjs &lt;game-dir&gt;</code>.</p></section>',
+  Templates: () => `<section><div class="grid">${data.templates.map((t) => `<div class="card"><h3>${esc(t.name)}</h3><span class="pill ${t.status === 'verified' ? 'ok' : ''}">${esc(t.status)}</span><p>${esc(t.demo)}</p><p class="muted">${(t.stack ?? []).map(esc).join(' · ')}</p><code>node scripts/new-game.mjs my-game --template ${esc(t.id)}</code></div>`).join('')}</div></section>`,
+  Skills: () => `<section><h2>${data.skills.total} skills</h2><p>${Object.entries(data.skills.byOrigin).map(([k, v]) => `<span class="pill">${esc(k)} ${v}</span>`).join('')}</p>
+      <input type="search" id="q" placeholder="Search skills…" aria-label="Search skills"><table id="skills"></table></section>`,
+  Agents: () => `<section><div class="grid">${data.agents.map((a) => `<div class="card"><h3>${esc(a.name)}</h3><p class="muted">${esc(a.description)}</p></div>`).join('')}</div></section>`,
+  Assets: () => `<section><table><tr><th>Source</th><th>Licence</th><th>Types</th></tr>${data.assets.sources.map((s) => `<tr><td><a href="${esc(s.url)}" style="color:var(--accent)">${esc(s.name)}</a></td><td>${esc(s.licence)}</td><td class="muted">${esc(s.types.join(', '))}</td></tr>`).join('')}</table><p class="muted">${esc(data.assets.note ?? '')}</p></section>`,
+  Docs: () => `<section><ul>${data.docs.map((d) => `<li><code>docs/${esc(d)}</code></li>`).join('')}</ul></section>`,
+};
+function renderSkills(q = '') {
+  const rows = data.skills.list.filter((s) => (s.name + s.description + s.origin).toLowerCase().includes(q.toLowerCase()));
+  document.getElementById('skills').innerHTML = `<tr><th>Skill</th><th>Origin</th><th>Description</th></tr>` + rows.map((s) => `<tr><td><code>/${esc(s.name)}</code></td><td><span class="pill">${esc(s.origin)}${s.commit ? '@' + esc(s.commit) : ''}</span></td><td class="muted">${esc(s.description)}</td></tr>`).join('');
+}
+function show(tab) {
+  document.querySelectorAll('nav button').forEach((b) => b.setAttribute('aria-selected', String(b.textContent === tab)));
+  document.getElementById('main').innerHTML = views[tab]();
+  if (tab === 'Skills') { renderSkills(); document.getElementById('q').addEventListener('input', (e) => renderSkills(e.target.value)); }
+  history.replaceState(null, '', '#' + tab);
+}
+fetch('data.json').then((r) => r.json()).then((d) => {
+  data = d;
+  document.getElementById('gen').textContent = `data generated ${new Date(d.generated).toLocaleString()} · rebuild: node studio/dashboard/build-data.mjs`;
+  document.getElementById('tabs').innerHTML = tabs.map((t) => `<button role="tab">${t}</button>`).join('');
+  document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => show(b.textContent)));
+  show(tabs.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'Games');
+}).catch((e) => { document.getElementById('main').innerHTML = `<section><p>Could not load data.json — run <code>node studio/dashboard/build-data.mjs</code>. (${esc(e.message)})</p></section>`; });
+</script>
+</body>
+</html>

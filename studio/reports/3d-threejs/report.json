@@ -1,0 +1,46 @@
+{
+  "game": "3d-threejs",
+  "date": "2026-12-18T21:44:48.499Z",
+  "steps": {
+    "typecheck": 0,
+    "unit": 0,
+    "build": 0,
+    "playtest": 0
+  },
+  "passed": true,
+  "tests": [
+    {
+      "title": "3D loop: title → fly → collect → time up → restart",
+      "project": "desktop",
+      "status": "passed",
+      "durationMs": 18152,
+      "annotations": [
+        {
+          "type": "pixels",
+          "description": "{\"width\":1280,\"height\":800,\"meanLuma\":19.2,\"lumaStdDev\":25,\"distinctColors\":147,\"blank\":false}"
+        },
+        {
+          "type": "renderer",
+          "description": "{\"frame\":240,\"calls\":1,\"triangles\":1,\"points\":0,\"lines\":0}"
+        },
+        {
+          "type": "fps",
+          "description": "16"
+        }
+      ]
+    },
+    {
+      "title": "mobile: tap starts, drag steers @mobile",
+      "project": "mobile",
+      "status": "passed",
+      "durationMs": 4955,
+      "annotations": []
+    }
+  ],
+  "screenshots": [
+    "desktop-01-title.png",
+    "desktop-02-gameplay.png",
+    "desktop-03-gameover.png",
+    "mobile-mobile-gameplay.png"
+  ]
+}

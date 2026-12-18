@@ -1,0 +1,15 @@
+{
+  "$comment": "Studio-level catalog of asset SOURCES (not files). Per-game files go in games/<slug>/assets/asset-manifest.json. Licences verified per asset before use.",
+  "sources": [
+    { "name": "Kenney", "url": "https://kenney.nl/assets", "licence": "CC0 1.0", "types": ["2d sprites", "ui", "3d kits", "audio"], "attribution": "not required (appreciated)" },
+    { "name": "Poly Haven", "url": "https://polyhaven.com/", "licence": "CC0 1.0", "types": ["hdri", "pbr textures", "models"], "attribution": "not required" },
+    { "name": "ambientCG", "url": "https://ambientcg.com/", "licence": "CC0 1.0", "types": ["pbr materials"], "attribution": "not required" },
+    { "name": "Quaternius", "url": "https://quaternius.com/", "licence": "CC0 1.0 (check each pack)", "types": ["stylized 3d"], "attribution": "not required" },
+    { "name": "Blender Studio demo files (Human Base Meshes)", "url": "https://www.blender.org/download/demo-files/", "licence": "CC0 (verify per file)", "types": ["base meshes"], "attribution": "not required" },
+    { "name": "OpenGameArt", "url": "https://opengameart.org/", "licence": "varies per asset", "types": ["sprites", "music", "sfx"], "attribution": "often required" },
+    { "name": "itch.io free game assets", "url": "https://itch.io/game-assets/free", "licence": "varies per pack", "types": ["all"], "attribution": "per pack" },
+    { "name": "Freesound", "url": "https://freesound.org/", "licence": "CC0 / CC-BY / CC-BY-NC per sound", "types": ["sfx"], "attribution": "CC-BY requires it; avoid NC" }
+  ],
+  "sample_assets": [],
+  "note": "The shipped templates use only procedurally generated visuals and Web Audio SFX, so no third-party files are bundled."
+}

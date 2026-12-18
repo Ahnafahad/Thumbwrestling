@@ -1,0 +1,5 @@
+{ "id": "2d-phaser", "name": "2D — Phaser 4", "profile": "A", "status": "verified",
+  "demo": "Orb Drift: collect orbs, dodge hazards, 3 lives",
+  "stack": ["phaser 4.3", "typescript", "vite 8", "vitest + fast-check", "playwright 1.63"],
+  "ports": { "dev": 4171, "playtest": 4271 },
+  "budget": { "fps": 60, "js_gzip_kb": 450, "note": "Phaser itself is ~400 KB gz; acceptable for 2D action games" } }

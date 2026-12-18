@@ -1,0 +1,5 @@
+{ "id": "3d-threejs", "name": "3D — three.js r187", "profile": "B", "status": "verified",
+  "demo": "Gem Runner: fly a hover-craft, collect gems before time runs out",
+  "stack": ["three 0.187 (WebGL2)", "EffectComposer bloom", "typescript", "vite 8", "vitest + fast-check", "playwright 1.63"],
+  "ports": { "dev": 4172, "playtest": 4272 },
+  "budget": { "fps": 60, "draw_calls": 60, "triangles": 80000, "js_gzip_kb": 160 } }

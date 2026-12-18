@@ -1,0 +1,1126 @@
+{
+  "generated": "2026-12-18T21:45:31.352Z",
+  "games": [
+    {
+      "slug": "thumb-war",
+      "path": "games/thumb-war",
+      "template": "custom (monorepo, see bible §13.2)",
+      "created": "2026-12-18",
+      "stage": "3 Game bible (draft, awaiting CD decisions D1–D6)",
+      "status": "# Thumb War — Project status\n\n- **Stage:** 3 Game bible (draft v1.0), awaiting CD decisions **D1–D6** (bible §17)\n- **Built so far:** no game code yet (deliberate, see bible §18). Studio infrastructure verified.\n- **In parallel (local machine):** video analysis Tier 1 → Tier 2 per `01-LOCAL-WORK-ORDER.md`\n- **Next (cloud), once D1+D2 are signed:** Phase P1 Core sim (`packages/sim`, fixed-point, frame data, bots v1, balance CLI)\n- **Blocked on CD:** D1 camera, D2 match format, D3 art direction (blocks all local asset work)\n- **Last updated:** 2026-12-18\n",
+      "decisions": "# Thumb War — Decisions (index)\n\nThe authoritative log is bible §22. This file lists decisions awaiting the CD so they aren't re-asked.\n\n| ID | Question | Recommendation | Status |\n|---|---|---|---|\n| D1 | Camera angle | A Over-the-Knuckle (portrait) | OPEN |\n| D2 | Match format | Best-of-3 bouts | OPEN |\n| D3 | Art direction | \"Tabletop Title Bout\" (stylized) | OPEN |\n| D4 | Final name | keep \"Thumb War\" as working title; trademark check before launch | OPEN |\n| D5 | Cloudflare account | create free account at Phase P2 | OPEN |\n| D6 | Real-money monetization at 1.0 | none | OPEN |\n"
+    }
+  ],
+  "templates": [
+    {
+      "id": "2d-phaser",
+      "name": "2D — Phaser 4",
+      "profile": "A",
+      "status": "verified",
+      "demo": "Orb Drift: collect orbs, dodge hazards, 3 lives",
+      "stack": [
+        "phaser 4.3",
+        "typescript",
+        "vite 8",
+        "vitest + fast-check",
+        "playwright 1.63"
+      ],
+      "ports": {
+        "dev": 4171,
+        "playtest": 4271
+      },
+      "budget": {
+        "fps": 60,
+        "js_gzip_kb": 450,
+        "note": "Phaser itself is ~400 KB gz; acceptable for 2D action games"
+      }
+    },
+    {
+      "id": "3d-threejs",
+      "name": "3D — three.js r187",
+      "profile": "B",
+      "status": "verified",
+      "demo": "Gem Runner: fly a hover-craft, collect gems before time runs out",
+      "stack": [
+        "three 0.187 (WebGL2)",
+        "EffectComposer bloom",
+        "typescript",
+        "vite 8",
+        "vitest + fast-check",
+        "playwright 1.63"
+      ],
+      "ports": {
+        "dev": 4172,
+        "playtest": 4272
+      },
+      "budget": {
+        "fps": 60,
+        "draw_calls": 60,
+        "triangles": 80000,
+        "js_gzip_kb": 160
+      }
+    }
+  ],
+  "reports": [
+    {
+      "game": "2d-phaser",
+      "date": "2026-12-18T21:44:26.319Z",
+      "steps": {
+        "typecheck": 0,
+        "unit": 0,
+        "build": 0,
+        "playtest": 0
+      },
+      "passed": true,
+      "tests": [
+        {
+          "title": "full loop: title → play → score → game over → restart",
+          "project": "desktop",
+          "status": "passed",
+          "durationMs": 8085,
+          "annotations": [
+            {
+              "type": "pixels",
+              "description": "{\"width\":1067,\"height\":800,\"meanLuma\":28.5,\"lumaStdDev\":16.3,\"distinctColors\":277,\"blank\":false}"
+            },
+            {
+              "type": "fps",
+              "description": "61"
+            }
+          ]
+        },
+        {
+          "title": "mute toggle with M key does not throw",
+          "project": "desktop",
+          "status": "passed",
+          "durationMs": 904,
+          "annotations": []
+        },
+        {
+          "title": "mobile: tap to start, hold to steer, canvas fits viewport @mobile",
+          "project": "mobile",
+          "status": "passed",
+          "durationMs": 1812,
+          "annotations": []
+        }
+      ],
+      "screenshots": [
+        "../reports/2d-phaser/screenshots/desktop-01-title.png",
+        "../reports/2d-phaser/screenshots/desktop-02-gameplay.png",
+        "../reports/2d-phaser/screenshots/desktop-03-gameover.png",
+        "../reports/2d-phaser/screenshots/desktop-04-restart.png",
+        "../reports/2d-phaser/screenshots/mobile-mobile-gameplay.png"
+      ]
+    },
+    {
+      "game": "3d-threejs",
+      "date": "2026-12-18T21:44:48.499Z",
+      "steps": {
+        "typecheck": 0,
+        "unit": 0,
+        "build": 0,
+        "playtest": 0
+      },
+      "passed": true,
+      "tests": [
+        {
+          "title": "3D loop: title → fly → collect → time up → restart",
+          "project": "desktop",
+          "status": "passed",
+          "durationMs": 18152,
+          "annotations": [
+            {
+              "type": "pixels",
+              "description": "{\"width\":1280,\"height\":800,\"meanLuma\":19.2,\"lumaStdDev\":25,\"distinctColors\":147,\"blank\":false}"
+            },
+            {
+              "type": "renderer",
+              "description": "{\"frame\":240,\"calls\":1,\"triangles\":1,\"points\":0,\"lines\":0}"
+            },
+            {
+              "type": "fps",
+              "description": "16"
+            }
+          ]
+        },
+        {
+          "title": "mobile: tap starts, drag steers @mobile",
+          "project": "mobile",
+          "status": "passed",
+          "durationMs": 4955,
+          "annotations": []
+        }
+      ],
+      "screenshots": [
+        "../reports/3d-threejs/screenshots/desktop-01-title.png",
+        "../reports/3d-threejs/screenshots/desktop-02-gameplay.png",
+        "../reports/3d-threejs/screenshots/desktop-03-gameover.png",
+        "../reports/3d-threejs/screenshots/mobile-mobile-gameplay.png"
+      ]
+    }
+  ],
+  "agents": [
+    {
+      "name": "art-director",
+      "description": "Owns visual and audio identity: art direction options, palettes, lighting mood, characters, environments, UI/HUD look, sound identity, and asset specs for the local Blender/asset session. Use for how a game looks or sounds."
+    },
+    {
+      "name": "engine-architect",
+      "description": "Owns technical architecture: stack choice, module boundaries, deterministic rules packages, fixed-timestep loops, data contracts and build tooling. Use for structuring or refactoring a game or choosing libraries."
+    },
+    {
+      "name": "game-designer",
+      "description": "Designs systems, mechanics, levels, narrative, economy and balance as exact, testable rules with [TUNE] numbers. Use for rules, frame data, progression, levels, story or balance questions."
+    },
+    {
+      "name": "gameplay-engineer",
+      "description": "Implements gameplay in 2D (Phaser/Pixi) and 3D (three.js): rules modules, input/gesture systems, physics, game AI/bots, cameras, with tests. Use for building or fixing gameplay features."
+    },
+    {
+      "name": "lead-game-director",
+      "description": "Coordinates a game's development: owns the bible, lifecycle gates, decision checkpoints with the Creative Director, and architectural consistency. Use for planning a phase, resolving cross-discipline conflicts, or deciding what to do next."
+    },
+    {
+      "name": "network-engineer",
+      "description": "Builds online play: rollback netcode over WebRTC, turn-based authoritative rooms on Cloudflare Durable Objects, signaling, TURN, matchmaking, validation and reconnection, with lossy-network tests. Use for any multiplayer work."
+    },
+    {
+      "name": "performance-engineer",
+      "description": "Finds and fixes performance problems by measurement: frame time, draw calls, GC, bundle size, asset memory, mobile budgets. Use for jank, slow loads or before release."
+    },
+    {
+      "name": "qa-playtester",
+      "description": "Plays the game: Playwright bot playtests with real inputs, screenshots from active gameplay, console/pixel checks, mobile and multiplayer contexts, visual quality review. Use to verify anything before it is called done."
+    },
+    {
+      "name": "release-engineer",
+      "description": "Prepares and ships releases on free hosting: verification, budgets, licences, deploy, live smoke test and rollback. Use when a build should reach players."
+    },
+    {
+      "name": "security-reviewer",
+      "description": "Reviews server authority, validation, anti-cheat, replay verification, rate limits, secrets and production builds. Use before online launches and after backend changes."
+    },
+    {
+      "name": "technical-artist",
+      "description": "Implements visuals in code: shaders, materials, lighting, procedural models, IK/procedural animation, VFX and post-processing within performance budgets. Use for making it look and feel good in-engine."
+    }
+  ],
+  "skills": {
+    "total": 134,
+    "byOrigin": {
+      "gamedev": 38,
+      "anthropic": 6,
+      "studio": 29,
+      "threejs-game": 7,
+      "threejs-technical": 26,
+      "threejs-graphics": 28
+    },
+    "list": [
+      {
+        "name": "ai-behavior-trees-utility-ai",
+        "description": "Engine-neutral behavior tree and utility AI code for NPCs in any language: Blackboard, reactive composites, decorators and response-curve scoring. Use when an enemy keeps chasing after losing sight, restarts its action every frame or flip-flops between choices. Not for FSMs, steering or pathfinding (`game-ai`) or Unreal BT, EQS and StateTree (`unreal-behavior-trees`).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "algorithmic-art",
+        "description": "Creating algorithmic art using p5.js with seeded randomness and interactive parameter exploration. Use this when users request creating art using code, generative art, algorithmic art, flow fields, or particle systems. Create original algorithmic art rather than copying existing artists' work to avoid copyright violations.",
+        "origin": "anthropic",
+        "commit": "c82f95b"
+      },
+      {
+        "name": "art-direction",
+        "description": "Establishes a game's visual identity: style pillars, palette, lighting mood, shape language, readability rules, reference board and technical-art budget, evaluated against gameplay screenshots. Use before producing art or when visuals feel incoherent.",
+        "origin": "studio",
+        "commit": null
+      },
+      {
+        "name": "asset-optimization",
+        "description": "Optimizes models, textures and audio for the web: glTF Transform (dedup, weld, simplify, meshopt, KTX2/WebP), image resizing with sharp, audio to Opus with FFmpeg, plus manifest and licence records. Use before shipping assets or when downloads are large.",
+        "origin": "studio",
+        "commit": null
+      },
+      {
+        "name": "audio-design",
+        "description": "Engine-neutral game audio technique: bus layout, volume sliders in decibels, loudness, ducking music under dialogue, adaptive music and SFX variation, with Godot, Unity and FMOD/Wwise mappings. Use when mixing a game, making music react to combat, fixing repetitive footsteps or beat sync, or a mix that clips or pumps. Not for the Godot audio API (`godot-audio`).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "balance-simulation",
+        "description": "Runs thousands of seeded bot-vs-bot or bot-vs-rules simulations of a pure rules module to measure win rates, durations, strategy dominance and difficulty curves, as a Vitest gate and a CLI report. Use whenever numbers change.",
+        "origin": "studio",
+        "commit": null
+      },
+      {
+        "name": "camera-systems",
+        "description": "Builds game camera rigs with engine-neutral math, Godot and Cinemachine 3 examples. Use for 2D follow, deadzones, look-ahead, orbit, first-person look, split-screen, jitter, bounds, clipping, or applying a shake offset on top of Camera2D follow. Not for shake timing, intensity and hit-stop (`game-feel`) or physics timestep jitter (`physics-tuning`).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "canvas-design",
+        "description": "Create beautiful visual art in .png and .pdf documents using design philosophy. You should use this skill when the user asks to create a poster, piece of art, design, or other static piece. Create original visual designs, never copying existing artists' work to avoid copyright violations.",
+        "origin": "anthropic",
+        "commit": "c82f95b"
+      },
+      {
+        "name": "card-game",
+        "description": "Designs card games and deckbuilders in any engine: cards as data with one effect interpreter, deck zones, a trigger stack and seeded shuffles. Use for a Slay the Spire- or Balatro-like or a TCG, or cards that duplicate or streaky shuffles. Pair with the engine skill for card data and hand UI (`godot-resources`, `godot-ui-control`, `unity-scriptableobjects`). Not for grid crawlers (`roguelike`).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "character-design",
+        "description": "Designs original characters and reference sheets (silhouette, proportions, palette, expressions, poses, rig needs) for 2D or 3D. Use for player avatars, opponents, mascots or customizable characters.",
+        "origin": "studio",
+        "commit": null
+      },
+      {
+        "name": "core-loop-design",
+        "description": "Designs and evaluates the moment-to-moment, session and meta loops of a game, with timing targets and failure points. Use when defining what the player does every few seconds, why they replay, or when a game \"isn't fun\".",
+        "origin": "studio",
+        "commit": null
+      },
+      {
+        "name": "create-game-assets",
+        "description": "Plans, generates or sources, and validates consistent game art: style guides, sprites, pixel art, tilesets, icons and textures, with QA and licence records. Use when making or AI-generating game art, fixing fake transparency, or checking Steam AI disclosure. Not for engine import (`godot-tilemap`, `godot-animation`, `unity-tilemap-2d`), UI layout (`game-ui-ux`) or sound (`audio-design`).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "dialogue-systems",
+        "description": "Implements branching dialogue in Ink, Yarn Spinner or JSON. Use for conversation trees, choices, conditions, variables, localization IDs, bark triggers, .ink or .yarn files, or dead ends. Not for writing lines of dialogue alone, visual-novel backlog and skip (`visual-novel`), quests (`rpg`) or text box widgets (`game-ui-ux`).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "economy-design",
+        "description": "Designs currencies, rewards, prices, progression tracks and sinks/faucets with simulations, keeping games fair and non-predatory. Use for coins, shops, unlocks, trophies or reward pacing.",
+        "origin": "studio",
+        "commit": null
+      },
+      {
+        "name": "engine-selection",
+        "description": "Chooses the technical profile and stack for a game using docs/ENGINE_SELECTION.md (2D Phaser/Pixi, 3D three.js/R3F, React board/card, multiplayer models), justifying against requirements and free hosting. Use when starting a game or reconsidering its stack.",
+        "origin": "studio",
+        "commit": null
+      },
+      {
+        "name": "environment-design",
+        "description": "Designs game spaces and worlds (arenas, levels, skies, props) for readability, mood and performance. Use for arenas, backgrounds, terrain or set dressing.",
+        "origin": "studio",
+        "commit": null
+      },
+      {
+        "name": "fps-shooter",
+        "description": "Designs first-person shooter combat in any engine: hitscan vs projectiles, time-to-kill, damage falloff, recoil patterns, ADS sensitivity and lag-compensated hits. Use for a Doom- or Counter-Strike-like, or guns that feel weak or shots that do not register. Not for the camera rig (`camera-systems`), shake and hit-stop (`game-feel`) or raycast APIs (`godot-physics`, `unity-physics`).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "free-hosting",
+        "description": "Selects and verifies zero-cost hosting (Cloudflare Workers Static Assets/Pages, Durable Objects, TURN, GitHub Pages, itch.io) against current free-tier limits, with deploy and rollback steps. Use when a game needs a URL or a backend.",
+        "origin": "studio",
+        "commit": null
+      },
+      {
+        "name": "game-ai",
+        "description": "Designs engine-neutral enemy and NPC AI: picks FSM, behavior tree, utility or GOAP, and builds perception, steering and A* pathfinding. Use for patrol and chase, \"find a path to the player\", agents stuck on corners or AI that sees through walls. Not for BT or utility code (`ai-behavior-trees-utility-ai`), Unreal AI (`unreal-behavior-trees`) or Unity NavMesh (`unity-navmesh`).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "game-animation",
+        "description": "Plans and implements game animation: anticipation/active/recovery timing, procedural and IK animation, blending, squash/stretch, and frame-data alignment with gameplay. Use for character motion, attack timing or procedural rigs.",
+        "origin": "studio",
+        "commit": null
+      },
+      {
+        "name": "game-architecture",
+        "description": "Designs modular game architecture: pure deterministic rules module, renderer/presentation split, fixed-timestep loop, event bus, test hooks gated from production, packages and data contracts. Use when structuring a game or refactoring a tangled one.",
+        "origin": "studio",
+        "commit": null
+      },
+      {
+        "name": "game-balance",
+        "description": "Analyzes fairness and difficulty: win rates, dominant strategies, difficulty curves, catch-up mechanics, with targets and fixes. Use when something feels unfair, too easy/hard, or before locking numbers.",
+        "origin": "studio",
+        "commit": null
+      },
+      {
+        "name": "game-design-document",
+        "description": "Writes and maintains a game bible: one consolidated PRD + GDD + technical design with labelled decisions (LOCKED/PROPOSED/OPEN), [TUNE] numbers, build order and research traceability. Use to create, challenge, or update a game's core design document.",
+        "origin": "studio",
+        "commit": null
+      },
+      {
+        "name": "game-docs",
+        "description": "Writes and maintains a game's design docs: a one-page GDD with a feature index and short feature notes, kept true to the code by a link and status checker. Use for \"draft a GDD\", \"spec out this mechanic\", or updating docs after a playtest or code change. Not for building a game when no docs were asked for (`prototype-fast`, `game-jam`), READMEs or level layouts (`level-design`).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "game-feel",
+        "description": "Adds engine-neutral juice to a working mechanic: trauma-based screen shake, hit-stop, eased tweens, squash and stretch, and knockback. Use when the game feels flat, weightless or not punchy, or hits and jumps should feel satisfying. Not for coyote time (`platformer`), input buffering (`input-systems`), camera follow (`camera-systems`) or HUD layout (`game-ui-ux`).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "game-jam",
+        "description": "Plans and ships a game jam entry against a fixed deadline: reads the jam rules, scopes to the clock, keeps a cut list and checks the build before submitting. Use for Ludum Dare, GMTK, Global Game Jam or any itch.io jam, a 48-hour game, or \"we're behind, what do we cut\". Not for untimed experiments (`prototype-fast`), a whole game without a jam (`game-loop`) or upload commands (`itch-publish`).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "game-loop",
+        "description": "Builds a complete playable game from a short idea, or keeps playing and improving an existing game autonomously. Use for \"make me a game\", \"surprise me with a game\", Game Loop, or repeated build, playtest and polish requests in any engine. Not for coding an update/render loop, one focused fix, a throwaway prototype (prototype-fast), a jam deadline (game-jam) or browser QA alone (web-game-playtest).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "game-mechanics",
+        "description": "Specifies mechanics as implementable rules: states, frame data or timings, costs, interactions and edge cases, ready for a deterministic rules module. Use when turning a design idea into exact rules.",
+        "origin": "studio",
+        "commit": null
+      },
+      {
+        "name": "game-security-review",
+        "description": "Reviews game security: server authority, input/message validation, replay verification, anti-cheat for P2P, rate limiting, secrets, private-state filtering, and production test-hook stripping. Use before any online launch or when adding backend endpoints.",
+        "origin": "studio",
+        "commit": null
+      },
+      {
+        "name": "game-ui-ux",
+        "description": "Designs a game's HUD and menu flow. Use for scaling between screens, readable health bars, accessible controller navigation through submenus, event-driven HUDs and safe areas across devices. For one engine's widgets, layout properties, styling or focus APIs start with `godot-ui-control` or `roblox-ui`. Not for rebinding (`input-systems`) or button feedback (`game-feel`).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "game-visuals",
+        "description": "Turns everyday requests for a game's look into lighting, materials, particles and rendering choices. Use for \"make it feel rainy\", \"sparkles in the air\", \"wet streets that reflect the signs\", light bouncing off walls, cinematic atmosphere, global illumination or ray-traced reflections on a target device. Not for drawing new assets (create-game-assets), shader math (shader-programming), or a known engine API fix such as a broken Niagara emitter (unreal-niagara).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "gamedev-router",
+        "description": "Routes any game-development request to the right skills: detects the engine (Godot, Unity, Unreal, Ebitengine, Bevy, Phaser, PixiJS, three.js, Defold, LÖVE, pygame, Roblox) and the task, then reads the chosen skill. Use for making a game, or when unsure which gamedev skill fits a gameplay, art, UI, audio, AI, genre or shipping task.",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "input-systems",
+        "description": "Engine-neutral input architecture with Godot InputMap code: named actions, stick deadzones, buffered presses and rebinding with conflict checks. Use for controller support or a rebind menu, or a drifting stick, WASD on AZERTY, or a dropped press. Not for coyote time (`platformer`) or Unity and Unreal input assets (`unity-input-system`, `unreal-enhanced-input`).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "itch-publish",
+        "description": "Publishes and updates games on itch.io with the butler CLI: butler push to user/game:channel, channel platform tags, HTML5 builds, --userversion and CI uploads. Use for \"upload to itch\", an HTML5 game that downloads instead of playing, a blank or 403 web build, or \"invalid target\". Not for Steam (`steam-publish`) or jam scope (`game-jam`).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "level-design",
+        "description": "Engine-neutral level design with Godot checks: player metrics from the real controller, key and ability gating with a soft-lock check, and pacing. Use when laying out a level or metroidvania gates, or players get lost or a key sits behind its own door. Not for generation (`procedural-gen`), painting tiles (`godot-tilemap`, `unity-tilemap-2d`) or jump tuning (`platformer`).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "lighting-design",
+        "description": "Designs cinematic, readable lighting: key/fill/rim, environment light, shadows, tone mapping and exposure, within mobile budgets. Use when scenes look flat, muddy, washed out or inconsistent.",
+        "origin": "studio",
+        "commit": null
+      },
+      {
+        "name": "mcp-builder",
+        "description": "Guide for creating high-quality MCP (Model Context Protocol) servers that enable LLMs to interact with external services through well-designed tools. Use when building MCP servers to integrate external APIs or services, whether in Python (FastMCP) or Node/TypeScript (MCP SDK).",
+        "origin": "anthropic",
+        "commit": "c82f95b"
+      },
+      {
+        "name": "mobile-review",
+        "description": "Verifies mobile browser play: touch input, safe areas, orientation, viewport fit, text size, audio unlock, iOS Safari quirks (no Vibration API, 100dvh), performance budgets, and tells the CD exactly what to check on a real phone. Use for any mobile-targeted game.",
+        "origin": "studio",
+        "commit": null
+      },
+      {
+        "name": "multiplayer-design",
+        "description": "Chooses and designs the multiplayer model (turn-based authoritative, real-time rollback P2P, server-authoritative real-time), with validation, private-state filtering, reconnection and free-tier hosting fit. Use for any online feature.",
+        "origin": "studio",
+        "commit": null
+      },
+      {
+        "name": "multiplayer-test",
+        "description": "Tests online games with independent browser contexts: joining, turn/real-time sync, invalid and out-of-turn actions, private-state leaks, disconnect and reconnect, latency/loss injection. Use for any multiplayer feature.",
+        "origin": "studio",
+        "commit": null
+      },
+      {
+        "name": "narrative-design",
+        "description": "Develops story, characters, world, tone, dialogue and announcer/barks for original games, sized to the game. Use for lore, character voice, announcer lines, flavour text or branching stories.",
+        "origin": "studio",
+        "commit": null
+      },
+      {
+        "name": "new-game",
+        "description": "Starts a new original game: creative discovery interview in small groups, concept, scope, then scaffolds an independent project from a studio template. Use for \"make a new game\", \"start a game about…\", or a fresh idea with no game folder yet.",
+        "origin": "studio",
+        "commit": null
+      },
+      {
+        "name": "performance-optimization",
+        "description": "Finds and fixes game frame-rate problems by measurement in Godot, Unity, Unreal or Roblox: CPU- vs GPU-bound, then the biggest fix (draw calls, pooling, GC spikes). Use for low FPS, stutter, a first-use hitch, or requests to optimize or profile. Not for build size (`unity-build-size`), physics jitter (`physics-tuning`) or network lag (`roblox-networking`, `godot-multiplayer`).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "phaser-arcade-physics",
+        "description": "Phaser 4 Arcade Physics movement and collision: bodies, velocity, gravity, colliders vs overlaps, groups and bullet pools. Use for a Phaser platformer or top-down controller, or a sprite that ignores physics, onFloor() always false or bodies passing through walls. Not for scenes and the loader (`phaser-core`), coyote time (`platformer`) or tunnelling theory (`physics-tuning`).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "phaser-core",
+        "description": "Sets up and debugs Phaser 4 games (and pinned Phaser 3.90): Game config, Scene lifecycle, the loader, scene transitions and Phaser 3 to 4 migration. Use when code imports phaser, or on a black screen, assets undefined in create, or a HUD scene behind the game. Not for colliders (`phaser-arcade-physics`), HUD layout (`game-ui-ux`) or PixiJS (`pixijs-rendering`).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "physics-tuning",
+        "description": "Engine-neutral physics tuning with Godot checks: fixed timestep and interpolation, CCD against tunnelling, damping, solver iterations and collision layer matrices. Use when bodies jitter, fast objects pass through walls or physics feels floaty or wrong. Not for engine physics APIs (`godot-physics`, `unity-physics`, `roblox-physics`, `phaser-arcade-physics`) or jump feel (`platformer`).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "pixijs-rendering",
+        "description": "Builds and debugs 2D browser game rendering with PixiJS v8: async init, Assets loading, the Container and Sprite scene graph, pointer dragging and v7-to-v8 migration. Use when a game or playable ad uses pixi.js, or on a blank canvas, clicks not firing, or drag stopping at the sprite edge. Not for dashboards or charts, Phaser (`phaser-core`) or 3D (`threejs-scene-setup`).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "platformer",
+        "description": "Designs 2D platformer movement and levels. Use for jump or dash tutorials, gap sizing, checkpoints, wall jumps, one-way platforms, floaty controls, coyote time, jump buffering and variable height. Pair with the project's movement skill. Not for generic input buffering (`input-systems`) or juice (`game-feel`).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "playtest-game",
+        "description": "Studio playtest workflow: build a test build, play the real game with real inputs via Playwright bots (keyboard, mouse, touch), verify state and pixels, capture active-gameplay screenshots, measure FPS, and write a report. Use after any gameplay change and before claiming anything works.",
+        "origin": "studio",
+        "commit": null
+      },
+      {
+        "name": "procedural-gen",
+        "description": "Engine-neutral procedural generation in Python with Godot and Unity mappings: seeded RNG, dungeon layouts, wave function collapse, noise terrain and loot tables. Use for a dungeon generator, WFC or Perlin terrain, or seeds that give different maps. Not for roguelike run structure (`roguelike`), deckbuilders (`card-game`) or painting tiles (`godot-tilemap`, `unity-tilemap-2d`).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "procedural-modeling",
+        "description": "Builds 3D models in code (three.js BufferGeometry, lathe/extrude/sweep, instancing) or Blender Python, to a rig/socket contract and triangle budget. Use when a game needs geometry without external model files.",
+        "origin": "studio",
+        "commit": null
+      },
+      {
+        "name": "prototype-fast",
+        "description": "Builds a quick throwaway prototype to answer one question, usually \"is this mechanic fun?\", or scopes a vertical slice for a pitch. Use for \"prototype this\", a quick playable test of one idea, a greybox or whether to keep prototype code. Not for \"make me a game\" or a whole game (game-loop), jam deadlines (game-jam) or level blockouts (level-design).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "puzzle",
+        "description": "Designs grid and logic puzzle games in any engine: match-3 cascades, Sokoban pushing, unique-solution grids (nonogram, Sudoku), exact undo and solver-checked levels. Use for a Candy Crush-like, Sokoban or Picross, or broken cascades, drifting undo or unsolvable levels. Not for physics puzzlers (`platformer`, `physics-tuning`) or card games (`card-game`).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "release-game",
+        "description": "Release checklist and process: verify (typecheck, tests, build, playtests, visual and mobile review, security), size/perf budgets, licences/credits, changelog, then deploy to a free host only with CD approval. Use when preparing a build for others to play.",
+        "origin": "studio",
+        "commit": null
+      },
+      {
+        "name": "resume-project",
+        "description": "Restores context in a fresh session: reads CLAUDE.md, the game's bible, PROJECT_STATUS.md, DECISIONS.md and git log, verifies the environment, and proposes the next task. Use at the start of a session or when asked \"where were we\".",
+        "origin": "studio",
+        "commit": null
+      },
+      {
+        "name": "roguelike",
+        "description": "Designs run-based roguelikes and roguelites in any engine: run structure, permadeath, meta-progression, seeded and daily runs, turn order and symmetric field of view. Use for NetHack- or Hades-style games, or runs that feel cheap. Pair with `procedural-gen` for dungeon generation and `save-systems` for run vs meta saves. Not for roguelike deckbuilders (`card-game`).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "rollback-netcode",
+        "description": "Implements GGPO-style rollback netcode for deterministic 1v1 real-time games over WebRTC DataChannels: fixed-point sim, input delay, prediction, rollback/resimulation, redundancy, checksums, time sync, and a lossy loopback test harness. Use for fighting/reflex games online.",
+        "origin": "studio",
+        "commit": null
+      },
+      {
+        "name": "rpg",
+        "description": "Designs RPG progression and combat numbers in any engine: stats with a modifier stack, XP curves, damage formulas, items and equipment (slots, rarity, affixes) and quests. Use for a JRPG or Diablo-style looter, or stats wrong after unequipping. Pair with `save-systems` to save characters and inventory. Not for crafting and carry weight (`survival-crafting`) or dialogue (`dialogue-systems`).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "save-systems",
+        "description": "Engine-neutral save and load with Godot and Python code: what to serialize, slots and autosave, atomic writes and versioned migration. Use for save/load or a continue button, or saves that corrupt after a crash or break after a patch. Not for Roblox DataStores (`roblox-datastores`), data assets (`godot-resources`, `unity-scriptableobjects`) or genre save screens (`rpg`, `visual-novel`).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "shader-programming",
+        "description": "Engine-neutral shader technique in GLSL with HLSL equivalents: how dissolve, outline, fresnel rim and post effects work, and porting GLSL to HLSL. Use when the math of an effect is the question, or for specks or mobile shimmer. To write a shader in one engine, its skill alone is enough (`godot-shaders`, `threejs-materials-lighting`, `pixijs-rendering`). Not for particles (`unreal-niagara`).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "studio-router",
+        "description": "Studio entrypoint for ANY game-development request in this repo: new game, feature, art, feel, netcode, bug, test, release or \"where were we\". Classifies the request, loads the right studio and vendored skills, picks agents, and enforces the lifecycle and approval checkpoints. Use proactively at the start of every game task, before writing code.",
+        "origin": "studio",
+        "commit": null
+      },
+      {
+        "name": "survival-crafting",
+        "description": "Designs survival-crafting loops in any engine: gathering, recipes and tech trees, carry weight, spoilage, hunger and temperature, and base building. Use for a Minecraft-, Valheim- or Don't Starve-like, or crafting that eats materials or needs that feel like chores. Not for RPG equipment stats (`rpg`), terrain generation (`procedural-gen`) or save files (`save-systems`).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "theme-factory",
+        "description": "Toolkit for styling artifacts with a theme. These artifacts can be slides, docs, reportings, HTML landing pages, etc. There are 10 pre-set themes with colors/fonts that you can apply to any artifact that has been creating, or can generate a new theme on-the-fly.",
+        "origin": "anthropic",
+        "commit": "c82f95b"
+      },
+      {
+        "name": "threejs-aaa-graphics-builder",
+        "description": "Upgrade Three.js games from prototype visuals to premium browser graphics: art-direction critique, procedural hero/world model kits, PBR material and texture libraries, lighting and shadows, surface shaders (onBeforeCompile, skies, HDR bloom), LOD/instancing, render budgets, and the 10-category visual scorecard. Use when scenes look basic or need authored geometry, materials, lighting, or scoring; delegate complex combat, ability, spell, explosion, trail, and optical impact VFX to threejs-aaa-vfx-builder.",
+        "origin": "threejs-game",
+        "commit": "def2d5b"
+      },
+      {
+        "name": "threejs-aaa-vfx-builder",
+        "description": "Author AAA real-time Three.js game VFX: combat abilities, spells, weapon fire, melee slashes, explosions, shields, portals, boosts, and environmental FX. Covers 5-beat choreography, anti-circle 3D topology diversity, 2-pass HDR DepthTexture soft particles and contact rims, procedural noise/curl-flowmap atlases, NaN-safe stylized shaders, dynamic trails and fractal lightning, bone-anchored cast/muzzle anticipation, and optical shockwave/heat-haze/lensing/impact-frame post passes. Use when building or upgrading game VFX; not for base hero/world modeling (threejs-aaa-graphics-builder) or core gameplay/hitstop mechanics (threejs-gameplay-systems).",
+        "origin": "threejs-game",
+        "commit": "def2d5b"
+      },
+      {
+        "name": "threejs-accessibility",
+        "description": "Make Three.js interactions usable with keyboards, assistive technology, reduced motion, and non-3D fallbacks.",
+        "origin": "threejs-technical",
+        "commit": "b7d31cb"
+      },
+      {
+        "name": "threejs-animation",
+        "description": "Implement Three.js animation clips, skeletal animation, transitions, scroll timelines, and frame-independent motion.",
+        "origin": "threejs-technical",
+        "commit": "b7d31cb"
+      },
+      {
+        "name": "threejs-assets",
+        "description": "Load, validate, compress, cache, and release glTF models, textures, HDR environments, decoder assets, and user-supplied 3D files, including glTF-Transform optimization.",
+        "origin": "threejs-technical",
+        "commit": "b7d31cb"
+      },
+      {
+        "name": "threejs-atmosphere-aerial-perspective",
+        "description": "Implement physically motivated sky and aerial-perspective systems in Three.js. Use for planetary atmospheres, ground-to-space transitions, Rayleigh/Mie scattering, precomputed LUTs, depth-based transmittance and inscattering, sun/moon discs, and atmosphere-aware lighting.",
+        "origin": "threejs-graphics",
+        "commit": "9384ecd"
+      },
+      {
+        "name": "threejs-audio",
+        "description": "Add Three.js spatial audio, user-controlled playback, listener movement, and audio lifecycle handling.",
+        "origin": "threejs-technical",
+        "commit": "b7d31cb"
+      },
+      {
+        "name": "threejs-bloom",
+        "description": "Implement production bloom in advanced Three.js scenes. Use for HDR signal ordering, physically grounded veiling glare, bloom-node controls, dual selective bloom with guaranteed material restoration, scene-relative emissive hierarchy, off-screen pop prevention, sprite depth ownership, and effect-isolation diagnostics.",
+        "origin": "threejs-graphics",
+        "commit": "9384ecd"
+      },
+      {
+        "name": "threejs-camera-direction",
+        "description": "Direct advanced Three.js camera systems and solve reference-matched lenses. Use for pinhole camera solving (FOV, pitch, roll, eye height, back-projected landmarks, real-world scale cues), keeping worlds level and true-shaped, scale-aware chase rigs, thrust lag, side/orbit cameras, body-relative up vectors, quaternion handoffs, authored cinematic framing, floating origins, pointer-look controls, camera collision constraints, projection ownership, and lifecycle restoration.",
+        "origin": "threejs-graphics",
+        "commit": "9384ecd"
+      },
+      {
+        "name": "threejs-debug-profiler",
+        "description": "Debug and profile Three.js browser games: blank canvases, HDR bloom NaN blackouts, composer/depth feedback bugs, render and runtime errors, asset and audio loading, animation/retargeting bugs, resize, mobile input, plus performance profiling of draw calls, triangles, textures, memory, shader/VFX/post-processing cost, and bundle size. Use when diagnosing defects or optimizing frame times; not for greenfield feature authoring.",
+        "origin": "threejs-game",
+        "commit": "def2d5b"
+      },
+      {
+        "name": "threejs-debugging",
+        "description": "Diagnose Three.js black canvases, missing meshes, wrong colors, flicker, picking bugs, and context loss.",
+        "origin": "threejs-technical",
+        "commit": "b7d31cb"
+      },
+      {
+        "name": "threejs-deployment",
+        "description": "Prepare and verify Three.js web builds, asset hosting, decoder paths, caching, and deployment compatibility.",
+        "origin": "threejs-technical",
+        "commit": "b7d31cb"
+      },
+      {
+        "name": "threejs-exposure-color-grading",
+        "description": "Build a measured exposure, tone-mapping, and color-grading path in Three.js. Use for deliberate AgX, ACES, and Neutral tone-mapper selection, RenderPipeline outputColorTransform ownership, scene-referred contrast, TSL gamut-limited class-aware saturation, encoded 64x36 luminance metering, asymmetric eye adaptation, 3D LUT grading, and subtle photographic lens and sensor traits.",
+        "origin": "threejs-graphics",
+        "commit": "9384ecd"
+      },
+      {
+        "name": "threejs-game",
+        "description": "Build playable Three.js games: game loop and state, input actions, character controllers, follow cameras, collisions, spawning, HUD, pause, and playtests.",
+        "origin": "threejs-technical",
+        "commit": "b7d31cb"
+      },
+      {
+        "name": "threejs-game-director",
+        "description": "Entrypoint for building, upgrading, and finishing Three.js browser games. Routes work across the nine sibling threejs-* skills for gameplay, graphics, AAA VFX, UI, 3D/image/audio generation, debugging, and release. Use for any request to build, upgrade, polish, or ship a Three.js game as a whole, from a small arcade prototype to a premium release.",
+        "origin": "threejs-game",
+        "commit": "def2d5b"
+      },
+      {
+        "name": "threejs-game-ui-designer",
+        "description": "Design premium Three.js game UI: HUDs, menus, overlays, pause/win/lose screens, settings, icon controls, touch UI, typography, responsive layout, safe areas, text fit, and UI/world cohesion. Use for HUD and overlay layout or styling; not for 3D scene rendering, shaders, or VFX (threejs-aaa-graphics-builder, threejs-aaa-vfx-builder).",
+        "origin": "threejs-game",
+        "commit": "def2d5b"
+      },
+      {
+        "name": "threejs-gameplay-systems",
+        "description": "Build and iterate playable Three.js game systems: starter scaffold, architecture, design briefs, core loops, level and encounter design, entities, input, camera, collision and physics, scoring, objectives, and kinesthetic game feel (hitstop, trauma shake, FOV punch, squash-stretch). Use for first playable slices, new Vite/TS/Three.js setups, mechanics, physics, and feel; not for custom 3D VFX shaders (threejs-aaa-vfx-builder) or art/lighting passes (threejs-aaa-graphics-builder).",
+        "origin": "threejs-game",
+        "commit": "def2d5b"
+      },
+      {
+        "name": "threejs-geometry",
+        "description": "Choose Three.js primitives, BufferGeometry, InstancedMesh or BatchedMesh, and author dimensioned static GLB meshes with Forma.",
+        "origin": "threejs-technical",
+        "commit": "b7d31cb"
+      },
+      {
+        "name": "threejs-gltf-loading",
+        "description": "Loads glTF/GLB models into three.js r187 and plays their animations: GLTFLoader, DRACO, Meshopt and KTX2 decoders, AnimationMixer cross-fades and SkeletonUtils clones. Use when a model is invisible or tiny, decoder files 404, animations never play, or clones share one skeleton. Not for scene setup (`threejs-scene-setup`) or lighting (`threejs-materials-lighting`).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "threejs-html",
+        "description": "Integrate Three.js with responsive HTML, Next.js or other frameworks, scroll sections, overlays, and multiple views.",
+        "origin": "threejs-technical",
+        "commit": "b7d31cb"
+      },
+      {
+        "name": "threejs-image-pipeline",
+        "description": "Build a deliberate final-image pipeline for advanced Three.js scenes. Use for depth, normal, albedo, and history ownership; RenderPipeline pass ordering and outputColorTransform contracts; MSAA versus TAA policy; 15-20% screen-space guard bands; veil auditing; GTAO or bent normals; bloom; eye adaptation; tone mapping; 3D LUT grading; effect-local render targets; and pass diagnostics.",
+        "origin": "threejs-graphics",
+        "commit": "9384ecd"
+      },
+      {
+        "name": "threejs-interaction",
+        "description": "Implement Three.js pointer picking, orbit, first-person and follow cameras, pointer lock, gamepad and touch input, object dragging, selection, and synchronized HTML controls.",
+        "origin": "threejs-technical",
+        "commit": "b7d31cb"
+      },
+      {
+        "name": "threejs-lighting",
+        "description": "Light Three.js scenes using environment maps, direct lights, baked light, cascaded sun shadows, and tuned shadow maps, including shadow changes after upgrades.",
+        "origin": "threejs-technical",
+        "commit": "b7d31cb"
+      },
+      {
+        "name": "threejs-lighting-and-gi",
+        "description": "Author physically coherent Three.js lighting, HDRI fill, global illumination, and real-time reflections. Use for single-sun direction alignment, clear-sky sun-to-sky irradiance ratios, removing the HDRI second-sun, practical and emissive fixtures lighting surroundings, character lighting, GPU-baked irradiance probe grids (LightProbeGrid), planar and cube-probe reflections, and diagnosing flat or overcast scenes.",
+        "origin": "threejs-graphics",
+        "commit": "9384ecd"
+      },
+      {
+        "name": "threejs-materials",
+        "description": "Implement Three.js PBR materials, texture mapping, transparency, and color-management fixes.",
+        "origin": "threejs-technical",
+        "commit": "b7d31cb"
+      },
+      {
+        "name": "threejs-materials-lighting",
+        "description": "Lights and shades three.js r187 scenes: standard, physical and unlit materials, lights, shadows, HDR environment lighting and tone mapping. Use when a mesh renders black or washed out, shadows are missing or full of acne, or EffectComposer darkens the image. Not for renderer setup (`threejs-scene-setup`), model loading (`threejs-gltf-loading`) or custom shaders (`shader-programming`).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "threejs-parallax-occlusion-mapping",
+        "description": "Build silhouette-aware parallax occlusion mapping in Three.js WebGPU and TSL. Use for height-field ray marching, relief UVs, clipped flat or curved silhouettes, inflated shells, self-shadowing, relief-aware shadow depth, and height-derived normals.",
+        "origin": "threejs-graphics",
+        "commit": "9384ecd"
+      },
+      {
+        "name": "threejs-particles",
+        "description": "Build Three.js particle systems, point clouds, Gaussian splats, large repeated datasets, and CPU or GPU simulations.",
+        "origin": "threejs-technical",
+        "commit": "b7d31cb"
+      },
+      {
+        "name": "threejs-performance",
+        "description": "Profile and optimize Three.js frame time, shader compile stalls, draw calls, GPU workload, asset memory, and resource leaks.",
+        "origin": "threejs-technical",
+        "commit": "b7d31cb"
+      },
+      {
+        "name": "threejs-physics",
+        "description": "Integrate Rapier or another physics engine with Three.js, including colliders, character controllers, fixed timesteps, and render synchronization.",
+        "origin": "threejs-technical",
+        "commit": "b7d31cb"
+      },
+      {
+        "name": "threejs-postprocessing",
+        "description": "Add or debug Three.js bloom, antialiasing, ambient occlusion, depth effects, and render-target composition.",
+        "origin": "threejs-technical",
+        "commit": "b7d31cb"
+      },
+      {
+        "name": "threejs-precipitation-surfaces",
+        "description": "Build coupled precipitation and affected surfaces in Three.js. Use for falling snow, snow accumulation, model snow caps, wet asphalt puddles, procedural ripple normals, splash flipbooks, rain streaks, shared weather envelopes, and surface wetness or coverage transitions.",
+        "origin": "threejs-graphics",
+        "commit": "9384ecd"
+      },
+      {
+        "name": "threejs-procedural-animation",
+        "description": "Build advanced procedural animation in Three.js. Use for launch kinematics, gravity turns, staging, spin docking, target-frame decomposition, spring-follow motion, rotating-frame alignment, peeling debris, analytic transform timelines, frame-rate-independent response, and quaternion control.",
+        "origin": "threejs-graphics",
+        "commit": "9384ecd"
+      },
+      {
+        "name": "threejs-procedural-architecture",
+        "description": "Build authored procedural buildings, architectural kits, and composed architectural ornament and relief in Three.js. Use for massing grammars, exposed-edge analysis, façade bays, full-thickness walls with cut openings, curved-wall trims, classical orders, recessed portals, pier-buttresses, spandrel roses, arches, vaults, domes, cornices, roofs, stairs, architectural junctions, carved versus applied relief, rinceau scrolls, acanthus, cartouches, coffers, height-field carving, material-slot mesh compilation, dual-LOD instanced architectural kits, deterministic variants, and procedural city assets.",
+        "origin": "threejs-graphics",
+        "commit": "9384ecd"
+      },
+      {
+        "name": "threejs-procedural-fields",
+        "description": "Build coherent procedural scalar and vector fields for Three.js materials and geometry. Use for terrain, planets, wear, biomes, clouds, water masks, displacement, roughness, normals, domain warping, and any visual where several channels must derive from shared causes.",
+        "origin": "threejs-graphics",
+        "commit": "9384ecd"
+      },
+      {
+        "name": "threejs-procedural-geometry",
+        "description": "Build well-crafted production procedural meshes in Three.js. Use for complete hard-surface assemblies and humanoid robots, profile extrusion, parameter-curve and spine lofts, pillow panels, exact polygon cuts, inset, revolve, sweep, solidify, bevels and fillets, shell thickness, direct-topology apertures, semantic mesh writers, or diagnosing primitive-built forms, coplanar flicker, loose/non-manifold geometry, detached parts, interpenetration, support, clearance, and swept-envelope defects.",
+        "origin": "threejs-graphics",
+        "commit": "9384ecd"
+      },
+      {
+        "name": "threejs-procedural-materials",
+        "description": "Author production procedural materials in Three.js. Use for simulated paper burning with coupled sheet combustion and pyro fluids, luminescent jellyfish with simulated appendages and layered tissue optics, luminescent butterflies with articulated scale glints and finite wing emitters, hybrid texture-backed PBR soil and moss with procedural displacement and masks, upward-facing model moss accumulation, atlas filtering, specular AA, planet-space fields, terrain wetness, deformable granular sand with mass-coupled grain shading, simulated tearable denim with implicit yarn mechanics, wear-driven failure and frayed fibres, woven cloth with GPU XPBD mechanics and yarn microstructure, simulated fur with interactive grooming and strand shading, lava and emissive surfaces, reflective wave-optical diffraction gratings, air-film-air soap bubbles with Airy interference, raytraced diamond and gem refraction with internal reflection and dispersion, image-space glass transmission with spectral dispersion and volume absorption, deforming softbody jelly materials with XPBD mechanics and refractive caustics, per-instance dissolve, authored PBR identities, derivative normals, and custom direct-light shadow modulation.",
+        "origin": "threejs-graphics",
+        "commit": "9384ecd"
+      },
+      {
+        "name": "threejs-procedural-planets",
+        "description": "Author procedural planetary bodies in Three.js. Use for spherical terrain, continents, ridges, craters, biome masks, coastlines, material variation, analytic normals, altitude LOD, and bodies that must hold up from orbit through close approach.",
+        "origin": "threejs-graphics",
+        "commit": "9384ecd"
+      },
+      {
+        "name": "threejs-procedural-vegetation",
+        "description": "Generate authored procedural trees, grass, ivy, flowers, and vegetation in Three.js or raw WebGPU. Use for surface-following vines, painted ivy paths, stylized or GPU grass, GPU-culled virtual flower fields, trunks, recursive branches, roots, canopies, leaf cards, species presets, deterministic growth, distance-tiered plant geometry, and rooted blade, stem, or petiole-hinge wind.",
+        "origin": "threejs-graphics",
+        "commit": "9384ecd"
+      },
+      {
+        "name": "threejs-procedural-vfx",
+        "description": "Author production real-time VFX in Three.js. Use for filmic HDR lens-flare compositors, highlight-derived ghosts, field-angle pupil deformation, localized glare and bloom, raymarched aurora curtains, finite-footprint emissive slabs, uniform volume integration, equirectangular radiance probes, WebGPU voxel fire and smoke, coupled volumetric fluid fields, mesh-surface emitters, signed-distance fire collisions, ship-conforming reentry plasma, generated capsule wakes, instanced analytic sparks, timed dissolving debris, dense-swap effect pools, additive holographic projections, Fresnel rim shells, scanline banding, glitch displacement, swept shape-to-shape handovers, and explicit scene-relative HDR emission hierarchy.",
+        "origin": "threejs-graphics",
+        "commit": "9384ecd"
+      },
+      {
+        "name": "threejs-product-viewer",
+        "description": "Build Three.js product viewers with material variants, camera presets, hotspots, configuration state, and image export.",
+        "origin": "threejs-technical",
+        "commit": "b7d31cb"
+      },
+      {
+        "name": "threejs-qa-release",
+        "description": "Verify and release Three.js browser games: playtest QA, automated bot playtests, mobile and responsive checks, production builds, static-hosting base paths, debug gating, bundle review, screenshots, visual regression baselines, canvas-pixel inspection with measured metrics, and release risk reports.",
+        "origin": "threejs-game",
+        "commit": "def2d5b"
+      },
+      {
+        "name": "threejs-r3f",
+        "description": "Build or fix React Three Fiber scenes, Drei helpers, Suspense loading, events, React lifecycle, and Fiber 9 or 10 renderer setup (WebGPU or /legacy).",
+        "origin": "threejs-technical",
+        "commit": "b7d31cb"
+      },
+      {
+        "name": "threejs-raymarched-space-effects",
+        "description": "Build raymarched space phenomena in Three.js. Use for black-hole lensing, accretion disks, wormhole throat transits, curved-ray and null-geodesic integration, lensed celestial spheres, procedural star fields and galactic skies, relativistic-looking distortion, bounded volumetric structures, and GPU effects that need controlled numerical integration.",
+        "origin": "threejs-graphics",
+        "commit": "9384ecd"
+      },
+      {
+        "name": "threejs-reference-reading",
+        "description": "Decode a visual reference into a physically coherent Three.js 3D build plan. Use for translating photos, concept art, paintings, film stills, clips, or AI-generated images into physical element identities, construction methods, spatial connectivity, light direction, style-to-method rules, misreading prevention, and open design for silent or off-frame regions.",
+        "origin": "threejs-graphics",
+        "commit": "9384ecd"
+      },
+      {
+        "name": "threejs-scene",
+        "description": "Build or correct Three.js scene hierarchies, camera framing, coordinate transforms, and responsive renderer lifecycles.",
+        "origin": "threejs-technical",
+        "commit": "b7d31cb"
+      },
+      {
+        "name": "threejs-scene-setup",
+        "description": "Sets up and debugs a plain three.js r187 game or 3D scene: import maps, Scene, PerspectiveCamera and WebGLRenderer, setAnimationLoop with Timer, resize, OrbitControls and WebGPURenderer. Use on \"Failed to resolve module specifier three\", a black canvas or nothing animating. Not for GLB loading (`threejs-gltf-loading`), materials (`threejs-materials-lighting`) or React Three Fiber.",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "threejs-screen-space-ambient-occlusion",
+        "description": "Implement a production GTAO path in Three.js. Use for native WebGPU/TSL GTAONode wired through builtinAOContext, half-resolution horizon sampling, reversed-depth reconstruction, bent-normal encoding, full-resolution bilateral reconstruction, masking sky and water to prevent horizon barcodes, contact grounding, and halo diagnosis.",
+        "origin": "threejs-graphics",
+        "commit": "9384ecd"
+      },
+      {
+        "name": "threejs-shaders",
+        "description": "Write and debug Three.js GLSL shaders, custom material effects, uniforms, and shader deformation.",
+        "origin": "threejs-technical",
+        "commit": "b7d31cb"
+      },
+      {
+        "name": "threejs-shadow-systems",
+        "description": "Implement stable, scalable directional-shadow systems for Three.js. Use for large procedural worlds, city scenes, terrain, moving cameras, WebGPU/TSL shadow nodes, CSMShadowNode cascades, cached clipmaps, texel stabilization, tight depth-range bias and peter-panning fixes, static versus dynamic update budgets, matte test-plane isolation, and targeted invalidation.",
+        "origin": "threejs-graphics",
+        "commit": "9384ecd"
+      },
+      {
+        "name": "threejs-skill-router",
+        "description": "Route ambitious Three.js graphics work to the smallest expert skill set. Use for new visual experiences, graphics rewrites, reference matching, or requests spanning geometry, materials, atmosphere, shadows, temporal effects, and final image treatment.",
+        "origin": "threejs-graphics",
+        "commit": "9384ecd"
+      },
+      {
+        "name": "threejs-spatial-data",
+        "description": "Integrate Three.js BIM/IFC, GIS, CAD, 3D Tiles, measurements, clipping, and large-coordinate datasets.",
+        "origin": "threejs-technical",
+        "commit": "b7d31cb"
+      },
+      {
+        "name": "threejs-spectral-ocean",
+        "description": "Build large procedural oceans and coast transitions in Three.js. Use for WebGPU/TSL FFT oceans, multi-cascade wavelength bands, coastal breakers, finite-volume shallow-water beach waves, signed-distance coastlines, shallow-water swash films, wet-sand transitions, rock-impact spray, stylized above/below surface optics, permanently submerged Snell-window views, total internal reflection, forward-refracted structures through an interface, pixel-footprint spectral LOD, aquatic perspective, caustic god rays, choppy displacement, spectral derivatives, Jacobian whitecaps, windrow and temporal foam, analytic sky reflection, underwater absorption, crest scatter, and GPU validation.",
+        "origin": "threejs-graphics",
+        "commit": "9384ecd"
+      },
+      {
+        "name": "threejs-temporal-stability",
+        "description": "Keep Three.js scenes crisp and artifact-free in motion, not only in converged stills. Use for antialiasing strategy (MSAA and specular AA versus TAA smear), stochastic and amortised raymarching contracts, full-quality still paths, screen-space guard bands, update-rate parity for moving shadows and reflections, detail-tier hysteresis, preventing camera-following artifacts and wrap seams, motion bisection, and animation plausibility.",
+        "origin": "threejs-graphics",
+        "commit": "9384ecd"
+      },
+      {
+        "name": "threejs-temporal-surfaces",
+        "description": "Build view-aligned and screen-space surface effects in Three.js. Use for touch-history frost and thaw, ping-pong accumulation, reduced-resolution blur, crystalline masks, two-scale refraction, and procedural rain droplets that refract and blur a background through wet glass.",
+        "origin": "threejs-graphics",
+        "commit": "9384ecd"
+      },
+      {
+        "name": "threejs-terrain-and-landscapes",
+        "description": "Build non-orbital Three.js terrain, geological rock and cliffs, dunes, snowfields, built-to-ground foundations, and continuous near-to-horizon world layers. Use for jointed rock strata, height-matched cliff displacement, scree and talus, sand dunes, slope-driven snow, terraces and retaining walls, eliminating ground voids and bare wall-foot rings, backlit and front-lit far mountain ranges, and projected-size world distance tiers.",
+        "origin": "threejs-graphics",
+        "commit": "9384ecd"
+      },
+      {
+        "name": "threejs-testing",
+        "description": "Test Three.js features with browser checks, deterministic visual fixtures, lifecycle tests, and device-specific evidence.",
+        "origin": "threejs-technical",
+        "commit": "b7d31cb"
+      },
+      {
+        "name": "threejs-upgrade",
+        "description": "Upgrade Three.js or React Three Fiber versions, fix deprecation warnings, and verify renamed APIs, removed addons, and visual changes after a version bump.",
+        "origin": "threejs-technical",
+        "commit": "b7d31cb"
+      },
+      {
+        "name": "threejs-visual-validation",
+        "description": "Validate advanced Three.js graphics as authored systems rather than subjective screenshots. Use for fixed-view visual contracts, per-layer isolation and gap attribution, quantitative region/local-contrast/glow/horizon-barcode measurements (measure.py), 0.3 px visual flicker sweeps, single-sided clay checks, field and pass diagnostics, no-post baselines, seed sweeps, camera-scale tests, temporal stability checks, cost-by-redesign rules, GPU budgets, and regression evidence for procedural scenes.",
+        "origin": "threejs-graphics",
+        "commit": "9384ecd"
+      },
+      {
+        "name": "threejs-volumetric-clouds",
+        "description": "Implement volumetric cloud systems in Three.js. Use for weather-driven density, bounded raymarching, shape/detail erosion, vertical profiles, lighting cones, silver lining, temporal reconstruction, cloud shadows, multiple layers, and scalable quality modes.",
+        "origin": "threejs-graphics",
+        "commit": "9384ecd"
+      },
+      {
+        "name": "threejs-water-optics",
+        "description": "Build production analytic and bounded water in Three.js. Use for luminescent shallow-water rivers with coupled flow, bioluminescent excitation, advected foam and RGB caustics, photoreal shallow water with gravity-capillary FFT waves, dispersive caustics and diffraction glare, shared multi-wave displacement and normals, bounded RGBA heightfield pool simulation, local drops, object-driven ripples, differential-area caustics, ray-traced pool/water/sphere volume optics, derivative-filtered normal bands, analytic sky reflection, side-aware Fresnel, heuristic screen refraction, Beer-Lambert absorption, and crest foam.",
+        "origin": "threejs-graphics",
+        "commit": "9384ecd"
+      },
+      {
+        "name": "threejs-web",
+        "description": "Plan and implement complete Three.js web experiences, or select focused skills for an existing 3D feature.",
+        "origin": "threejs-technical",
+        "commit": "b7d31cb"
+      },
+      {
+        "name": "threejs-webgpu",
+        "description": "Build or migrate Three.js WebGPURenderer, TSL node materials, GLSL-to-TSL ports, GPU compute, and WebGPU parity or first-frame issues.",
+        "origin": "threejs-technical",
+        "commit": "b7d31cb"
+      },
+      {
+        "name": "threejs-xr",
+        "description": "Implement Three.js VR or AR sessions, XR input, reference spaces, hit testing, and session lifecycle.",
+        "origin": "threejs-technical",
+        "commit": "b7d31cb"
+      },
+      {
+        "name": "tower-defense",
+        "description": "Designs tower defense games in any engine: lane and maze pathing, wave pacing, targeting priorities, armoured and flying counters, and the gold economy, with a wave-curve checker. Use for a Bloons- or Kingdom Rush-like, or late waves that are impossible or trivial or a dominant tower. Not for pathfinding (`game-ai`) or survival base building (`survival-crafting`).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "vfx-design",
+        "description": "Designs and implements VFX (particles, trails, impacts, flashes, screen effects) tied to gameplay events and effect tiers, within budgets. Use for hits, explosions, pickups, auras or \"make it pop\".",
+        "origin": "studio",
+        "commit": null
+      },
+      {
+        "name": "visual-novel",
+        "description": "Builds visual novels and choice-driven stories in Ren'Py or any engine: routes and endings, save-anywhere, backlog, skip-read-only and typewriter text. Use for a VN or dating sim, or loads at the wrong line, skip running through unread text or an unreachable ending. Not for dialogue in a larger game or Ink and Yarn (`dialogue-systems`) or text box widgets (`godot-ui-control`).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "visual-review",
+        "description": "Evidence-based critique of graphics using screenshots captured during active gameplay: composition, silhouette, lighting, materials, palette, UI hierarchy, readability and art-direction match, scored against the target. Use after visual changes or before release.",
+        "origin": "studio",
+        "commit": null
+      },
+      {
+        "name": "web-artifacts-builder",
+        "description": "Suite of tools for creating elaborate, multi-component claude.ai HTML artifacts using modern frontend web technologies (React, Tailwind CSS, shadcn/ui). Use for complex artifacts requiring state management, routing, or shadcn/ui components - not for simple single-file HTML/JSX artifacts.",
+        "origin": "anthropic",
+        "commit": "c82f95b"
+      },
+      {
+        "name": "web-game-playtest",
+        "description": "Playtests a browser game through real inputs and verifies the result with screenshots, game state and browser errors. Use for a playable web build, a canvas smoke test, an automated game replay or checking a mobile tap, score or restart in Playwright. Not for building a whole game (game-loop), ordinary website QA or fixing Phaser physics (phaser-arcade-physics).",
+        "origin": "gamedev",
+        "commit": "47ad654"
+      },
+      {
+        "name": "webapp-testing",
+        "description": "Toolkit for interacting with and testing local web applications using Playwright. Supports verifying frontend functionality, debugging UI behavior, capturing browser screenshots, and viewing browser logs.",
+        "origin": "anthropic",
+        "commit": "c82f95b"
+      }
+    ]
+  },
+  "assets": {
+    "$comment": "Studio-level catalog of asset SOURCES (not files). Per-game files go in games/<slug>/assets/asset-manifest.json. Licences verified per asset before use.",
+    "sources": [
+      {
+        "name": "Kenney",
+        "url": "https://kenney.nl/assets",
+        "licence": "CC0 1.0",
+        "types": [
+          "2d sprites",
+          "ui",
+          "3d kits",
+          "audio"
+        ],
+        "attribution": "not required (appreciated)"
+      },
+      {
+        "name": "Poly Haven",
+        "url": "https://polyhaven.com/",
+        "licence": "CC0 1.0",
+        "types": [
+          "hdri",
+          "pbr textures",
+          "models"
+        ],
+        "attribution": "not required"
+      },
+      {
+        "name": "ambientCG",
+        "url": "https://ambientcg.com/",
+        "licence": "CC0 1.0",
+        "types": [
+          "pbr materials"
+        ],
+        "attribution": "not required"
+      },
+      {
+        "name": "Quaternius",
+        "url": "https://quaternius.com/",
+        "licence": "CC0 1.0 (check each pack)",
+        "types": [
+          "stylized 3d"
+        ],
+        "attribution": "not required"
+      },
+      {
+        "name": "Blender Studio demo files (Human Base Meshes)",
+        "url": "https://www.blender.org/download/demo-files/",
+        "licence": "CC0 (verify per file)",
+        "types": [
+          "base meshes"
+        ],
+        "attribution": "not required"
+      },
+      {
+        "name": "OpenGameArt",
+        "url": "https://opengameart.org/",
+        "licence": "varies per asset",
+        "types": [
+          "sprites",
+          "music",
+          "sfx"
+        ],
+        "attribution": "often required"
+      },
+      {
+        "name": "itch.io free game assets",
+        "url": "https://itch.io/game-assets/free",
+        "licence": "varies per pack",
+        "types": [
+          "all"
+        ],
+        "attribution": "per pack"
+      },
+      {
+        "name": "Freesound",
+        "url": "https://freesound.org/",
+        "licence": "CC0 / CC-BY / CC-BY-NC per sound",
+        "types": [
+          "sfx"
+        ],
+        "attribution": "CC-BY requires it; avoid NC"
+      }
+    ],
+    "sample_assets": [],
+    "note": "The shipped templates use only procedurally generated visuals and Web Audio SFX, so no third-party files are bundled."
+  },
+  "docs": [
+    "AGENT_GUIDE.md",
+    "ART_DIRECTION_TEMPLATE.md",
+    "DECISIONS.md",
+    "ENGINE_SELECTION.md",
+    "FREE_HOSTING_GUIDE.md",
+    "GAME_DESIGN_TEMPLATE.md",
+    "INSTALLATION_REPORT.md",
+    "LIFECYCLE.md",
+    "PLUGIN_INVENTORY.md",
+    "PROJECT_STATUS.md",
+    "SKILL_INVENTORY.md",
+    "TESTING_GUIDE.md",
+    "TOOL_CATALOG.md"
+  ]
+}

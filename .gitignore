@@ -63,6 +63,7 @@ dist-test/
 test-results/
 playwright-report/
 reports/
+!/studio/reports/
 *.log
 .env
 .env.*

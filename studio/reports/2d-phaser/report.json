@@ -1,0 +1,50 @@
+{
+  "game": "2d-phaser",
+  "date": "2026-12-18T21:44:26.319Z",
+  "steps": {
+    "typecheck": 0,
+    "unit": 0,
+    "build": 0,
+    "playtest": 0
+  },
+  "passed": true,
+  "tests": [
+    {
+      "title": "full loop: title → play → score → game over → restart",
+      "project": "desktop",
+      "status": "passed",
+      "durationMs": 8085,
+      "annotations": [
+        {
+          "type": "pixels",
+          "description": "{\"width\":1067,\"height\":800,\"meanLuma\":28.5,\"lumaStdDev\":16.3,\"distinctColors\":277,\"blank\":false}"
+        },
+        {
+          "type": "fps",
+          "description": "61"
+        }
+      ]
+    },
+    {
+      "title": "mute toggle with M key does not throw",
+      "project": "desktop",
+      "status": "passed",
+      "durationMs": 904,
+      "annotations": []
+    },
+    {
+      "title": "mobile: tap to start, hold to steer, canvas fits viewport @mobile",
+      "project": "mobile",
+      "status": "passed",
+      "durationMs": 1812,
+      "annotations": []
+    }
+  ],
+  "screenshots": [
+    "desktop-01-title.png",
+    "desktop-02-gameplay.png",
+    "desktop-03-gameover.png",
+    "desktop-04-restart.png",
+    "mobile-mobile-gameplay.png"
+  ]
+}
