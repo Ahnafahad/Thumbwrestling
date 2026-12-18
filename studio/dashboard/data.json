@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-18T21:45:31.352Z",
+  "generated": "2026-12-18T22:32:04.167Z",
   "games": [
     {
       "slug": "thumb-war",
@@ -7,8 +7,8 @@
       "template": "custom (monorepo, see bible §13.2)",
       "created": "2026-12-18",
       "stage": "3 Game bible (draft, awaiting CD decisions D1–D6)",
-      "status": "# Thumb War — Project status\n\n- **Stage:** 3 Game bible (draft v1.0), awaiting CD decisions **D1–D6** (bible §17)\n- **Built so far:** no game code yet (deliberate, see bible §18). Studio infrastructure verified.\n- **In parallel (local machine):** video analysis Tier 1 → Tier 2 per `01-LOCAL-WORK-ORDER.md`\n- **Next (cloud), once D1+D2 are signed:** Phase P1 Core sim (`packages/sim`, fixed-point, frame data, bots v1, balance CLI)\n- **Blocked on CD:** D1 camera, D2 match format, D3 art direction (blocks all local asset work)\n- **Last updated:** 2026-12-18\n",
-      "decisions": "# Thumb War — Decisions (index)\n\nThe authoritative log is bible §22. This file lists decisions awaiting the CD so they aren't re-asked.\n\n| ID | Question | Recommendation | Status |\n|---|---|---|---|\n| D1 | Camera angle | A Over-the-Knuckle (portrait) | OPEN |\n| D2 | Match format | Best-of-3 bouts | OPEN |\n| D3 | Art direction | \"Tabletop Title Bout\" (stylized) | OPEN |\n| D4 | Final name | keep \"Thumb War\" as working title; trademark check before launch | OPEN |\n| D5 | Cloudflare account | create free account at Phase P2 | OPEN |\n| D6 | Real-money monetization at 1.0 | none | OPEN |\n"
+      "status": "# Thumb War — Project status\n\n- **Stage:** 3 → 4. Game bible v1.3 (D1–D4, D7 decided). Art direction in `ART_DIRECTION.md`. Next phase: **P1 Core sim**.\n- **Built so far:** no game code (deliberate, bible §18). Look-dev for style and camera only (`lookdev/`): its hands are placeholders with a known-wrong grip and pose.\n- **Next (local, start first):** G1 grip and full-hand pose analysis (all 5 fingers, every joint), Tier 1 video jobs, synthesis, grip blockout in Blender. See Prompt 1 in `02-PHASE-1-HANDOFF.md`.\n- **Next (cloud, fresh session):** Phase P1. See Prompt 2 in `02-PHASE-1-HANDOFF.md`.\n- **CD to do:** 15-minute grip photo and slow-mo capture (work order job 7). Decision D5 (Cloudflare account) before P2 previews; D6 (monetization) before P4.\n- **Last updated:** 2026-12-18\n",
+      "decisions": "# Thumb War — Decisions (index)\n\nThe authoritative log is bible §22. This file lists decisions and their status so they aren't re-asked.\n\n| ID | Question | Answer / recommendation | Status |\n|---|---|---|---|\n| D1 | Camera angle | Player-selectable: B Side Profile (default, see D7) and A Over-the-Knuckle | DECIDED 2026-12-18 |\n| D2 | Match format | Player-selectable: single bout or best-of-3 | DECIDED 2026-12-18 |\n| D3 | Art direction | \"Inked Comic × Title Bout\": option 1 hands in option 3's arena (`ART_DIRECTION.md`) | DECIDED 2026-12-18 |\n| D4 | Final name | \"Thumb War\"; trademark check before public launch | DECIDED 2026-12-18 |\n| D5 | Cloudflare account | Create later; needed by Phase P2 for previews | DEFERRED |\n| D6 | Real-money monetization at 1.0 | none (recommended) | OPEN, not blocking until P4 |\n| D7 | Which camera presets ship | Side Profile = default play camera; Over-the-Knuckle selectable; Hero + Broadcast for intros/replays/win screen | DECIDED 2026-12-18 |\n"
     }
   ],
   "templates": [

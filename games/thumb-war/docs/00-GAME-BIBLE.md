@@ -141,7 +141,8 @@ Top-down world, integer units. Seen from Player 1's side:
 ```
 
 - Each thumb: **tip** `(x, y)`, **height** `h`, **facing vector** (last move direction), **state** (§4.4).
-- Each tip is constrained to a reach disc around its base: `|tip − base| ≤ REACH (850) [TUNE] [VERIFY:B1]`.
+- **Geometry to be corrected from research `[VERIFY:G1]`:** base arrangement, base distance, surface shape and reach come from the G1 grip analysis and the grip blockout (work order §4a), not from guesswork.
+- Each tip is constrained to a reach disc around its base: `|tip − base| ≤ REACH (850) [TUNE] [VERIFY:B1,G1]`.
 - **Contact:** tips closer than `CONTACT_R = 160 [TUNE]` horizontally.
 - **On top:** in contact, the higher `h` is on top. Only the thumb on top can pin.
 - Each player's input is in their *own* frame (swipe up = toward the opponent). The sim mirrors P2's input into world space.
@@ -359,6 +360,7 @@ Launch set ≈ 24 items `[TUNE]`: knuckle wraps (6), thumb-tip masks incl. mini 
 ## 12. Art & audio direction
 
 ### 12.1 Direction — `DECIDED D3`: **"Inked Comic × Title Bout"** (full brief: [`ART_DIRECTION.md`](ART_DIRECTION.md))
+**Look-dev scenes show style and camera only. Their hand placement, grip and thumb angles are placeholders and must not be used as pose reference;** G1 and the grip blockout define those.
 Option 1's hands (warm ink outline, three hard cel tones, every crease drawn) staged in option 3's arena (hard overhead spot, dark crowd, bokeh, teal/coral rims, sweat). Target frame: [`../lookdev/moodboard/out/board-mix.png`](../lookdev/moodboard/out/board-mix.png).
 
 *How we got here:*
@@ -524,6 +526,7 @@ Which local analysis job (work order) feeds which section of this bible:
 
 | Job | Source videos | Feeds |
 |---|---|---|
+| G1 Grip geometry + grip blockout | WTWC ×2, TWF match, Howcast, "Exposed" | §4.2 space model, §12.4 rig, camera framing |
 | A1–A3 Real thumb wrestling | WTWC ×2, Howcast, "Exposed", TWF match | §4 rules, moves taxonomy, §4.7 pacing, §9 chant, §11.4 cosmetics, §12 arena |
 | B1–B3 Biomechanics | AnatomyApp, Ebraheim, JJ Medicine | §4.2 reach, §12.4 joint limits, anticipation poses |
 | C1–C4 Pinning/stamina/reversals + Thumb Fighter | WWE 2K25/26 ×3, Thumb Fighter | §4.6 pin/kick-out numbers, §4.8 Grip, competitor gaps |

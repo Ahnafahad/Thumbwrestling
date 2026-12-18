@@ -30,6 +30,7 @@ This cloud session does design, code, tests, backend, CI and docs. A **local mac
 | Plugins | `docs/PLUGIN_INVENTORY.md` |
 | Templates | `templates/<profile>/` — new game: `node scripts/new-game.mjs <slug> --template <profile>` |
 | Playtest harness | `packages/testing-tools/src/harness.ts` (copied into each template; `node scripts/sync-shared.mjs --check`) |
+| Thumb War next phase + session prompts | `games/thumb-war/docs/02-PHASE-1-HANDOFF.md` |
 | Engine choice / hosting / testing | `docs/ENGINE_SELECTION.md`, `docs/FREE_HOSTING_GUIDE.md`, `docs/TESTING_GUIDE.md` |
 | Lifecycle & templates for docs | `docs/LIFECYCLE.md`, `docs/GAME_DESIGN_TEMPLATE.md`, `docs/ART_DIRECTION_TEMPLATE.md` |
 | What is verified | `docs/INSTALLATION_REPORT.md` |

@@ -11,13 +11,14 @@
 
 | # | Package | Needs CD decision first? | Effort | Unblocks (cloud) |
 |---|---|---|---|---|
-| 1 | **Video analysis, Tier 1** (jobs A1, A2, B1, C1, D1, D2) | no | ~1–2 h AGY | sim numbers (P1) |
+| 1 | **Video analysis, Tier 1** (jobs **G1 first**, then A1, A2, B1, C1, D1, D2) | no | ~2 h AGY | sim space model + numbers (P1) |
 | 2 | **Video analysis, Tier 2** (all remaining jobs) | no | ~2–3 h AGY | feel, bots, onboarding (P2) |
 | 3 | Joint-angle extraction (optional MediaPipe pass, job B4) | no | ~1 h | rig limits |
+| 3a | **Grip blockout** (Blender, Part 2 §4a): real grip + 8 key poses from G1 | no | ~1–2 h | camera framing, sim geometry check, final hands |
 | 4 | **Hands** (Blender) to the rig contract | **no** (unblocked 2026-12-18: follow `ART_DIRECTION.md`; hands must read from above *and* from the side) | larger | P5 |
 | 5 | Arena, cosmetics, VFX textures, UI icons | no (ART_DIRECTION.md) | larger | P5 |
 | 6 | Audio pack | no (ART_DIRECTION.md) | medium | P5 |
-| 7 | 120 fps slow-mo reference capture (CD records) | no | 15 min | feel tuning |
+| 7 | **Own reference capture (CD + a friend, phone)**: grip photos from front, side and top + 120 fps slow-mo of lunges, dodges, pins | no | 15 min | **ground truth for every joint** where videos are unclear; feel tuning |
 
 ---
 
@@ -71,6 +72,37 @@ matches the schema given, inside a ```json fence.
 | What is a ROLLBACK？ … [oZCkPK_9O50].mp4 | `oZCkPK_9O50` |
 
 ---
+
+### G — Grip geometry (ground truth). Do this first.
+
+#### G1 · Grip geometry & full-hand pose (all 5 fingers, every joint) — **Tier 1, first job**
+**Why:** the cloud look-dev hands were placed by guesswork and the grip, thumb position and thumb angles are wrong. This job sets the real geometry that **both** the simulation's space model (bible §4.2) and the Blender hands are built on. Precision matters more than speed here.
+**Videos:** `xyCXJSDTTSk`, `sX57NNwIHPo`, `GQi6caQ9ukI`, `Y17YCir0Ki8`, `UvLzj6F4c_o`
+**Questions**
+1. **The grip:** which hands (right to right?), how the four fingers hook (whose fingers are on top), palm orientation, wrist angles, height of the hands, elbows on the table or not. Give stills from the front, side and (if any) top.
+2. **Thumb bases:** distance between the two thumb bases (in thumb widths and thumb lengths) and their arrangement (side by side, diagonal, opposite).
+3. **Fighting surface:** the shape and size (in thumb lengths) of the area the tips move over (top of the clasped fist). Where pins land (on the opponent's thumb nail? first joint? knuckle?).
+4. **Neutral thumb posture:** estimated bend at CMC, MCP and IP (degrees), lean direction, tip height above the fist.
+4b. **Every other finger, every joint, both hands:** for index, middle, ring and pinky give MCP, PIP and DIP flexion (degrees) and MCP spread, in the neutral grip and whether they change during pins or lunges. Say exactly which finger of one hand hooks over/under which finger of the other, where fingertips rest (on the opponent's palm? back of hand?), and how tight the clasp is (gap between palms). Also the wrist (flex/extension, deviation, forearm rotation) and forearm angle to the table.
+5. **Key poses** with timestamp and estimated joint angles plus tip offset from neutral: wind-up, lunge, side dodge, duck/tuck, feint, pin (both the pinning and the pinned thumb), kick-out/escape.
+6. **What else moves:** do wrists twist, does the clasp tilt or slide during a bout? (decides whether thumb bases move in the sim)
+7. **Reach:** the furthest a tip travels from neutral forward, back, sideways and up (in thumb lengths).
+**Headings:** Grip · Bases · Surface · Neutral pose · Key poses · Wrist & clasp motion · Reach · Implications for §4.2 and §12.4
+**Stills:** up to 10 for this job (front/side/top of the grip and one per key pose).
+**JSON schema**
+```json
+{ "job": "G1",
+  "grip": { "hands": "", "finger_hook": "", "palm_orientation": "", "wrist_deg": 0, "elbows": "", "stills": [""] },
+  "bases": { "distance_thumb_widths": 0, "distance_thumb_lengths": 0, "arrangement": "" },
+  "surface": { "shape": "", "size_thumb_lengths": [0, 0], "pin_contact_point": "" },
+  "neutral_pose_deg": { "cmc_flex": 0, "cmc_abd": 0, "mcp": 0, "ip": 0, "tip_height_thumb_lengths": 0 },
+  "fingers_neutral_deg": [{ "hand": "p1|p2", "finger": "index|middle|ring|pinky", "mcp_flex": 0, "mcp_spread": 0, "pip": 0, "dip": 0, "hooks_over": "", "tip_rests_on": "" }],
+  "wrist_deg": { "flex": 0, "deviation": 0, "pronation": 0, "forearm_to_table": 0 },
+  "palm_gap_thumb_widths": 0,
+  "poses": [{ "name": "", "timestamp": "", "cmc_flex": 0, "cmc_abd": 0, "mcp": 0, "ip": 0, "tip_offset_thumb_lengths": [0, 0, 0] }],
+  "wrist_and_clasp_motion": "",
+  "reach_thumb_lengths": { "forward": 0, "back": 0, "lateral": 0, "up": 0 } }
+```
 
 ### A — Real thumb wrestling (rules, moves, pacing, culture)
 
@@ -194,6 +226,11 @@ After all jobs are in, write `docs/research/00-SYNTHESIS.md`: a table of every b
 ---
 
 ## Part 2 — Assets (unblocked: D1 and D3 signed 2026-12-18; style brief in `ART_DIRECTION.md`)
+
+### 4a · Grip blockout (do first, small, after G1)
+From G1's stills and numbers, block out **two right hands in the real thumb-war grip** in Blender. Simple shapes are fine; correctness of placement and angles is the point. Use the rig contract's bone names (bible §12.4). Pose library: `neutral`, `windup`, `lunge`, `dodge_l`, `tuck`, `pin` (pinning thumb), `pinned`, `kickout`.
+**Every bone of all five fingers on both hands is posed to G1's measured angles** (thumb CMC/MCP/IP, each finger MCP/PIP/DIP, wrist): when the blockout is rendered next to a G1 still from the same angle, the two must match. Put a side-by-side comparison render (still vs blockout) for front and side in `renders/`. If G1 can't see a joint, pose it from the CD's own reference photos (job 7) and say so in NOTES.md.
+Deliver on `local/assets`: `games/thumb-war/assets/blockout/grip-blockout.glb` (both hands, poses as actions) plus front, side and top PNG renders of `neutral` and `pin` (`assets/blockout/renders/`, ≤ 300 KB each) and a short `assets/blockout/NOTES.md` with the measured base distance and tip reach in metres. The cloud uses this to correct camera framing and to check the sim's space model; the final hands are built on it.
 
 General rules for every asset:
 - **Original work only.** No copying the look of WWE, Thumb Fighter or any game or brand. CC0 bases (e.g. Blender Studio Human Base Meshes) are fine; record them.
