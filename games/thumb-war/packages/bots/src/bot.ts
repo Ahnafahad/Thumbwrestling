@@ -25,8 +25,10 @@ export interface Personality {
   feint: number;
   /** probability a decision is replaced by a random move */
   mistake: number;
-  /** don't start costly moves below this Grip (points) */
+  /** don't start costly moves below this Grip (points) during the Opening Clash */
   gripFloor: number;
+  /** Opening Clash breather: below rest[0] Grip, stop spending until rest[1] (regen needs 30 idle frames) */
+  rest: [number, number];
   /** kick-out flick timing error, ± frames */
   flickError: number;
   /** extra frames before reacting to a pin opening */
@@ -37,13 +39,13 @@ export interface Personality {
 
 export const PERSONALITIES: Record<BotKind, Personality> = {
   // Onboarding tutor: slow, forgiving, deliberately beatable (§10).
-  coach: { delay: [24, 30], cadence: [8, 12], counterSkill: 0.15, jumpiness: 0, aggression: 0.35, feint: 0, mistake: 0.25, gripFloor: 15, flickError: 8, pinHesitation: 6, markov: false },
+  coach: { delay: [24, 30], cadence: [8, 12], counterSkill: 0.15, jumpiness: 0, aggression: 0.35, feint: 0, mistake: 0.25, gripFloor: 15, rest: [35, 70], flickError: 8, pinHesitation: 6, markov: false },
   // Mind games: feints, baits Counters, punishes whiffs. Slow raw reactions (300–380 ms).
-  hustler: { delay: [18, 23], cadence: [3, 5], counterSkill: 0.25, jumpiness: 0, aggression: 0.7, feint: 0.35, mistake: 0.05, gripFloor: 5, flickError: 4, pinHesitation: 0, markov: false },
+  hustler: { delay: [18, 23], cadence: [3, 5], counterSkill: 0.25, jumpiness: 0, aggression: 0.7, feint: 0.35, mistake: 0.05, gripFloor: 5, rest: [30, 70], flickError: 4, pinHesitation: 0, markov: false },
   // Fast reactions (190–240 ms), parries often. Over-reacts to Jab pressure and feints.
-  lightning: { delay: [11, 14], cadence: [4, 6], counterSkill: 0.85, jumpiness: 0.6, aggression: 0.35, feint: 0, mistake: 0.05, gripFloor: 8, flickError: 3, pinHesitation: 1, markov: false },
+  lightning: { delay: [11, 14], cadence: [4, 6], counterSkill: 0.85, jumpiness: 0.6, aggression: 0.35, feint: 0, mistake: 0.05, gripFloor: 8, rest: [45, 85], flickError: 3, pinHesitation: 1, markov: false },
   // Pattern reader: order-2 Markov model of the opponent's moves, counters the likely next move after ~5 s.
-  professor: { delay: [15, 19], cadence: [4, 6], counterSkill: 0.45, jumpiness: 0, aggression: 0.5, feint: 0.05, mistake: 0.05, gripFloor: 8, flickError: 3, pinHesitation: 1, markov: true },
+  professor: { delay: [15, 19], cadence: [4, 6], counterSkill: 0.45, jumpiness: 0, aggression: 0.5, feint: 0.05, mistake: 0.05, gripFloor: 8, rest: [45, 85], flickError: 3, pinHesitation: 1, markov: true },
 };
 
 /** What the bot remembers about the opponent for one frame. */
@@ -78,6 +80,7 @@ export function createBot(kind: BotKind, seat: 0 | 1, seed: number, override: Pa
   let nextDecision = randInt(next, 1, P.cadence[1]);
   let lastSeenMoveStart = -1;
   let pendingFeint: { at: number; byte: number } | null = null;
+  let resting = false;
   let flickAt = -1;
   let lastTap = -100;
   // Professor: order-2 transition counts over the opponent's observed moves.
@@ -179,13 +182,17 @@ export function createBot(kind: BotKind, seat: 0 | 1, seed: number, override: Pa
     if (newMove >= 0 && me.state === S.neutral) {
       const big = newMove === M.lunge || newMove === M.flank;
       const pred = predictNext();
-      const skill = big ? (pred.move === newMove && pred.conf > 0.35 ? Math.max(P.counterSkill, 0.9) : P.counterSkill) : newMove === M.jab ? P.jumpiness : 0;
+      const skill = resting && !big ? 0 : big ? (pred.move === newMove && pred.conf > 0.35 ? Math.max(P.counterSkill, 0.9) : P.counterSkill) : newMove === M.jab ? P.jumpiness : 0;
       if (skill > 0 && canPay(CONFIG.moves.counter.cost) && chance(skill)) return encodeInput(Dir.up, false, 4); // the sim makes it a Counter
       if (big && canPay(CONFIG.moves.tuck.cost) && chance(0.3)) return encodeInput(Dir.down, false, 4); // tuck under it
     }
 
+    // Breather (Opening Clash only): Grip regenerates after 30 frames without spending, so a human pauses.
+    if (b.phase === 0 && !resting && me.grip / 600 < P.rest[0]) resting = true;
+    if (resting && (me.grip / 600 >= P.rest[1] || b.phase !== 0)) resting = false;
+
     // ── Utility decision ──
-    if (F < nextDecision || me.state !== S.neutral) return 0;
+    if (F < nextDecision || me.state !== S.neutral || resting) return 0;
     nextDecision = F + randInt(next, P.cadence[0], P.cadence[1]);
     if (chance(P.mistake) && canPay(CONFIG.moves.lunge.cost)) {
       const dirs = [Dir.up, Dir.down, Dir.left, Dir.right];
@@ -209,7 +216,8 @@ export function createBot(kind: BotKind, seat: 0 | 1, seed: number, override: Pa
     const add = (byte: number, score: number, feint?: number) => opts.push({ byte, score: score + (next() % 1000) / 4000, feint });
     const inLunge = fwd > 150 && fwd <= lungeMax + 140 && Math.abs(lat) < 140;
     const inJab = fwd > 0 && fwd <= jabDisp + 150 && Math.abs(lat) < 150;
-    const affordable = (cost: number) => canPay(cost) && (grip - cost * costMul >= P.gripFloor || framesLeft < 300);
+    // After 0:15 there is no regen to save for: the floor no longer applies (only "can I pay without slipping").
+    const affordable = (cost: number) => canPay(cost) && (b.phase > 0 || grip - cost * costMul >= P.gripFloor);
 
     add(0, 0.25 + (CONFIG.clock.sweatyAt > F && grip < 70 ? 0.25 : 0) + (leadingAtBell ? 0.6 : 0));
     if (inJab && affordable(6)) add(encodeInput(Dir.up, false, jabLevel), 0.35 + P.aggression * 0.5 + (opBusy ? 0.2 : 0));
