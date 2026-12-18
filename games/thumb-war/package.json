@@ -1,0 +1,1 @@
+{ "name": "thumb-war", "private": true, "type": "module", "workspaces": ["packages/*", "apps/*", "tools/*"] }
