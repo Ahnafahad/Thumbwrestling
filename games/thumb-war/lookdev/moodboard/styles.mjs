@@ -29,4 +29,14 @@ export const STYLES = {
     rim: { color: '#5ff0e0', w: 6, blur: true }, lightOpacity: 0.75,
     oppSkin: ['#8a4c30', '#b47650', '#d89c74'], oppRim: '#ff6a55',
   },
+  mix: {
+    name: 'Chosen — Inked Comic × Title Bout',
+    blend: { R1: 45, R2: 30, R3: 25 },
+    pitch: 'Option 1 hands (ink line, cel shading, every crease) staged in option 3 arena: hard spotlight, dark crowd, team rims, sweat.',
+    world: 'painted',
+    skin: ['#e0946c', '#f7c3a0', '#ffe2cd'], ink: '#4a2618', inkW: 3.2, inkDetail: 0.4,
+    soft: 0, shadeOffset: 8, highlight: 0.35, nailColor: '#fbd9cb', lightOpacity: 0.85,
+    rim: { color: '#3fe8d8', w: 5 },
+    oppSkin: ['#a3603a', '#c98a5e', '#e4ad84'], oppRim: '#ff6a55',
+  },
 };

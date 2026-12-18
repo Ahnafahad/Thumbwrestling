@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>Thumb War camera explorer</title>
+<meta name="claude:search" content="An interactive 3D look-development scene for a thumb-wrestling game: two cartoon inked hands with luchador-style thumb masks face off in a toy wrestling ring under a spotlight. Switch between eight camera presets or orbit freely, pause the idle and lunge animation, and toggle the masks.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;background:#0d0a12;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:#fff}
+  canvas{display:block;touch-action:none}
+  #ui{position:fixed;left:0;right:0;bottom:0;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(8,5,12,.85) 30%)}
+  #label{font-weight:800;font-size:18px;margin:0 2px 8px;text-shadow:0 1px 4px #000}
+  #btns{display:flex;flex-wrap:wrap;gap:6px}
+  #btns button,#row button{font:600 13px Inter,system-ui,sans-serif;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 12px;cursor:pointer}
+  #btns button.on{background:#f2b33a;color:#2a1608;border-color:#f2b33a}
+  #row{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:12px;color:rgba(255,255,255,.65)}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/build/three.module.js",
+  "three/addons/": "./vendor/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<script type="module" src="./scene.js"></script>
+</body>
+</html>

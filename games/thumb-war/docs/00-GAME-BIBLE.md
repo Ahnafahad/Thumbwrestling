@@ -4,7 +4,7 @@
 > simulation rules, technical architecture, content specs, quality gates and build order in one
 > document. Everything else (code, assets, research) traces back to a section here.
 >
-> **Status:** `DRAFT v1.1 — D1, D2, D4 decided; D3 art direction down to 3 mood-board options; D5 deferred; D6 open`
+> **Status:** `DRAFT v1.2 — D1–D4 decided; D5 deferred; D6, D7 open`
 > **Creative Director:** project owner. **Lead developer:** Claude (cloud session).
 > **Supersedes:** [`reference/blueprint-v0.md`](reference/blueprint-v0.md) (brainstorm, kept for history).
 > **Companion:** [`01-LOCAL-WORK-ORDER.md`](01-LOCAL-WORK-ORDER.md) — the work the local machine does (video analysis, Blender, asset generation).
@@ -358,15 +358,18 @@ Launch set ≈ 24 items `[TUNE]`: knuckle wraps (6), thumb-tip masks incl. mini 
 
 ## 12. Art & audio direction
 
-### 12.1 Direction — `OPEN D3` (narrowed): **slightly cartoon, not realistic**
-CD direction (2026-12-18): no realism. Slightly cartoonish, animated, not mechanical. Blend three CD references: **R1** line-art hand (how much detail: creases, nail, knuckles), **R2** cartoon thumbs-up (soft cartoon shading/texture), **R3** a thumb-wrestling game (masks on thumbs, ring, crowd; its execution is the "too amateur" floor). Three options are on the mood board ([`../lookdev/moodboard/out/contact-sheet.png`](../lookdev/moodboard/out/contact-sheet.png)): **1 Inked Comic**, **2 Soft Vinyl Toy**, **3 Painted Title Bout**. The CD picks one (or a mix). That choice locks the rig contract (§12.4) and unblocks the local asset work.
+### 12.1 Direction — `DECIDED D3`: **"Inked Comic × Title Bout"** (full brief: [`ART_DIRECTION.md`](ART_DIRECTION.md))
+Option 1's hands (warm ink outline, three hard cel tones, every crease drawn) staged in option 3's arena (hard overhead spot, dark crowd, bokeh, teal/coral rims, sweat). Target frame: [`../lookdev/moodboard/out/board-mix.png`](../lookdev/moodboard/out/board-mix.png).
+
+*How we got here:*
+CD direction (2026-12-18): no realism. Slightly cartoonish, animated, not mechanical. Blend three CD references: **R1** line-art hand (how much detail: creases, nail, knuckles), **R2** cartoon thumbs-up (soft cartoon shading/texture), **R3** a thumb-wrestling game (masks on thumbs, ring, crowd; its execution is the "too amateur" floor). Three options are on the mood board ([`../lookdev/moodboard/out/contact-sheet.png`](../lookdev/moodboard/out/contact-sheet.png)): **1 Inked Comic**, **2 Soft Vinyl Toy**, **3 Painted Title Bout**. The CD chose a mix of 1 and 3.
 
 *Earlier proposal, kept for history:*
 Stylized, chunky, soft-vinyl / clay hands with warm subsurface tint. The two interlocked hands sit **inside a miniature wrestling ring** (ropes, turnbuckles, canvas) under a single hot overhead spotlight, with a dark bokeh crowd. Playful, readable at thumbnail size, and cosmetics pop on it.
 *Realistic hands:* **rejected by the CD** after look-dev (they read as mechanical and mannequin-like).
 
 ### 12.2 Palette and lighting
-Warm key spotlight (3200 K feel), cool rim from the crowd side, teal/coral team rims, ACES-like tone mapping, subtle bloom on VFX only.
+See ART_DIRECTION.md §4–5: one hard warm overhead spot, cool crowd fill, team rims as a fresnel shader term, toon 3-step ramp, ink `#4a2618`, ACES, bloom on VFX only.
 
 ### 12.3 Asset list (1.0)
 2 hand variants (skin-tone selectable via material params, at least 6 tones) · ring arena · 2 alt arenas · 24 cosmetics · VFX textures (sparks, sweat, ring, arc) · UI icon set · audio pack (§7). Full specs in the work order.
@@ -459,7 +462,8 @@ No third-party analytics. Optional anonymous aggregate funnel counters stored in
 |---|---|---|---|
 | ~~D1~~ | Camera | **DECIDED:** player-selectable, A and B (§6.1); preset framings still being explored | — |
 | ~~D2~~ | Match format | **DECIDED:** player-selectable, Bo1 or Bo3 (§4.9) | — |
-| **D3** | Art direction: pick mood-board option 1, 2 or 3 (realism rejected) | **Option 1 Inked Comic** (most readable, cheapest), with Option 3's arena light | all asset work on the local machine |
+| ~~D3~~ | Art direction | **DECIDED:** Inked Comic × Title Bout (ART_DIRECTION.md) | — |
+| **D7** | Which camera presets ship (D1 allows several) | Over-the-Knuckle (default) + Side Profile for play; Hero and Broadcast for intros and replays | final camera code (P2) |
 | ~~D4~~ | Name | **DECIDED:** "Thumb War". Trademark check before public launch | — |
 | D5 | Cloudflare account | **DEFERRED** by the CD: create the free account later, needed at P2 for previews | public previews, TURN |
 | **D6** | Real-money monetization at 1.0 | **none** | economy |
@@ -536,5 +540,6 @@ Which local analysis job (work order) feeds which section of this bible:
 | 2026-12-18 | D1 | Camera is player-selectable: A (Over-the-Knuckle, default) and B (Side-Profile); view-relative input | CD |
 | 2026-12-18 | D2 | Match format is player-selectable: Bo1 or Bo3; trophies scaled per format | CD |
 | 2026-12-18 | D3 | Realistic look rejected; direction is "slightly cartoon". Three mood-board options produced | CD (narrowed) |
+| 2026-12-18 | D3 | Art direction: mood-board options 1 + 3 mixed ("Inked Comic × Title Bout"); ART_DIRECTION.md written | CD |
 | 2026-12-18 | D4 | Name: "Thumb War" | CD |
 | 2026-12-18 | D5 | Cloudflare account deferred to later (needed by P2) | CD |

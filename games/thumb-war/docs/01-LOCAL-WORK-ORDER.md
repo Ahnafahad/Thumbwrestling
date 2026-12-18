@@ -14,9 +14,9 @@
 | 1 | **Video analysis, Tier 1** (jobs A1, A2, B1, C1, D1, D2) | no | ~1–2 h AGY | sim numbers (P1) |
 | 2 | **Video analysis, Tier 2** (all remaining jobs) | no | ~2–3 h AGY | feel, bots, onboarding (P2) |
 | 3 | Joint-angle extraction (optional MediaPipe pass, job B4) | no | ~1 h | rig limits |
-| 4 | **Hands** (Blender) to the rig contract | **yes: D3 art direction** (D1 decided: both cameras, so hands must read from above *and* from the side) | larger | P5 |
-| 5 | Arena, cosmetics, VFX textures, UI icons | yes: D3 | larger | P5 |
-| 6 | Audio pack | yes: D3 | medium | P5 |
+| 4 | **Hands** (Blender) to the rig contract | **no** (unblocked 2026-12-18: follow `ART_DIRECTION.md`; hands must read from above *and* from the side) | larger | P5 |
+| 5 | Arena, cosmetics, VFX textures, UI icons | no (ART_DIRECTION.md) | larger | P5 |
+| 6 | Audio pack | no (ART_DIRECTION.md) | medium | P5 |
 | 7 | 120 fps slow-mo reference capture (CD records) | no | 15 min | feel tuning |
 
 ---
@@ -193,7 +193,7 @@ After all jobs are in, write `docs/research/00-SYNTHESIS.md`: a table of every b
 
 ---
 
-## Part 2 — Assets (start only after the CD signs D1 + D3)
+## Part 2 — Assets (unblocked: D1 and D3 signed 2026-12-18; style brief in `ART_DIRECTION.md`)
 
 General rules for every asset:
 - **Original work only.** No copying the look of WWE, Thumb Fighter or any game or brand. CC0 bases (e.g. Blender Studio Human Base Meshes) are fine; record them.

@@ -95,6 +95,7 @@ function logo(id, x, y, size) {
 
 // ---------- the face-off key frame ----------
 function faceoff(s, id, W, H, opts = {}) {
+  id = s.world || id; // a style can borrow another option's arena/lighting
   const sc = opts.scale || 1.05;
   const you = handSVG(s, { mirror: true, scale: sc, x: W / 2 - 252 * sc, y: H * 0.2, wrap: TEAL, mask: opts.masks ? MASKS[1] : null });
   const them = handSVG(opp(s), { scale: sc, x: W / 2 - 118 * sc, y: H * 0.2 - 6, wrap: CORAL, mask: opts.masks ? MASKS[0] : null });
@@ -140,6 +141,7 @@ function board(id) {
   const swatch = (cols, labels) => `<div class="sw">${cols.map((c, i) => `<div style="background:${c}"><span>${labels ? labels[i] : c}</span></div>`).join('')}</div>`;
   const tile = (inner, vb = '0 0 400 440') => `<svg viewBox="${vb}" width="100%" height="100%">${inner}</svg>`;
   const N = {
+    mix: { line: 'Option 1 warm brown ink, 3 px; creases kept', shade: 'Option 1 three hard cel tones + a small sweat sheen', tex: 'None on hands; the arena carries the texture', light: 'Option 3 hard overhead spot, dark crowd, thin teal/coral rims', cost: 'Low-medium. Toon shader + outline, arena light and VFX from option 3', read: 'Best of both: ink keeps silhouettes, dark arena makes them pop' },
     ink: { line: 'Warm brown ink, 3 px, weight drops on inner creases', shade: '3 hard cel tones, light from top-left', tex: 'None. Flat colour + halftone in the backdrop', light: 'Flat, graphic; drama from colour and burst lines', cost: 'Lowest. Toon shader + outline pass; simple textures', read: 'Best at thumbnail size. Ink holds silhouettes' },
     vinyl: { line: 'No outline. Soft crease lines only where forms fold', shade: 'Blended gradient + glossy toy highlights', tex: 'Smooth, slight subsurface warmth at edges', light: 'Soft key + bounce, bokeh crowd', cost: 'Medium. Needs good sculpt and a skin-ish shader', read: 'Good. Relies on rim colour for separation' },
     painted: { line: 'Thin ink on outer silhouette only', shade: 'Soft cel + painted skin grain', tex: 'Hand-painted pores, sweat sheen, stitched masks', light: 'Hard overhead spot, teal/coral rims, dark crowd', cost: 'Highest. Painted textures, more VFX, careful post', read: 'Good in the dark arena; detail is lost when small' },
