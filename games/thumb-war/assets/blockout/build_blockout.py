@@ -16,6 +16,7 @@ import json
 import numpy as np
 import bpy
 import bmesh
+from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Euler, Matrix, Vector
 
 OUT_DIR = r"D:/labs/tw-assets/games/thumb-war/assets/blockout"
@@ -112,11 +113,11 @@ POSES = {
         "p2": "neutral",
     },
     "pin": {
-        "p1": {"cmc_flex":  38.0, "cmc_abd": 30.0, "mcp": 35.0, "ip": 20.0, "clench": 10.0, "wrist_roll": 8.0, "wrist_pitch": -8.0, "wrist_flex": 6.0},
+        "p1": {"cmc_flex":  20.0, "cmc_abd": 25.0, "mcp": 50.0, "ip": 30.0, "clench": 10.0, "wrist_roll": -5.0, "wrist_pitch": -12.0, "wrist_flex": 18.0},
         "p2": "pinned",
     },
     "pinned": {
-        "p1": {"cmc_flex":  25.0, "cmc_abd": 25.0, "mcp": 55.0, "ip": 65.0, "clench": 6.0, "wrist_roll": 30.0, "wrist_pitch": -10.0, "wrist_flex": 18.0},
+        "p1": {"cmc_flex":  30.0, "cmc_abd": 35.0, "mcp": 60.0, "ip": 60.0, "clench": 6.0, "wrist_roll": 30.0, "wrist_pitch": -10.0, "wrist_flex": 10.0},
         "p2": "neutral",
     },
     "kickout": {
@@ -639,13 +640,21 @@ def measure_metrics(arm_p1, arm_p2):
         off_m = [round(d.y, 4), round(d.x, 4), round(d.z, 4)]
         off_tl = [round(d.y / TL, 2), round(d.x / TL, 2), round(d.z / TL, 2)]
         pin_dist = (t1 - world_bone_head(arm_p2, "thumb_ip")).length
-        metrics["poses"][pname] = {
+        pose_entry = {
             "p1_tip_world_m": [round(t1.x, 4), round(t1.y, 4), round(t1.z, 4)],
             "p2_tip_world_m": [round(t2.x, 4), round(t2.y, 4), round(t2.z, 4)],
             "offset_m_fwd_lat_up": off_m,
             "offset_TL_fwd_lat_up": off_tl,
             "p1_tip_to_p2_ip_m": round(pin_dist, 4),
         }
+        if pname == "pin":
+            h_a = t1.z - fist_top_z
+            h_b = t2.z - fist_top_z
+            pose_entry["pin_tip_height_A_m"] = round(h_a, 4)
+            pose_entry["pin_tip_height_A_TL"] = round(h_a / TL, 2)
+            pose_entry["pin_tip_height_B_m"] = round(h_b, 4)
+            pose_entry["pin_tip_height_B_TL"] = round(h_b / TL, 2)
+        metrics["poses"][pname] = pose_entry
 
     # Reach summary across poses
     fwds = [v["offset_m_fwd_lat_up"][0] for v in metrics["poses"].values()]
@@ -751,8 +760,8 @@ def render_views(arm_p1, arm_p2, cam_obj):
     match_views = [
         ("neutral", "match_front", (-0.0357, -0.3701, 0.2245), ( 0.0076,  0.0294, 0.2810),  51.5, -13.4),
         ("neutral", "match_side",  ( 0.8985,  0.8706, 0.2205), ( 0.0500,  0.0221, 0.2205),  81.0,   1.8),
-        ("neutral", "match_top",   (-0.1572, -0.5518, 0.7083), (-0.0195, -0.0042, 0.2671), 100.0,  29.6),
-        ("pin",     "match_pin",   ( 0.1581,  0.0708, 0.6381), (-0.0055, -0.0089, 0.2389), 100.0, -99.3),
+        ("neutral", "match_top",   (-0.0240, -0.3400, 0.7800), (-0.0140, -0.0040, 0.2720),  86.0,  -9.0),
+        ("pin",     "match_pin",   ( 0.0040, -0.3520, 0.7720), ( 0.0120, -0.0120, 0.2650),  71.7,  -9.0),
     ]
     for pname, mname, loc, tgt, lens, roll in match_views:
         set_pose_pair(arm_p1, arm_p2, pname)
@@ -763,6 +772,68 @@ def render_views(arm_p1, arm_p2, cam_obj):
     scene.render.resolution_x = 960
     scene.render.resolution_y = 540
     set_pose_pair(arm_p1, arm_p2, "neutral")
+
+
+def measure_camera_registration(arm_p1, arm_p2, cam_obj):
+    """Compute 2D landmark RMS registration error (px on 640x480 panel) for top and pin cameras."""
+    scene = bpy.context.scene
+    prev_rx, prev_ry = scene.render.resolution_x, scene.render.resolution_y
+    scene.render.resolution_x = 640
+    scene.render.resolution_y = 480
+
+    def proj_px(pt):
+        uv = world_to_camera_view(scene, cam_obj, pt)
+        return np.array([uv.x * 640.0, (1.0 - uv.y) * 480.0])
+
+    specs = [
+        (
+            "compare_top",
+            "neutral",
+            ((-0.0240, -0.3400, 0.7800), (-0.0140, -0.0040, 0.2720), 86.0, -9.0),
+            {
+                "p1_wrist": (arm_p1, None, np.array([435.0, 390.0])),
+                "p2_wrist": (arm_p2, None, np.array([205.0, 250.0])),
+                "p1_mcp":   (arm_p1, "thumb_mcp", np.array([415.0, 240.0])),
+                "p2_mcp":   (arm_p2, "thumb_mcp", np.array([310.0, 160.0])),
+                "p1_tip":   (arm_p1, "thumb_tip", np.array([380.0, 115.0])),
+            },
+        ),
+        (
+            "compare_pin",
+            "pin",
+            ((0.0040, -0.3520, 0.7720), (0.0120, -0.0120, 0.2650), 71.7, -9.0),
+            {
+                "p1_wrist": (arm_p1, None, np.array([410.0, 385.0])),
+                "p2_wrist": (arm_p2, None, np.array([320.0, 110.0])),
+                "p1_mcp":   (arm_p1, "thumb_mcp", np.array([325.0, 290.0])),
+                "p2_mcp":   (arm_p2, "thumb_mcp", np.array([275.0, 145.0])),
+                "p1_tip":   (arm_p1, "thumb_tip", np.array([250.0, 200.0])),
+                "p2_tip":   (arm_p2, "thumb_tip", np.array([260.0, 175.0])),
+            },
+        ),
+    ]
+    reg = {}
+    for key, pname, (loc, tgt, lens, roll), landmarks in specs:
+        set_pose_pair(arm_p1, arm_p2, pname)
+        aim_camera(cam_obj, loc, tgt, lens_mm=lens, roll_deg=roll)
+        bpy.context.view_layer.update()
+        errs = {}
+        sq_dists = []
+        for lm_name, (arm, bname, ref_px) in landmarks.items():
+            wpt = (arm.matrix_world @ Vector((0.0, 0.0, 0.0))) if bname is None else world_bone_head(arm, bname)
+            d = float(np.linalg.norm(proj_px(wpt) - ref_px))
+            errs[lm_name] = round(d, 1)
+            sq_dists.append(d * d)
+        rms_px = float(np.sqrt(np.mean(sq_dists)))
+        reg[key] = {
+            "rms_px_640x480": round(rms_px, 1),
+            "rms_pct_frame_width": round(rms_px / 640.0 * 100.0, 1),
+            "landmark_err_px": errs,
+        }
+
+    scene.render.resolution_x, scene.render.resolution_y = prev_rx, prev_ry
+    set_pose_pair(arm_p1, arm_p2, "neutral")
+    return reg
 
 
 def load_image_rgba_topdown(filepath):
@@ -875,6 +946,11 @@ def main():
     print("EXPORTED_GLB:", glb_path, "bytes:", os.path.getsize(glb_path))
 
     cam_obj = setup_render_studio()
+    metrics["camera_registration"] = measure_camera_registration(arm_p1, arm_p2, cam_obj)
+    with open(os.path.join(OUT_DIR, "metrics.json"), "w", encoding="utf-8") as f:
+        json.dump(metrics, f, indent=2)
+    print("MEASURED_METRICS:", json.dumps(metrics, indent=2))
+
     blend_path = os.path.join(OUT_DIR, "grip-blockout.blend")
     bpy.ops.wm.save_as_mainfile(filepath=blend_path)
     print("SAVED_BLEND:", blend_path)

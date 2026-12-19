@@ -130,32 +130,36 @@
     },
     "pin": {
       "p1_tip_world_m": [
-        0.0164,
-        0.0246,
-        0.3143
+        -0.009,
+        0.001,
+        0.3115
       ],
       "p2_tip_world_m": [
-        0.0051,
-        -0.0049,
-        0.2883
+        -0.0169,
+        -0.0107,
+        0.2875
       ],
       "offset_m_fwd_lat_up": [
-        0.0447,
-        0.0023,
-        -0.0251
+        0.0211,
+        -0.0231,
+        -0.0278
       ],
       "offset_TL_fwd_lat_up": [
-        0.69,
-        0.04,
-        -0.39
+        0.32,
+        -0.36,
+        -0.43
       ],
-      "p1_tip_to_p2_ip_m": 0.0311
+      "p1_tip_to_p2_ip_m": 0.0234,
+      "pin_tip_height_A_m": 0.034,
+      "pin_tip_height_A_TL": 0.52,
+      "pin_tip_height_B_m": 0.01,
+      "pin_tip_height_B_TL": 0.15
     },
     "pinned": {
       "p1_tip_world_m": [
-        -0.0051,
-        0.0049,
-        0.2883
+        0.0169,
+        0.0107,
+        0.2875
       ],
       "p2_tip_world_m": [
         -0.0141,
@@ -163,16 +167,16 @@
         0.3394
       ],
       "offset_m_fwd_lat_up": [
-        0.025,
-        -0.0192,
-        -0.0511
+        0.0308,
+        0.0028,
+        -0.0518
       ],
       "offset_TL_fwd_lat_up": [
-        0.38,
-        -0.3,
-        -0.79
+        0.47,
+        0.04,
+        -0.8
       ],
-      "p1_tip_to_p2_ip_m": 0.0348
+      "p1_tip_to_p2_ip_m": 0.043
     },
     "kickout": {
       "p1_tip_world_m": [
@@ -202,8 +206,33 @@
     "forward": 0.0577,
     "back": 0.069,
     "lateral_out": 0.0586,
-    "lateral_in": 0.0192,
+    "lateral_in": 0.0231,
     "up": 0.0,
     "down": 0.0728
+  },
+  "camera_registration": {
+    "compare_top": {
+      "rms_px_640x480": 47.4,
+      "rms_pct_frame_width": 7.4,
+      "landmark_err_px": {
+        "p1_wrist": 18.9,
+        "p2_wrist": 84.1,
+        "p1_mcp": 40.7,
+        "p2_mcp": 7.5,
+        "p1_tip": 45.4
+      }
+    },
+    "compare_pin": {
+      "rms_px_640x480": 72.3,
+      "rms_pct_frame_width": 11.3,
+      "landmark_err_px": {
+        "p1_wrist": 62.3,
+        "p2_wrist": 147.4,
+        "p1_mcp": 31.6,
+        "p2_mcp": 37.4,
+        "p1_tip": 33.5,
+        "p2_tip": 47.4
+      }
+    }
   }
 }

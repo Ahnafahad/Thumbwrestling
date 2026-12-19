@@ -47,15 +47,15 @@ Measured directly in Blender world space (`+Y` = forward from P1 toward P2, `+X`
 | `lunge` | `[+0.0556, +0.0070, -0.0270]` | `[+0.86, +0.11, -0.42]` | `[+0.65, +0.05, -0.35]` | `0.0350` |
 | `dodge_l` | `[-0.0110, +0.0391, -0.0049]` | `[-0.17, +0.60, -0.07]` | `[-0.10, +0.45, -0.10]` | `0.0918` |
 | `tuck` | `[+0.0577, +0.0189, -0.0728]` | `[+0.89, +0.29, -1.12]` | `[+0.15, -0.15, -0.65]` | `0.0659` |
-| `pin` | `[+0.0418, +0.0279, -0.0240]` | `[+0.64, +0.43, -0.37]` | `[+0.70, 0.00, -0.60]` | `0.0455` |
-| `pinned` | `[+0.0473, -0.0354, -0.0241]` | `[+0.73, -0.54, -0.37]` | `[+0.20, 0.00, -0.75]` | `0.0086` |
+| `pin` | `[+0.0211, -0.0231, -0.0278]` | `[+0.32, -0.36, -0.43]` | `[+0.70, 0.00, -0.60]` | `0.0234` |
+| `pinned` | `[+0.0308, +0.0028, -0.0518]` | `[+0.47, +0.04, -0.80]` | `[+0.20, 0.00, -0.75]` | `0.0430` |
 | `kickout` | `[-0.0136, +0.0586, -0.0164]` | `[-0.21, +0.90, -0.25]` | `[-0.20, +0.35, -0.25]` | `0.1064` |
 
 **Furthest tip reach from neutral (metres):**
 - Forward: **`0.0577 m`** (`0.89 TL`; G1 `0.75 TL`)
 - Back: **`0.0690 m`** (`1.06 TL`; G1 `0.40 TL` — larger here because CMC `10° → -15°` pivots around deep CMC rather than web exit)
 - Lateral outward: **`0.0586 m`** (`0.90 TL` in `kickout`, `0.0391 m` / `0.60 TL` in `dodge_l`; G1 `0.50 TL`)
-- Lateral inward: **`0.0354 m`** (`0.54 TL` in `pinned`)
+- Lateral inward: **`0.0231 m`** (`0.36 TL` in `pin`)
 - Up above neutral: **`0.0000 m`** (neutral already stands at `0.95 TL` height; G1 `0.20 TL` above neutral)
 - Down below neutral: **`0.0728 m`** (`1.12 TL` in `tuck`; G1 `0.65–0.75 TL`)
 
@@ -97,9 +97,9 @@ Measured directly in Blender world space (`+Y` = forward from P1 toward P2, `+X`
 | `lunge` | P1 (B neutral) | `35 / 35` | `30` | `15` | `0` | `+4 / +2 / +6` | G1 `poses[lunge]` + G1 `wrist_and_clasp_motion` |
 | `dodge_l` | P1 (B neutral) | `5 / 55` | `20` | `15` | `0` | `-4 / -2 / -6` | G1 `poses[side_dodge]` + assumed counter-roll |
 | `tuck` | P1 (B neutral) | `40 / 20` | `50` | `65` | `0` | `+3 / 0 / 0` | G1 `poses[duck_tuck]` |
-| `pin` | P1 pinning | `38 / 30` | `35` | `20` | `0` | `-5 / -12 / 0` | G1 `poses[pin_pinning]` + G1 wrist roll/dev (`10–20°`) |
-| `pin` | P2 pinned | `25 / 20` | `15` | `10` | `0` | `+3 / +2 / +28` | G1 `poses[pin_pinned]` + G1 wrist roll (`15–40°`) |
-| `pinned` | P1 (B neutral) | `25 / 20` | `15` | `10` | `0` | `+3 / +2 / +28` | G1 `poses[pin_pinned]` + G1 wrist roll (`15–40°`) |
+| `pin` | P1 pinning | `20 / 25` | `50` | `30` | `0` | `+18 / -12 / -5` | Adjusted from G1 `pin_pinning` + wrist flex/dev so A's pad lands on B's nail/IP |
+| `pin` | P2 pinned | `30 / 35` | `60` | `60` | `0` | `+10 / -10 / +30` | Adjusted from G1 `pin_pinned` + `30°` pronation roll to flatten B to `0.15 TL` |
+| `pinned` | P1 (B neutral) | `30 / 35` | `60` | `60` | `0` | `+10 / -10 / +30` | Same pinned posture applied to P1 (`0.15 TL` above fist) |
 | `kickout` | P1 (B neutral) | `0 / 55` | `25` | `35` | `0` | `-6 / -8 / -18` | G1 `poses[kickout_escape]` + G1 `15–40°` wrist roll |
 
 ---
@@ -125,9 +125,11 @@ Measured directly in Blender world space (`+Y` = forward from P1 toward P2, `+X`
   - **Doesn't match:** Because the blockout models the tighter bare-hand clasp (`wrists ±0.038 m` in `Y`), the forearms overlap slightly more near the wrist silhouette than in the wider WTWC ring bout (`0002`), and the wooden ring hides the finger hook in the reference frame.
 
 - **[`compare_top.jpg`](renders/compare_top.jpg) vs `G1-xyCXJSDTTSk-0404.jpg` (Top):**
-  - **Matches:** Diagonal-opposite thumb base arrangement (`23.2°` off reach axis, within G1 `15–30°`), palm gap, and finger wrap direction around the opposite hand's middle phalanges match the overhead geometry.
-  - **Doesn't match:** In the 50% overlay, the camera framing sits slightly lower-left of the ring in `0404`, and the bare-hand J-hook fingers curl less tightly around the opponent's ulnar metacarpals than the deep WTWC clasp (`0.2 TW` palm gap) in `0404`.
+  - **Registration error:** **`47.4 px` RMS** on `640×480` panel (**`7.4%`** of frame width; `p2_mcp 7.5 px`, `p1_wrist 18.9 px`, `p1_mcp 40.7 px`, `p1_tip 45.4 px`, `p2_wrist 84.1 px`).
+  - **Matches:** Above-front `~55°` elevation (`match_top` rotated to near-`0°` azimuth, `-9°` roll) aligns the near (`P1`) forearm entering from the bottom-right, the far (`P2`) forearm exiting top-left, the stacked front finger wrap, and the diagonal thumb base arrangement (`23.2°` off reach axis, `p2_mcp` within `7.5 px`).
+  - **Doesn't match:** In `0404`, the WTWC wooden ring spaces the far wrist (`p2_wrist`, `84.1 px`) slightly further left/wider than the bare-hand clasp (`0.72 TW` palm gap), and the live bout's thumbs lean slightly further toward each other than static `neutral` (`p1_tip 45.4 px`).
 
 - **[`compare_pin.jpg`](renders/compare_pin.jpg) vs `G1-xyCXJSDTTSk-0401.jpg` (Pin from Top):**
-  - **Matches:** Hand A (`P1`) crosses forward/inward (`+0.64 TL` forward) and angles its distal phalanx across Hand B (`P2` in `pinned`), matching the crossing attack line over the opponent's thumb.
-  - **Doesn't match:** In `pin_side.png` and `metrics.json`, P2's `pinned` thumb tip (`z = 0.3152 m`, `~0.58 TL` above fist) does not flatten all the way down to G1's `z ≈ 0.15 TL` estimate, leaving P1's and P2's tips at nearly equal height (`0.3154` vs `0.3152 m`) with P1's IP/distal shaft resting over P2's IP rather than pinning P2 completely flat against the fist crown.
+  - **Registration error:** **`72.3 px` RMS** on `640×480` panel (**`11.3%`** of frame width; `p1_mcp 31.6 px`, `p1_tip 33.5 px`, `p2_mcp 37.4 px`, `p2_tip 47.4 px`, `p1_wrist 62.3 px`, `p2_wrist 147.4 px`).
+  - **Matches:** Uses the same corrected top camera orientation (`-9°` roll, `~55°` elevation) scaled to the `480×360` crop (`71.7 mm` vs `86.0 mm`). Hand A (`P1`, tip height **`0.0340 m` / `0.52 TL`** above fist) visibly crosses diagonally on top of Hand B (`P2`, tip height **`0.0100 m` / `0.15 TL`** above fist) with A's palmar pad resting directly over B's dorsal nail/IP (`p1_tip_to_p2_ip_m = 0.0234 m`) and B's pinned tip clearly visible below.
+  - **Doesn't match:** In `0401`, the wooden ring props the far wrist (`p2_wrist`, `147.4 px`) higher/more centrally behind the ring and hides the lower fingers, whereas the bare-hand blockout exposes the clasped fingers; A's `18°` wrist flexion also flares P1's curled index finger slightly outward on the right.
