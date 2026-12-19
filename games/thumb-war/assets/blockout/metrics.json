@@ -1,0 +1,209 @@
+{
+  "TW_m": 0.022,
+  "TL_m": 0.065,
+  "mcp_base_dist_m": 0.0721,
+  "mcp_base_dist_TW": 3.28,
+  "mcp_base_dist_TL": 1.11,
+  "cmc_base_dist_m": 0.0688,
+  "diag_angle_deg": 23.2,
+  "palm_gap_m": 0.0157,
+  "palm_gap_TW": 0.72,
+  "neutral_tip_z_m": 0.3394,
+  "fist_top_z_m": 0.2775,
+  "neutral_tip_height_above_fist_m": 0.0618,
+  "neutral_tip_height_TL": 0.95,
+  "poses": {
+    "neutral": {
+      "p1_tip_world_m": [
+        0.0141,
+        -0.0201,
+        0.3394
+      ],
+      "p2_tip_world_m": [
+        -0.0141,
+        0.0201,
+        0.3394
+      ],
+      "offset_m_fwd_lat_up": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "offset_TL_fwd_lat_up": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "p1_tip_to_p2_ip_m": 0.0617
+    },
+    "windup": {
+      "p1_tip_world_m": [
+        0.0152,
+        -0.0891,
+        0.3242
+      ],
+      "p2_tip_world_m": [
+        -0.0141,
+        0.0201,
+        0.3394
+      ],
+      "offset_m_fwd_lat_up": [
+        -0.069,
+        0.0011,
+        -0.0152
+      ],
+      "offset_TL_fwd_lat_up": [
+        -1.06,
+        0.02,
+        -0.23
+      ],
+      "p1_tip_to_p2_ip_m": 0.1215
+    },
+    "lunge": {
+      "p1_tip_world_m": [
+        0.0211,
+        0.0355,
+        0.3123
+      ],
+      "p2_tip_world_m": [
+        -0.0141,
+        0.0201,
+        0.3394
+      ],
+      "offset_m_fwd_lat_up": [
+        0.0556,
+        0.007,
+        -0.027
+      ],
+      "offset_TL_fwd_lat_up": [
+        0.86,
+        0.11,
+        -0.42
+      ],
+      "p1_tip_to_p2_ip_m": 0.035
+    },
+    "dodge_l": {
+      "p1_tip_world_m": [
+        0.0532,
+        -0.0311,
+        0.3345
+      ],
+      "p2_tip_world_m": [
+        -0.0141,
+        0.0201,
+        0.3394
+      ],
+      "offset_m_fwd_lat_up": [
+        -0.011,
+        0.0391,
+        -0.0049
+      ],
+      "offset_TL_fwd_lat_up": [
+        -0.17,
+        0.6,
+        -0.07
+      ],
+      "p1_tip_to_p2_ip_m": 0.0918
+    },
+    "tuck": {
+      "p1_tip_world_m": [
+        0.033,
+        0.0376,
+        0.2666
+      ],
+      "p2_tip_world_m": [
+        -0.0141,
+        0.0201,
+        0.3394
+      ],
+      "offset_m_fwd_lat_up": [
+        0.0577,
+        0.0189,
+        -0.0728
+      ],
+      "offset_TL_fwd_lat_up": [
+        0.89,
+        0.29,
+        -1.12
+      ],
+      "p1_tip_to_p2_ip_m": 0.0659
+    },
+    "pin": {
+      "p1_tip_world_m": [
+        0.042,
+        0.0217,
+        0.3154
+      ],
+      "p2_tip_world_m": [
+        0.0213,
+        -0.0272,
+        0.3152
+      ],
+      "offset_m_fwd_lat_up": [
+        0.0418,
+        0.0279,
+        -0.024
+      ],
+      "offset_TL_fwd_lat_up": [
+        0.64,
+        0.43,
+        -0.37
+      ],
+      "p1_tip_to_p2_ip_m": 0.0455
+    },
+    "pinned": {
+      "p1_tip_world_m": [
+        -0.0213,
+        0.0272,
+        0.3152
+      ],
+      "p2_tip_world_m": [
+        -0.0141,
+        0.0201,
+        0.3394
+      ],
+      "offset_m_fwd_lat_up": [
+        0.0473,
+        -0.0354,
+        -0.0241
+      ],
+      "offset_TL_fwd_lat_up": [
+        0.73,
+        -0.54,
+        -0.37
+      ],
+      "p1_tip_to_p2_ip_m": 0.0086
+    },
+    "kickout": {
+      "p1_tip_world_m": [
+        0.0726,
+        -0.0337,
+        0.323
+      ],
+      "p2_tip_world_m": [
+        -0.0141,
+        0.0201,
+        0.3394
+      ],
+      "offset_m_fwd_lat_up": [
+        -0.0136,
+        0.0586,
+        -0.0164
+      ],
+      "offset_TL_fwd_lat_up": [
+        -0.21,
+        0.9,
+        -0.25
+      ],
+      "p1_tip_to_p2_ip_m": 0.1064
+    }
+  },
+  "reach_m": {
+    "forward": 0.0577,
+    "back": 0.069,
+    "lateral_out": 0.0586,
+    "lateral_in": 0.0354,
+    "up": 0.0,
+    "down": 0.0728
+  }
+}

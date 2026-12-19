@@ -1,0 +1,125 @@
+{
+  "assets": [
+    {
+      "id": "grip-blockout-glb",
+      "path": "games/thumb-war/assets/blockout/grip-blockout.glb",
+      "type": "model",
+      "source": "original",
+      "tool": "Blender 5.2 python",
+      "base_asset": null,
+      "license": "project",
+      "author": "local session",
+      "notes": "Two right hands in G1 bare-hand J-hook grip with exact §12.4 bone names and 8 pose actions (neutral, windup, lunge, dodge_l, tuck, pin, pinned, kickout)."
+    },
+    {
+      "id": "blockout-neutral-front",
+      "path": "games/thumb-war/assets/blockout/renders/neutral_front.png",
+      "type": "render",
+      "source": "original",
+      "tool": "Blender 5.2 python",
+      "base_asset": null,
+      "license": "project",
+      "author": "local session",
+      "notes": "960x540 flat-grey front studio render of neutral grip."
+    },
+    {
+      "id": "blockout-neutral-side",
+      "path": "games/thumb-war/assets/blockout/renders/neutral_side.png",
+      "type": "render",
+      "source": "original",
+      "tool": "Blender 5.2 python",
+      "base_asset": null,
+      "license": "project",
+      "author": "local session",
+      "notes": "960x540 flat-grey side studio render of neutral grip."
+    },
+    {
+      "id": "blockout-neutral-top",
+      "path": "games/thumb-war/assets/blockout/renders/neutral_top.png",
+      "type": "render",
+      "source": "original",
+      "tool": "Blender 5.2 python",
+      "base_asset": null,
+      "license": "project",
+      "author": "local session",
+      "notes": "960x540 flat-grey top studio render of neutral grip."
+    },
+    {
+      "id": "blockout-pin-front",
+      "path": "games/thumb-war/assets/blockout/renders/pin_front.png",
+      "type": "render",
+      "source": "original",
+      "tool": "Blender 5.2 python",
+      "base_asset": null,
+      "license": "project",
+      "author": "local session",
+      "notes": "960x540 flat-grey front studio render of pin pose (P1 pinning, P2 pinned)."
+    },
+    {
+      "id": "blockout-pin-side",
+      "path": "games/thumb-war/assets/blockout/renders/pin_side.png",
+      "type": "render",
+      "source": "original",
+      "tool": "Blender 5.2 python",
+      "base_asset": null,
+      "license": "project",
+      "author": "local session",
+      "notes": "960x540 flat-grey side studio render of pin pose (P1 pinning, P2 pinned)."
+    },
+    {
+      "id": "blockout-pin-top",
+      "path": "games/thumb-war/assets/blockout/renders/pin_top.png",
+      "type": "render",
+      "source": "original",
+      "tool": "Blender 5.2 python",
+      "base_asset": null,
+      "license": "project",
+      "author": "local session",
+      "notes": "960x540 flat-grey top studio render of pin pose (P1 pinning, P2 pinned)."
+    },
+    {
+      "id": "blockout-compare-front",
+      "path": "games/thumb-war/assets/blockout/renders/compare_front.jpg",
+      "type": "comparison",
+      "source": "original",
+      "tool": "Blender 5.2 python",
+      "base_asset": null,
+      "license": "project",
+      "author": "local session",
+      "notes": "Side-by-side [still | blockout | 50% overlay] vs G1-xyCXJSDTTSk-0546.jpg."
+    },
+    {
+      "id": "blockout-compare-side",
+      "path": "games/thumb-war/assets/blockout/renders/compare_side.jpg",
+      "type": "comparison",
+      "source": "original",
+      "tool": "Blender 5.2 python",
+      "base_asset": null,
+      "license": "project",
+      "author": "local session",
+      "notes": "Side-by-side [still | blockout | 50% overlay] vs G1-xyCXJSDTTSk-0002.jpg."
+    },
+    {
+      "id": "blockout-compare-top",
+      "path": "games/thumb-war/assets/blockout/renders/compare_top.jpg",
+      "type": "comparison",
+      "source": "original",
+      "tool": "Blender 5.2 python",
+      "base_asset": null,
+      "license": "project",
+      "author": "local session",
+      "notes": "Side-by-side [still | blockout | 50% overlay] vs G1-xyCXJSDTTSk-0404.jpg."
+    },
+    {
+      "id": "blockout-compare-pin",
+      "path": "games/thumb-war/assets/blockout/renders/compare_pin.jpg",
+      "type": "comparison",
+      "source": "original",
+      "tool": "Blender 5.2 python",
+      "base_asset": null,
+      "license": "project",
+      "author": "local session",
+      "notes": "Side-by-side [still | blockout | 50% overlay] vs G1-xyCXJSDTTSk-0401.jpg."
+    }
+  ]
+}
