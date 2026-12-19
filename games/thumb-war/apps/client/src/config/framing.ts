@@ -24,8 +24,9 @@ export const CAMERAS = {
   side: { id: 'side', name: 'Side Profile', yaw: 90, pitch: 15, dist: 0.6, look: [0, 0.1, 0], fov: 30, portraitFovMax: 52, follow: 0.35 },
   // A, selectable alternative.
   knuckle: { id: 'knuckle', name: 'Over-the-Knuckle', yaw: 0, pitch: 48, dist: 0.6, look: [0, 0.1, 0.01], fov: 34, portraitFovMax: 58, follow: 0.25 },
-  // Intro (chant), replays and win screen only.
-  hero: { id: 'hero', name: 'Hero Low Angle', yaw: -30, pitch: 5, dist: 0.36, look: [0, 0.12, 0], fov: 44, portraitFovMax: 70, follow: 0 },
+  // Intro (chant), replays and win screen only. Low 3/4 from the side: anything near yaw 0/180 sits
+  // inside a forearm (both arms run along Z).
+  hero: { id: 'hero', name: 'Hero Low Angle', yaw: 62, pitch: 8, dist: 0.4, look: [0, 0.12, 0], fov: 44, portraitFovMax: 70, follow: 0 },
   broadcast: { id: 'broadcast', name: 'Ringside Broadcast', yaw: 118, pitch: 22, dist: 0.85, look: [0, 0.1, 0], fov: 30, portraitFovMax: 60, follow: 0 },
 } as const satisfies Record<string, CameraPreset>;
 export type CameraKey = keyof typeof CAMERAS;

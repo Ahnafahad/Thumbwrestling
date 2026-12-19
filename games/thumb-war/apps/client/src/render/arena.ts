@@ -48,7 +48,9 @@ function logoTexture(): THREE.CanvasTexture {
   const t = new THREE.CanvasTexture(cv);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
-  t.wrapS = THREE.RepeatWrapping;
+  // The box's top face is UV-rotated 180° from P1's seat: flip v here, u in setMirrored().
+  t.repeat.y = -1;
+  t.offset.y = 1;
   return t;
 }
 
@@ -179,9 +181,9 @@ export function createArena(q: ArenaQuality): Arena {
       tension = level;
     },
     setMirrored(mirrored) {
-      // the world root is mirrored in left-hand mode; un-mirror the logo so it still reads
-      logo.repeat.x = mirrored ? -1 : 1;
-      logo.offset.x = mirrored ? 1 : 0;
+      // Flip u by default (see logoTexture); left-hand mode mirrors the world root, which flips it back.
+      logo.repeat.x = mirrored ? 1 : -1;
+      logo.offset.x = mirrored ? 0 : 1;
     },
     update(t, reducedMotion) {
       const targetAngle = [0.36, 0.3, 0.26][tension] ?? 0.36;
