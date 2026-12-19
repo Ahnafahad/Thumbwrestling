@@ -1,5 +1,7 @@
 # Thumb War — Art direction: "Inked Comic × Title Bout"
 
+> **REOPENED 2026-12-19 (D3).** The CD is re-challenging this direction. It is kept as the previous pick until a new one is chosen from the UI/UX board.
+
 > Decided by the CD on 2026-12-18 (D3): mood-board option 1's hands staged in option 3's arena.
 > Visual references: [`../lookdev/moodboard/out/board-mix.png`](../lookdev/moodboard/out/board-mix.png) (2D target) and
 > [`../lookdev/camera/`](../lookdev/camera/) (3D look-dev scene with eight camera presets; `node camera/render.mjs` from `lookdev/`).

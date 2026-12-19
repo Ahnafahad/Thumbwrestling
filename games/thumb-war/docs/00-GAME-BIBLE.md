@@ -4,7 +4,7 @@
 > simulation rules, technical architecture, content specs, quality gates and build order in one
 > document. Everything else (code, assets, research) traces back to a section here.
 >
-> **Status:** `DRAFT v1.3 — D1–D4, D7 decided; D5 deferred; D6 open`
+> **Status:** `DRAFT v1.4 — D1, D2, D4 decided; D3 + D7 REOPENED by the CD (2026-12-19); D5 deferred; D6 open`
 > **Creative Director:** project owner. **Lead developer:** Claude (cloud session).
 > **Supersedes:** [`reference/blueprint-v0.md`](reference/blueprint-v0.md) (brainstorm, kept for history).
 > **Companion:** [`01-LOCAL-WORK-ORDER.md`](01-LOCAL-WORK-ORDER.md) — the work the local machine does (video analysis, Blender, asset generation).
@@ -359,7 +359,7 @@ Launch set ≈ 24 items `[TUNE]`: knuckle wraps (6), thumb-tip masks incl. mini 
 
 ## 12. Art & audio direction
 
-### 12.1 Direction — `DECIDED D3`: **"Inked Comic × Title Bout"** (full brief: [`ART_DIRECTION.md`](ART_DIRECTION.md))
+### 12.1 Direction — `REOPENED D3` (2026-12-19, CD is re-challenging it; below is the previous pick): **"Inked Comic × Title Bout"** (full brief: [`ART_DIRECTION.md`](ART_DIRECTION.md))
 **Look-dev scenes show style and camera only. Their hand placement, grip and thumb angles are placeholders and must not be used as pose reference;** G1 and the grip blockout define those.
 Option 1's hands (warm ink outline, three hard cel tones, every crease drawn) staged in option 3's arena (hard overhead spot, dark crowd, bokeh, teal/coral rims, sweat). Target frame: [`../lookdev/moodboard/out/board-mix.png`](../lookdev/moodboard/out/board-mix.png).
 
@@ -464,8 +464,8 @@ No third-party analytics. Optional anonymous aggregate funnel counters stored in
 |---|---|---|---|
 | ~~D1~~ | Camera | **DECIDED:** player-selectable, A and B (§6.1); preset framings still being explored | — |
 | ~~D2~~ | Match format | **DECIDED:** player-selectable, Bo1 or Bo3 (§4.9) | — |
-| ~~D3~~ | Art direction | **DECIDED:** Inked Comic × Title Bout (ART_DIRECTION.md) | — |
-| ~~D7~~ | Camera presets that ship | **DECIDED:** Side Profile = default play camera; Over-the-Knuckle = selectable alternative; Hero Low Angle + Ringside Broadcast = intros, replays, win screen only | — |
+| **D3** | Art direction | **REOPENED 2026-12-19.** Previous pick: Inked Comic × Title Bout. Being re-explored with the UI/UX board (`lookdev/ui-board/`) | art, UI, assets |
+| **D7** | Camera presets that ship | **REOPENED 2026-12-19** (camera exploration follows the UI board). Previous pick: Side Profile = default play camera; Over-the-Knuckle = selectable alternative; Hero Low Angle + Ringside Broadcast = intros, replays, win screen only | — |
 | ~~D4~~ | Name | **DECIDED:** "Thumb War". Trademark check before public launch | — |
 | D5 | Cloudflare account | **DEFERRED** by the CD: create the free account later, needed at P2 for previews | public previews, TURN |
 | **D6** | Real-money monetization at 1.0 | **none** | economy |
@@ -547,3 +547,4 @@ Which local analysis job (work order) feeds which section of this bible:
 | 2026-12-18 | D4 | Name: "Thumb War" | CD |
 | 2026-12-18 | D7 | Side Profile is the default play camera; Over-the-Knuckle selectable; Hero + Broadcast for intros/replays | CD |
 | 2026-12-18 | D5 | Cloudflare account deferred to later (needed by P2) | CD |
+| 2026-12-19 | D3, D7 | Reopened: CD not happy with the art direction or camera presets. Order: UI/UX mood board first, then camera angles with the real grip | CD |
