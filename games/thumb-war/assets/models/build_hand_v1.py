@@ -45,10 +45,10 @@ THUMB_L_IP = 0.028
 THUMB_L_TIP = 0.008
 
 FINGER_SPECS = {
-    "index":  {"head": (0.001, 0.092,  0.031), "lens": (0.044, 0.026, 0.021), "rad": (0.0098, 0.0086, 0.0076)},
-    "middle": {"head": (0.002, 0.096,  0.010), "lens": (0.048, 0.030, 0.023), "rad": (0.0098, 0.0086, 0.0076)},
-    "ring":   {"head": (0.001, 0.092, -0.011), "lens": (0.045, 0.028, 0.022), "rad": (0.0092, 0.0080, 0.0070)},
-    "pinky":  {"head": (0.000, 0.084, -0.032), "lens": (0.036, 0.021, 0.018), "rad": (0.0082, 0.0072, 0.0064)},
+    "index":  {"head": (0.001, 0.092,  0.0280), "lens": (0.044, 0.026, 0.021), "rad": (0.0098, 0.0086, 0.0076)},
+    "middle": {"head": (0.002, 0.096,  0.0095), "lens": (0.048, 0.030, 0.023), "rad": (0.0098, 0.0086, 0.0076)},
+    "ring":   {"head": (0.001, 0.092, -0.0090), "lens": (0.045, 0.028, 0.022), "rad": (0.0092, 0.0080, 0.0070)},
+    "pinky":  {"head": (0.000, 0.084, -0.0270), "lens": (0.036, 0.021, 0.018), "rad": (0.0082, 0.0072, 0.0064)},
 }
 FINGER_ORDER = ["index", "middle", "ring", "pinky"]
 
@@ -65,11 +65,28 @@ WRIST_FLEX_DEG = -3.0
 WRIST_DEV_DEG = 22.0
 WRIST_PRON_DEG = 10.0
 
-FINGERS_NEUTRAL_P1 = {
+# G1 fingers_neutral_deg reference tables (bare-hand J-hook clasp)
+G1_FINGERS_P1 = {
     "index":  {"mcp_flex": 40.0, "mcp_spread":  5.0, "pip": 90.0, "dip": 55.0},
     "middle": {"mcp_flex": 45.0, "mcp_spread":  3.0, "pip": 95.0, "dip": 60.0},
     "ring":   {"mcp_flex": 50.0, "mcp_spread": -3.0, "pip": 95.0, "dip": 60.0},
     "pinky":  {"mcp_flex": 55.0, "mcp_spread": -5.0, "pip": 90.0, "dip": 55.0},
+}
+
+G1_FINGERS_P2 = {
+    "index":  {"mcp_flex": 55.0, "mcp_spread":  5.0, "pip": 95.0, "dip": 60.0},
+    "middle": {"mcp_flex": 55.0, "mcp_spread":  3.0, "pip": 95.0, "dip": 60.0},
+    "ring":   {"mcp_flex": 55.0, "mcp_spread": -3.0, "pip": 95.0, "dip": 60.0},
+    "pinky":  {"mcp_flex": 60.0, "mcp_spread": -5.0, "pip": 90.0, "dip": 55.0},
+}
+
+# Rest pose uses G1's full J-hook curl (G1 p2 flexion) with 0 deg spread so curled
+# fingers sit flush side-by-side without gaps (within G1's 0-5 deg intra-clasp spread).
+FINGERS_NEUTRAL_P1 = {
+    "index":  {"mcp_flex": 55.0, "mcp_spread": 0.0, "pip": 95.0, "dip": 60.0},
+    "middle": {"mcp_flex": 55.0, "mcp_spread": 0.0, "pip": 95.0, "dip": 60.0},
+    "ring":   {"mcp_flex": 55.0, "mcp_spread": 0.0, "pip": 95.0, "dip": 60.0},
+    "pinky":  {"mcp_flex": 60.0, "mcp_spread": 0.0, "pip": 90.0, "dip": 55.0},
 }
 
 THUMB_NEUTRAL_P1 = {"cmc_flex": 10.0, "cmc_abd": 40.0, "mcp": 15.0, "ip": 10.0}
@@ -78,11 +95,11 @@ CMC_BASE_EULER_DEG = (75.0, -50.0, -10.0)
 CMC_ABD_SIGN = -1.0
 CMC_FLEX_SIGN = -1.0
 
-# Two-hand neutral grip world transforms from build_blockout.py
+# Two-hand neutral grip world transforms (bare-hand clasp, ~0.8 TW palm gap, ~1.0 TL thumb bases)
 FOREARM_TO_TABLE_DEG = 50.0
 ARM_YAW_DEG = 12.0
-P1_WORLD_LOC = Vector((0.027, -0.038, 0.207))
-P2_WORLD_LOC = Vector((-0.027, 0.038, 0.207))
+P1_WORLD_LOC = Vector((0.025, -0.032, 0.207))
+P2_WORLD_LOC = Vector((-0.025, 0.032, 0.207))
 P1_WORLD_ROT = Euler((math.radians(FOREARM_TO_TABLE_DEG), 0.0, math.radians(ARM_YAW_DEG)), 'XYZ')
 P2_WORLD_ROT = (Matrix.Rotation(math.pi, 3, 'Z') @ P1_WORLD_ROT.to_matrix()).to_euler('XYZ')
 
@@ -401,11 +418,13 @@ def build_palm_thumb_shell(bones, target_tris=5000):
         wpt((0.001, 0.080, 0.024)),
         0.0155, 0.0142, steps=5, rot_mat3=Mw, aspect=(0.88, 1.15, 1.10), stiffness=1.65,
     )
-    # Soft knuckle mounds behind each MCP head (keeps back of fist curved & comic-like)
+    # Soft knuckle mounds & palmar web cushions at each MCP head (prevents thin/pinched base)
     for fname in FINGER_ORDER:
         fhead = bones[f"{fname}_01"]["head"]
-        knuckle_back = fhead + Mw @ Vector((0.0035, -0.011, 0.0))
+        knuckle_back = fhead + Mw @ Vector((0.0025, -0.006, 0.0))
         add_mball_ellipsoid(mb_data, knuckle_back, (0.0115, 0.0135, 0.0115), rot_mat3=Mw, stiffness=1.6)
+        palmar_web = fhead + Mw @ Vector((-0.0055, -0.005, 0.0))
+        add_mball_ellipsoid(mb_data, palmar_web, (0.0095, 0.0120, 0.0108), rot_mat3=Mw, stiffness=1.55)
 
     # Subtle palmar cup indentation (negative metaball on inner palm center)
     add_mball_ellipsoid(
@@ -480,11 +499,10 @@ def build_finger_shell(fname, bones, target_tris=1150):
 
     # Build smooth rounded spine across h0 -> h1 -> h2 -> h3
     pts = []
-    # Segment 1: h0 to just before h1
-    p_1a = h0.lerp(h1, 0.80)
-    p_1b = h1.lerp(h2, 0.22)
-    p_2a = h1.lerp(h2, 0.78)
-    p_2b = h2.lerp(h3, 0.24)
+    p_1a = h0.lerp(h1, 0.84)
+    p_1b = h1.lerp(h2, 0.18)
+    p_2a = h1.lerp(h2, 0.82)
+    p_2b = h2.lerp(h3, 0.20)
 
     def add_seg(a, b, ra, rb, mat, n):
         for i in range(n):
@@ -499,14 +517,17 @@ def build_finger_shell(fname, bones, target_tris=1150):
             pts.append((pos, ra + (rb - ra) * t, mat))
 
     add_seg(h0, p_1a, c_r0, c_r1, M1, 6)
-    add_quad(p_1a, h1, p_1b, c_r1, c_r1 * 0.98, M2, 5)
-    add_seg(p_1b, p_2a, c_r1 * 0.98, c_r2, M2, 5)
-    add_quad(p_2a, h2, p_2b, c_r2, c_r2 * 0.97, M3, 4)
-    add_seg(p_2b, h3, c_r2 * 0.97, c_r3, M3, 5)
+    add_quad(p_1a, h1, p_1b, c_r1, c_r1 * 0.99, M2, 5)
+    add_seg(p_1b, p_2a, c_r1 * 0.99, c_r2, M2, 5)
+    add_quad(p_2a, h2, p_2b, c_r2, c_r2 * 0.98, M3, 4)
+    add_seg(p_2b, h3, c_r2 * 0.98, c_r3, M3, 5)
     pts.append((h3, c_r3 * 0.95, M3))
 
     for pos, r, rot_m in pts:
-        add_mball_ellipsoid(mb_data, pos, (r * 1.03, r * 1.08, r * 0.98), rot_mat3=rot_m, stiffness=1.65)
+        add_mball_ellipsoid(mb_data, pos, (r * 1.04, r * 1.08, r * 1.11), rot_mat3=rot_m, stiffness=1.65)
+    # Reinforce PIP & DIP knuckle volume so extra flexion never collapses knuckles
+    add_mball_ellipsoid(mb_data, h1 + M1 @ Vector((0.0012, 0.0, 0.0)), (c_r1 * 1.06, c_r1 * 1.04, c_r1 * 1.10), rot_mat3=M2, stiffness=1.6)
+    add_mball_ellipsoid(mb_data, h2 + M2 @ Vector((0.0010, 0.0, 0.0)), (c_r2 * 1.05, c_r2 * 1.04, c_r2 * 1.10), rot_mat3=M3, stiffness=1.6)
 
     return mball_to_decimated_mesh(f"Shell_{fname}", mb_obj, smooth_iters=3, target_tris=target_tris)
 
@@ -611,10 +632,10 @@ def create_crease_texture(size=512):
     for k in range(4):
         uc = 0.25 * k + 0.125
         # Middle joint (PIP) twin creases around v = 0.235 (away from pole/seam)
-        draw_arc_uv(uc, 0.230, 0.032, 0.005, math.radians(195), math.radians(345), lw * 0.9, steps=10)
-        draw_arc_uv(uc, 0.246, 0.024, 0.004, math.radians(195), math.radians(345), lw * 0.8, steps=10)
+        draw_arc_uv(uc, 0.232, 0.026, 0.004, math.radians(195), math.radians(345), lw * 0.70, steps=10)
+        draw_arc_uv(uc, 0.246, 0.020, 0.003, math.radians(195), math.radians(345), lw * 0.65, steps=10)
         # Distal joint (DIP) crease around v = 0.355
-        draw_arc_uv(uc, 0.355, 0.026, 0.004, math.radians(195), math.radians(345), lw * 0.8, steps=10)
+        draw_arc_uv(uc, 0.355, 0.022, 0.0035, math.radians(195), math.radians(345), lw * 0.65, steps=10)
 
     img = bpy.data.images.new("Hand_Crease_Ink", width=size, height=size, alpha=False)
     img.pixels.foreach_set(buf.reshape(-1))
@@ -790,13 +811,15 @@ def assign_uvs_and_vcol_to_hand(hand_obj, bones):
         v_data[v.index] = (u, vc, tone, region)
 
     for face in bm.faces:
-        # Check if any loop straddles dorsal/palmar seam; if so, clamp to white region or average side
+        # Check if any loop straddles dorsal/palmar UV seam; if so, park on clean white margin
         us = [v_data[l.vert.index][0] for l in face.loops]
+        regs = {v_data[l.vert.index][3] for l in face.loops}
         max_du = max(us) - min(us)
+        is_finger_face = any(r in FINGER_ORDER for r in regs)
+        seam_thresh = 0.075 if is_finger_face else 0.14
         for loop in face.loops:
             u, vc, tone, _ = v_data[loop.vert.index]
-            if max_du > 0.14:
-                # Straddles seam on edge (no ink lines live on seams); park UV on clean white margin
+            if max_du > seam_thresh:
                 loop[uv_layer].uv = (0.01, 0.99)
             else:
                 loop[uv_layer].uv = (u, vc)
@@ -1141,6 +1164,51 @@ def validate_glb(glb_path, max_tris):
         assert empties[s].parent_type == 'BONE', f"Socket {s} not BONE-parented"
 
     assert set(actions) == set(CLIP_NAMES), f"Actions mismatch after re-import: {actions}"
+
+    # Verify rest-pose finger angles read back from imported armature match G1
+    print(f"REST_POSE_FINGER_CHECK ({os.path.basename(glb_path)}):")
+    print("  finger   | model (spread, flex, pip, dip) | G1_p2 (spread, flex, pip, dip) | G1_p1 (flex, pip, dip)")
+    max_dev_p2 = 0.0
+    for fn in FINGER_ORDER:
+        b1 = arm.data.bones[f"{fn}_01"]
+        b2 = arm.data.bones[f"{fn}_02"]
+        b3 = arm.data.bones[f"{fn}_03"]
+        e1 = (b1.parent.matrix_local.to_3x3().inverted() @ b1.matrix_local.to_3x3()).to_euler('XYZ')
+        e2 = (b2.parent.matrix_local.to_3x3().inverted() @ b2.matrix_local.to_3x3()).to_euler('XYZ')
+        e3 = (b3.parent.matrix_local.to_3x3().inverted() @ b3.matrix_local.to_3x3()).to_euler('XYZ')
+        m_spread = math.degrees(e1.x)
+        m_mcp = math.degrees(e1.z)
+        m_pip = math.degrees(e2.z)
+        m_dip = math.degrees(e3.z)
+        g2 = G1_FINGERS_P2[fn]
+        g1 = G1_FINGERS_P1[fn]
+        max_dev_p2 = max(max_dev_p2, abs(m_mcp - g2["mcp_flex"]), abs(m_pip - g2["pip"]), abs(m_dip - g2["dip"]))
+        print(
+            f"  {fn:8s} | ({m_spread:5.2f}, {m_mcp:5.2f}, {m_pip:5.2f}, {m_dip:5.2f}) | "
+            f"({g2['mcp_spread']:5.1f}, {g2['mcp_flex']:5.1f}, {g2['pip']:5.1f}, {g2['dip']:5.1f}) | "
+            f"({g1['mcp_flex']:5.1f}, {g1['pip']:5.1f}, {g1['dip']:5.1f})"
+        )
+    assert max_dev_p2 < 0.25, f"Rest pose flexion deviates from G1_p2 by {max_dev_p2:.2f} deg"
+
+    # Verify skinning deformation at tense/celebrate (+14/+16/+12 deg) and defeat (-12/-16/-12 deg)
+    if arm.animation_data:
+        arm.animation_data.use_nla = False
+    deps = bpy.context.evaluated_depsgraph_get()
+    for label, d_mcp, d_pip, d_dip in [("clench_max", 14.0, 16.0, 12.0), ("loosen_max", -12.0, -16.0, -12.0)]:
+        for fn in FINGER_ORDER:
+            for j, ang_d in [("01", d_mcp), ("02", d_pip), ("03", d_dip)]:
+                pb = arm.pose.bones[f"{fn}_{j}"]
+                pb.rotation_mode = 'XYZ'
+                pb.rotation_euler = (0.0, 0.0, math.radians(ang_d))
+        bpy.context.view_layer.update()
+        ev_obj = mesh.evaluated_get(deps)
+        ev_mesh = ev_obj.to_mesh()
+        degen = sum(1 for p in ev_mesh.polygons if p.area < 1e-9)
+        ev_obj.to_mesh_clear()
+        assert degen == 0, f"Degenerate tris at {label}: {degen}"
+        print(f"SKIN_DEFORM_OK ({os.path.basename(glb_path)} {label}): degenerate_tris={degen}")
+    for pb in arm.pose.bones:
+        pb.rotation_euler = (0.0, 0.0, 0.0)
 
     report = {
         "file": os.path.basename(glb_path),

@@ -1,6 +1,6 @@
 # Hand v1 Notes (`hand_v1.glb` & `hand_v1_lod1.glb`)
 
-Built procedurally in Blender 5.2.3 via [`build_hand_v1.py`](build_hand_v1.py) on top of the exact anatomical proportions, bone axes, and neutral grip angles from [`../blockout/build_blockout.py`](../blockout/build_blockout.py) and [`../blockout/metrics.json`](../blockout/metrics.json), following [`../../docs/00-GAME-BIBLE.md`](../../docs/00-GAME-BIBLE.md) §12.4 and [`../../docs/ART_DIRECTION.md`](../../docs/ART_DIRECTION.md).
+Built procedurally in Blender 5.2.3 via [`build_hand_v1.py`](build_hand_v1.py) using the anatomical proportions and bone axes from [`../blockout/build_blockout.py`](../blockout/build_blockout.py) and [`../blockout/metrics.json`](../blockout/metrics.json), neutral finger J-hook angles from [`G1-grip-geometry.md`](../../../../tw-research/games/thumb-war/docs/research/G1-grip-geometry.md) (`fingers_neutral_deg`), and the [`00-GAME-BIBLE.md`](../../docs/00-GAME-BIBLE.md) §12.4 / [`ART_DIRECTION.md`](../../docs/ART_DIRECTION.md) specs.
 
 ---
 
@@ -8,41 +8,67 @@ Built procedurally in Blender 5.2.3 via [`build_hand_v1.py`](build_hand_v1.py) o
 
 | Asset | Path | Tris (Budget) | Size (Budget) | Notes |
 |---|---|---:|---:|---|
-| Primary hand | [`hand_v1.glb`](hand_v1.glb) | `7,608` (`<= 12,000`) | `372,324 B` (`< 5 MB`) | Single skinned mesh (`Hand`), 5 manifold shells (continuous forearm+palm+thumb + 4 separate finger shells for outline separation) |
-| LOD1 hand | [`hand_v1_lod1.glb`](hand_v1_lod1.glb) | `5,200` (`<= 6,000`) | `274,236 B` (`< 5 MB`) | Decimated collapse LOD1 (`Hand_LOD1`), identical rig/sockets/material/clips |
-| 2x2 Turntable Sheet | [`../previews/hand_v1.png`](../previews/hand_v1.png) | — | `166,308 B` (`<= 300 KB`) | `1024x1024` side / top / front / 3/4, 3-step toon ramp (Tone A) + `2.4 mm` inverted-hull `#4a2618` ink outline |
-| Two-hand Grip | [`../previews/hand_v1_grip_side.png`](../previews/hand_v1_grip_side.png) | — | `84,382 B` | `960x540` side profile of two `hand_v1.glb` instances placed at blockout `P1`/`P2` neutral transforms |
+| Primary hand | [`hand_v1.glb`](hand_v1.glb) | `7,916` (`<= 12,000`) | `385,300 B` (`< 5 MB`) | Single skinned mesh (`Hand`), 5 manifold shells (continuous forearm+palm+thumb + 4 tight-stacked finger shells for outline separation) |
+| LOD1 hand | [`hand_v1_lod1.glb`](hand_v1_lod1.glb) | `5,200` (`<= 6,000`) | `274,480 B` (`< 5 MB`) | Decimated collapse LOD1 (`Hand_LOD1`), identical rig/sockets/material/clips |
+| 2x2 Turntable Sheet | [`../previews/hand_v1.png`](../previews/hand_v1.png) | — | `158,668 B` (`<= 300 KB`) | `1024x1024` side / top / front / 3/4, 3-step toon ramp (Tone A) + `2.4 mm` inverted-hull `#4a2618` ink outline |
+| Two-hand Grip | [`../previews/hand_v1_grip_side.png`](../previews/hand_v1_grip_side.png) | — | `75,529 B` | `960x540` side profile of two `hand_v1.glb` instances placed in bare-hand clasp (`P1_WORLD_LOC` / `P2_WORLD_LOC`) |
 
 ---
 
-## 2. Rig, Sockets, Shading & Clips
+## 2. Per-Joint Finger Angle Table (G1 vs. Model Rest Pose)
 
-- **Rest pose & bone placement:** Mirror-free single right hand, origin at `wrist` `(0, 0, 0)`, Y-up metres in glTF. Rest pose bakes the blockout's exact `neutral` pose (`wrist` flex `-3°`, ulnar dev `22°`, pronation `10°`; `thumb_cmc` `10°/40°`, `thumb_mcp` `15°`, `thumb_ip` `10°`; `index..pinky` neutral J-hook curl).
+Read back directly from the re-imported `hand_v1.glb` and `hand_v1_lod1.glb` armatures (`REST_POSE_FINGER_CHECK`) and compared against `G1-grip-geometry.md` `fingers_neutral_deg` (`p2` tight bare-hand curl and `p1` near-hand curl):
+
+| Finger | Joint / Axis | Model Rest (°) | G1 `p2` (°) | Diff vs `p2` (°) | G1 `p1` (°) | Diff vs `p1` (°) | Notes |
+|---|---|---:|---:|---:|---:|---:|---|
+| `index` | `mcp_spread` (`X`) | `0.00` | `+5.0` | `-5.0` | `+5.0` | `-5.0` | Closed within G1 `0–5°` intra-clasp range to eliminate inter-finger gaps |
+| `index` | `mcp_flex` (`Z`) | `55.00` | `55.0` | `0.00` | `40.0` | `+15.0` | Exact match to G1 `p2` J-hook curl |
+| `index` | `pip` (`Z`) | `95.00` | `95.0` | `0.00` | `90.0` | `+5.0` | Exact match to G1 `p2` |
+| `index` | `dip` (`Z`) | `60.00` | `60.0` | `0.00` | `55.0` | `+5.0` | Exact match to G1 `p2` |
+| `middle` | `mcp_spread` (`X`) | `0.00` | `+3.0` | `-3.0` | `+3.0` | `-3.0` | Closed within G1 `0–5°` intra-clasp range |
+| `middle` | `mcp_flex` (`Z`) | `55.00` | `55.0` | `0.00` | `45.0` | `+10.0` | Exact match to G1 `p2` |
+| `middle` | `pip` (`Z`) | `95.00` | `95.0` | `0.00` | `95.0` | `0.00` | Exact match to G1 `p1` & `p2` |
+| `middle` | `dip` (`Z`) | `60.00` | `60.0` | `0.00` | `60.0` | `0.00` | Exact match to G1 `p1` & `p2` |
+| `ring` | `mcp_spread` (`X`) | `0.00` | `-3.0` | `+3.0` | `-3.0` | `+3.0` | Closed within G1 `0–5°` intra-clasp range |
+| `ring` | `mcp_flex` (`Z`) | `55.00` | `55.0` | `0.00` | `50.0` | `+5.0` | Exact match to G1 `p2` |
+| `ring` | `pip` (`Z`) | `95.00` | `95.0` | `0.00` | `95.0` | `0.00` | Exact match to G1 `p1` & `p2` |
+| `ring` | `dip` (`Z`) | `60.00` | `60.0` | `0.00` | `60.0` | `0.00` | Exact match to G1 `p1` & `p2` |
+| `pinky` | `mcp_spread` (`X`) | `0.00` | `-5.0` | `+5.0` | `-5.0` | `+5.0` | Closed within G1 `0–5°` intra-clasp range |
+| `pinky` | `mcp_flex` (`Z`) | `60.00` | `60.0` | `0.00` | `55.0` | `+5.0` | Exact match to G1 `p2` |
+| `pinky` | `pip` (`Z`) | `90.00` | `90.0` | `0.00` | `90.0` | `0.00` | Exact match to G1 `p1` & `p2` |
+| `pinky` | `dip` (`Z`) | `55.00` | `55.0` | `0.00` | `55.0` | `0.00` | Exact match to G1 `p1` & `p2` |
+
+- **Max flexion deviation from G1 `p2` (`mcp_flex`, `pip`, `dip`):** `0.00°` across all 12 flexion joints.
+- **Max flexion deviation from G1 `p1` (`mcp_flex`, `pip`, `dip`):** `15.0°` (`index` MCP `55°` vs `40°`), chosen intentionally so a single shared `hand_v1.glb` rest pose exhibits the stronger fist-like J-hook curl rather than an open-looking `40°` MCP.
+- **Spread (`mcp_spread`):** Set to `0.00°` (within G1's `0–5°` intra-clasp spread note) and Z pitch tightened to `18.0–18.5 mm` (`1.11×` Z-aspect) so curled fingers sit flush without background slivers.
+
+---
+
+## 3. Rig, Sockets, Shading, Skinning & Clips
+
 - **Exact §12.4 bones (17):** `wrist`, `thumb_cmc`, `thumb_mcp`, `thumb_ip`, `thumb_tip`, `index_01..03`, `middle_01..03`, `ring_01..03`, `pinky_01..03`.
-- **Automatic skinning:** Blender `ARMATURE_AUTO` bone-heat solver run per shell (`PalmThumb` against `wrist` + `thumb_*`; each finger against its own `01..03` bones) to prevent cross-finger bleed, joined into one mesh, limited to 4 weights/vertex and normalized.
-- **Sockets (bone-parented empties):**
-  - `socket_tip` → `thumb_tip`
-  - `socket_nail` → `thumb_ip`
-  - `socket_ring` → `ring_01`
-  - `socket_wrap` → `wrist`
-- **Material & 3-tone albedo:** Single PBR material (`Mat_Hand_Neutral`, `metallicFactor = 0`, `roughnessFactor = 0.88`, backface-culled). Uses `COLOR_0` neutral 3-tone vertex colors (`1.00 / 0.87 / 0.70`) multiplied by a packed `512x512` bone-aligned ink crease texture (`Hand_Crease_Ink`: thumbnail arc, dorsal & palmar thumb IP creases, finger PIP/DIP creases, palmar wrist ticks, thenar arc) so clients can drive any of the 6 skin tones via material tint.
-- **Clips (4):** `grip_idle` (2.0 s loop, subtle wrist & finger breathing), `grip_tense` (1.0 s loop), `celebrate` (1.5 s), `defeat` (1.5 s). Exported with `export_animation_mode='ACTIONS'`, `export_force_sampling=False`, `export_anim_slide_to_zero=True` so **zero** animation channels target `thumb_*` bones (leaving thumb IK clean).
+- **Geometry & skinning:** Metaball shells built directly in the curled rest pose with reinforced dorsal knuckle mounds, palmar web cushions at MCP heads, and reinforced PIP/DIP joint volume (`M2`/`M3` ellipsoids) so knuckles do not pinch or collapse. Weighted per-shell via `ARMATURE_AUTO` (`0` cross-finger bleed), limited to 4 weights/vertex and normalized.
+- **Deformation verification:** Both `hand_v1.glb` and `hand_v1_lod1.glb` tested on re-import at `clench_max` (`+14° MCP, +16° PIP, +12° DIP`) and `loosen_max` (`-12° MCP, -16° PIP, -12° DIP`) with `0` degenerate triangles.
+- **Sockets (bone-parented empties):** `socket_tip` → `thumb_tip`, `socket_nail` → `thumb_ip`, `socket_ring` → `ring_01`, `socket_wrap` → `wrist`.
+- **Material & 3-tone albedo:** Single PBR material (`Mat_Hand_Neutral`, `metallicFactor = 0`, `roughnessFactor = 0.88`), `COLOR_0` neutral 3-tone vertex colors (`1.00 / 0.87 / 0.70`) × packed `512x512` `Hand_Crease_Ink` texture (UV seam threshold tightened to `0.075` on fingers to prevent dorsal seam bleed).
+- **Clips (4):** `grip_idle` (2.0 s loop), `grip_tense` (1.0 s loop), `celebrate` (1.5 s), `defeat` (1.5 s) — `0` thumb channels in any clip.
 
 ---
 
-## 3. Validation Output
+## 4. Validation Output
 
-Verified programmatically in `build_hand_v1.py` after final edits via raw GLB binary JSON chunk inspection + Blender 5.2.3 round-trip `import_scene.gltf`:
+Verified programmatically in `build_hand_v1.py` after final edits via raw GLB binary JSON inspection + Blender 5.2.3 round-trip `import_scene.gltf`:
 
-- **`hand_v1.glb`:** `7,608` tris, `372,324` bytes, `17` exact bones, `1` skinned mesh (`Hand`), `1` material (`Mat_Hand_Neutral`), attributes `['POSITION', 'NORMAL', 'TEXCOORD_0', 'COLOR_0', 'JOINTS_0', 'WEIGHTS_0']`, sockets `{'socket_tip': 'thumb_tip', 'socket_nail': 'thumb_ip', 'socket_ring': 'ring_01', 'socket_wrap': 'wrist'}`, clips `['celebrate', 'defeat', 'grip_idle', 'grip_tense']`, `0` thumb channels in any clip.
-- **`hand_v1_lod1.glb`:** `5,200` tris, `274,236` bytes, all assertions identical and passing.
-- **Note:** External `gltf-validator` CLI via `npx` was not available as a runnable CLI binary in this environment; all structural, attribute, bone, socket, and clip assertions were verified via the GLB JSON parser and Blender re-import checks above.
+- **`hand_v1.glb`:** `7,916` tris (`<= 12,000`), `385,300` bytes (`< 5 MB`), `17` bones, `1` skinned mesh (`Hand`), `1` material (`Mat_Hand_Neutral`), attributes `['POSITION', 'NORMAL', 'TEXCOORD_0', 'COLOR_0', 'JOINTS_0', 'WEIGHTS_0']`, sockets `{'socket_tip': 'thumb_tip', 'socket_nail': 'thumb_ip', 'socket_ring': 'ring_01', 'socket_wrap': 'wrist'}`, clips `['celebrate', 'defeat', 'grip_idle', 'grip_tense']`, `0` thumb channels, `0.00°` max rest-pose flexion error vs G1 `p2`, `0` degenerate tris in `clench_max` and `loosen_max`.
+- **`hand_v1_lod1.glb`:** `5,200` tris (`<= 6,000`), `274,480` bytes (`< 5 MB`), all assertions identical and passing.
 
 ---
 
-## 4. What's Provisional / Known Weaknesses (Stage 1)
+## 5. Honest Verdict (vs. `G1-Y17YCir0Ki8-0030b.jpg` & `G1-xyCXJSDTTSk-0452.jpg`)
 
-1. **Finger separation gap in side view:** Faithful adherence to the blockout's `FINGER_SPECS` spacing (`21 mm` Z pitch) and `mcp_spread` (`+5°, +3°, -3°, -5°`) leaves slight visible gaps between `index`, `middle`, `ring`, and `pinky` in [`hand_v1.png`](../previews/hand_v1.png) compared to the tighter stacked fingers in `board-mix.png`. In [`hand_v1_grip_side.png`](../previews/hand_v1_grip_side.png) the two-hand clasp still reads clearly; stage-2 polish could widen the Z cross-section slightly (`~1 mm`) if tighter finger contact is desired.
-2. **Rest-pose symmetry in two-hand clasp:** Both hands share the single P1 neutral grip pose (`index..pinky` `40°–55°` MCP flex); in the blockout, P2's fingers were `5°–15°` tighter (`55°–60°`). Playing `grip_idle` or a minor P2 grip offset closes that gap cleanly in-engine.
-3. **Forearm length:** Mesh extends `0.155 m` below `wrist` (`-Y`) weighted to `wrist`; if `wrist` pitches sharply during `celebrate`/`defeat`, the lower cuff moves rigidly with `wrist` (since §12.4 has no separate `forearm` bone). Keeping gameplay framing tight on the fist/wristband (`socket_wrap`) hides the cuff bottom as intended.
-4. **Crease texture embedded in GLB:** `Hand_Crease_Ink` (`512x512`) is packed into the GLB `baseColorTexture` alongside `COLOR_0`; if the Three.js runtime replaces `MeshStandardMaterial` with a custom `ShaderMaterial`, it should sample `map` (or `vColor` + `map`) so the ink creases remain visible.
+- **What matches well:**
+  - In [`hand_v1.png`](../previews/hand_v1.png), all four views now read as a compact, strongly curled fist J-hook (`55–60°` MCP, `90–95°` PIP, `55–60°` DIP) with flush side-by-side fingers, zero inter-finger gaps, clean knuckle silhouette, and crisp PIP/DIP ink creases.
+  - In [`hand_v1_grip_side.png`](../previews/hand_v1_grip_side.png), the two hands read as interlocked fists rather than flat open palms: `P2`'s four brown fingers hook cleanly around `P1`'s thumb–index web just like the tucked far hand in `G1-Y17YCir0Ki8-0030b.jpg`, and `P1`'s four peach fingers stack tightly without gaps across `P2`'s wrist/palm edge similar to `G1-xyCXJSDTTSk-0452.jpg`.
+- **Remaining caveats:**
+  - Because [`hand_v1_grip_side.png`](../previews/hand_v1_grip_side.png) uses a dead-on `+X` side camera (`(0.48, 0.0, 0.275)`), `P1`'s `02`/`03` segments bend straight away from the camera behind `01`, and `P1`'s `index`/`middle` PIP knuckles still project slightly right of `P2`'s forearm silhouette (since both hands share one symmetric rest pose rather than `P1` hooking PIP-to-PIP outside `P2`'s fingers as in `0030b.jpg`, where forearms also sit flatter at `~20°` without a table).
+  - External `gltf-validator` CLI was not invoked (no standalone binary in environment); all checks ran via GLB JSON inspection and Blender 5.2.3 round-trip import.
