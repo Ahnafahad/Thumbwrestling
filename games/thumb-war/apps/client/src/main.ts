@@ -134,7 +134,9 @@ wireEffects(dispatcher, {
   log: (e) => { eventLog.push(e); if (eventLog.length > 200) eventLog.shift(); },
 });
 
+const emitLog: { t: number; kind: string; desc: string }[] = [];
 function onEmit(e: Emit) {
+  if (__TEST_HOOKS__) { emitLog.push({ t: Math.round(e.t), kind: e.kind, desc: describe(e.byte) }); if (emitLog.length > 40) emitLog.shift(); }
   rig.holdForInput();
   hud.showTrail(e.byte, settings.inputTrail);
 }
@@ -307,11 +309,12 @@ exposeTestHooks({
     ticks: stepper.ticks,
     droppedMs: stepper.dropped,
     inputs: inputLog.slice(-40),
+    emits: emitLog.slice(),
     events: eventLog.slice(-40).map((e) => e.type),
     simIsMock: SIM_IS_MOCK,
     ikErrorMm: fighters.ikError.map((e) => Math.round(e * 1000)),
   }),
   renderer: () => ({ ...renderer.info.render, programs: renderer.info.programs?.length ?? 0 }),
-  clearInputs: () => { inputLog.length = 0; },
+  clearInputs: () => { inputLog.length = 0; emitLog.length = 0; },
   checksum: () => sim.checksum(state),
 });

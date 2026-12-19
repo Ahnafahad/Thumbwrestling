@@ -38,7 +38,6 @@ export class Hud {
       <div class="chant" id="chant" hidden></div>
       <div class="kickout" id="kickout" hidden><div class="lbl">FLICK UP TO KICK OUT!</div><div class="arc"><div class="zone"></div><div class="needle"></div></div></div>
       <div class="trail" id="trail"></div>
-      <div class="standin">Stand-in hands</div>
       <button type="button" class="icon-btn" id="pause-btn" aria-label="Pause">II</button>`;
     root.append(this.el);
     const boxes = this.el.querySelectorAll<HTMLElement>('.gripbox');
