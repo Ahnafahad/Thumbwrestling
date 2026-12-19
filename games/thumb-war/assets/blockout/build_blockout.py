@@ -13,12 +13,14 @@ plus camera-matched renders for side-by-side comparison against G1 stills.
 import math
 import os
 import json
+import numpy as np
 import bpy
 import bmesh
 from mathutils import Euler, Matrix, Vector
 
 OUT_DIR = r"D:/labs/tw-assets/games/thumb-war/assets/blockout"
 RENDER_DIR = os.path.join(OUT_DIR, "renders")
+STILLS_DIR = r"D:/labs/tw-research/games/thumb-war/docs/research/stills"
 os.makedirs(RENDER_DIR, exist_ok=True)
 
 # ---------------------------------------------------------------------------
@@ -110,11 +112,11 @@ POSES = {
         "p2": "neutral",
     },
     "pin": {
-        "p1": {"cmc_flex":  38.0, "cmc_abd": 30.0, "mcp": 35.0, "ip": 20.0, "clench": 10.0, "wrist_roll": 0.0, "wrist_pitch": -12.0, "wrist_flex": -5.0},
+        "p1": {"cmc_flex":  38.0, "cmc_abd": 30.0, "mcp": 35.0, "ip": 20.0, "clench": 10.0, "wrist_roll": 8.0, "wrist_pitch": -8.0, "wrist_flex": 6.0},
         "p2": "pinned",
     },
     "pinned": {
-        "p1": {"cmc_flex":  25.0, "cmc_abd": 20.0, "mcp": 15.0, "ip": 10.0, "clench": 6.0, "wrist_roll": 28.0, "wrist_pitch": 2.0, "wrist_flex": 3.0},
+        "p1": {"cmc_flex":  25.0, "cmc_abd": 25.0, "mcp": 55.0, "ip": 65.0, "clench": 6.0, "wrist_roll": 30.0, "wrist_pitch": -10.0, "wrist_flex": 18.0},
         "p2": "neutral",
     },
     "kickout": {
@@ -244,7 +246,7 @@ def compute_bone_roll_from_x(bone_vec, desired_x):
     return mat
 
 
-def build_right_hand(name_prefix, mat_hand, mat_forearm):
+def build_right_hand(name_prefix, mat_hand, mat_thumb, mat_forearm):
     """Create one right-hand Armature + skinned mesh + forearm proxy in local wrist-origin space."""
     arm_data = bpy.data.armatures.new(f"Armature_{name_prefix}")
     arm_obj = bpy.data.objects.new(f"Armature_{name_prefix}", arm_data)
@@ -340,9 +342,11 @@ def build_right_hand(name_prefix, mat_hand, mat_forearm):
     bpy.context.collection.objects.link(mesh_obj)
     mesh_obj.parent = arm_obj
     mesh_obj.data.materials.append(mat_hand)
+    mesh_obj.data.materials.append(mat_thumb)
 
     bm = bmesh.new()
     vgroup_verts = {bname: [] for bname in BONE_NAMES}
+    thumb_verts = set()
 
     # Palm body (attached to wrist)
     vgroup_verts["wrist"].extend(
@@ -350,25 +354,25 @@ def build_right_hand(name_prefix, mat_hand, mat_forearm):
     )
     # Thenar mound (attached to thumb_cmc)
     v_cmc0, v_cmc1 = bone_coords["thumb_cmc"]
-    vgroup_verts["thumb_cmc"].extend(
-        add_capsule_to_bmesh(bm, v_cmc0, v_cmc1, 0.015, 0.012, segs=14, rings=4)
-    )
+    vs = add_capsule_to_bmesh(bm, v_cmc0, v_cmc1, 0.015, 0.012, segs=14, rings=4)
+    vgroup_verts["thumb_cmc"].extend(vs)
+    thumb_verts.update(vs)
     # Thumb proximal phalanx (thumb_mcp)
     v_mcp0, v_mcp1 = bone_coords["thumb_mcp"]
-    vgroup_verts["thumb_mcp"].extend(
-        add_capsule_to_bmesh(bm, v_mcp0, v_mcp1, TW * 0.52, TW * 0.49, segs=16, rings=4)
-    )
+    vs = add_capsule_to_bmesh(bm, v_mcp0, v_mcp1, TW * 0.52, TW * 0.49, segs=16, rings=4)
+    vgroup_verts["thumb_mcp"].extend(vs)
+    thumb_verts.update(vs)
     # Thumb distal phalanx (thumb_ip)
     v_ip0, v_ip1 = bone_coords["thumb_ip"]
-    vgroup_verts["thumb_ip"].extend(
-        add_capsule_to_bmesh(bm, v_ip0, v_ip1, TW * 0.49, TW * 0.42, segs=16, rings=5)
-    )
-    # Dorsal nail plate on thumb_ip (facing dorsal/back -X_cmc_bone side -> +X in CMC bone frame)
-    nail_offset = R_cmc_base @ Vector((0.0, 0.0, -0.0085))
+    vs = add_capsule_to_bmesh(bm, v_ip0, v_ip1, TW * 0.49, TW * 0.42, segs=16, rings=5)
+    vgroup_verts["thumb_ip"].extend(vs)
+    thumb_verts.update(vs)
+    # Dorsal nail plate on thumb_ip (+Z_cmc_bone is dorsal, -Z_cmc_bone is palmar)
+    nail_offset = R_cmc_base @ Vector((0.0, 0.0, 0.0085))
     nail_center = (v_ip0 * 0.40 + v_ip1 * 0.60) + nail_offset
-    vgroup_verts["thumb_ip"].extend(
-        add_rounded_box_to_bmesh(bm, nail_center, (0.004, 0.011, 0.004), bevel=0.001)
-    )
+    vs = add_rounded_box_to_bmesh(bm, nail_center, (0.004, 0.011, 0.004), bevel=0.001)
+    vgroup_verts["thumb_ip"].extend(vs)
+    thumb_verts.update(vs)
 
     # Four fingers (capsules per phalanx)
     for fname, spec in FINGER_SPECS.items():
@@ -379,6 +383,12 @@ def build_right_hand(name_prefix, mat_hand, mat_forearm):
         vgroup_verts[f"{fname}_03"].extend(add_capsule_to_bmesh(bm, h2, h3, r3, r3 * 0.85, segs=12, rings=3))
 
     bm.verts.index_update()
+    # Assign distinct thumb material slot (1) on thumb faces
+    for f in bm.faces:
+        if all(v in thumb_verts for v in f.verts):
+            f.material_index = 1
+        else:
+            f.material_index = 0
     # Map bmesh verts -> indices before bm.to_mesh
     vg_indices = {bname: [v.index for v in vlist] for bname, vlist in vgroup_verts.items()}
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
@@ -500,13 +510,15 @@ def build_scene():
     scene.unit_settings.system = 'METRIC'
     scene.unit_settings.scale_length = 1.0
 
-    # Flat-grey materials on neutral background
+    # Flat-grey materials on neutral background (distinct thumb shade per hand)
     mat_p1 = make_material("Blockout_P1_Grey", (0.58, 0.58, 0.60))
+    mat_p1_thumb = make_material("Blockout_P1_Thumb", (0.76, 0.76, 0.78))
     mat_p2 = make_material("Blockout_P2_Grey", (0.40, 0.41, 0.43))
+    mat_p2_thumb = make_material("Blockout_P2_Thumb", (0.26, 0.27, 0.29))
     mat_fa = make_material("Blockout_Forearm", (0.30, 0.30, 0.32))
 
-    arm_p1, mesh_p1, fa_p1 = build_right_hand("P1", mat_p1, mat_fa)
-    arm_p2, mesh_p2, fa_p2 = build_right_hand("P2", mat_p2, mat_fa)
+    arm_p1, mesh_p1, fa_p1 = build_right_hand("P1", mat_p1, mat_p1_thumb, mat_fa)
+    arm_p2, mesh_p2, fa_p2 = build_right_hand("P2", mat_p2, mat_p2_thumb, mat_fa)
 
     # World placement of the two right hands in the real bare-hand J-hook grip:
     # P1 stands at -Y facing +Y; P2 stands at +Y facing -Y (rotated 180 deg around Z).
@@ -729,16 +741,18 @@ def render_views(arm_p1, arm_p2, cam_obj):
             scene.render.filepath = os.path.join(RENDER_DIR, f"{pname}_{vname}.png")
             bpy.ops.render.render(write_still=True)
 
-    # 2. Camera-matched renders for side-by-side comparison against G1 stills
-    # - compare_front vs xyCXJSDTTSk-0546 (front medium close-up, clasp in lower-center)
-    # - compare_side  vs xyCXJSDTTSk-0002 (wide side view from P1 right side, elbows-to-clasp)
-    # - compare_top   vs xyCXJSDTTSk-0404 (overhead 3/4 view looking down onto clasp)
-    # - compare_pin   vs xyCXJSDTTSk-0401 (overhead top view of pin)
+    # 2. Camera-matched renders (640x480 matching 4:3 still crops) for [crop | blockout | 50% overlay]
+    # - compare_front vs xyCXJSDTTSk-0546: crop (310, 300, 630, 540)
+    # - compare_side  vs xyCXJSDTTSk-0002: crop (240, 160, 640, 460)
+    # - compare_top   vs xyCXJSDTTSk-0404: crop (510, 210, 910, 510)
+    # - compare_pin   vs xyCXJSDTTSk-0401: crop (250, 165, 730, 525)
+    scene.render.resolution_x = 640
+    scene.render.resolution_y = 480
     match_views = [
-        ("neutral", "match_front", (-0.15, -0.58, 0.29), (-0.01, 0.0, 0.32), 54.0, 0.0),
-        ("neutral", "match_side",  (0.92,   0.04, 0.25), (0.0,   0.03, 0.21), 48.0, 0.0),
-        ("neutral", "match_top",   (0.18,  -0.16, 0.86), (-0.05, 0.04, 0.27), 50.0, -22.0),
-        ("pin",     "match_pin",   (0.14,  -0.12, 0.78), (-0.03, 0.02, 0.28), 52.0, -18.0),
+        ("neutral", "match_front", (-0.0357, -0.3701, 0.2245), ( 0.0076,  0.0294, 0.2810),  51.5, -13.4),
+        ("neutral", "match_side",  ( 0.8985,  0.8706, 0.2205), ( 0.0500,  0.0221, 0.2205),  81.0,   1.8),
+        ("neutral", "match_top",   (-0.1572, -0.5518, 0.7083), (-0.0195, -0.0042, 0.2671), 100.0,  29.6),
+        ("pin",     "match_pin",   ( 0.1581,  0.0708, 0.6381), (-0.0055, -0.0089, 0.2389), 100.0, -99.3),
     ]
     for pname, mname, loc, tgt, lens, roll in match_views:
         set_pose_pair(arm_p1, arm_p2, pname)
@@ -746,7 +760,92 @@ def render_views(arm_p1, arm_p2, cam_obj):
         scene.render.filepath = os.path.join(RENDER_DIR, f"{mname}.png")
         bpy.ops.render.render(write_still=True)
 
+    scene.render.resolution_x = 960
+    scene.render.resolution_y = 540
     set_pose_pair(arm_p1, arm_p2, "neutral")
+
+
+def load_image_rgba_topdown(filepath):
+    """Load an image into a top-down float32 [0..1] sRGB array (H, W, 4)."""
+    img = bpy.data.images.load(filepath)
+    w, h = img.size
+    # Read raw pixels; convert from scene-linear back to sRGB if Blender linearized it
+    px = np.array(img.pixels[:], dtype=np.float32).reshape((h, w, 4))
+    px = np.flipud(px)
+    if img.colorspace_settings.name == 'sRGB':
+        # Convert linear -> sRGB
+        lin = np.clip(px[..., :3], 0.0, 1.0)
+        srgb = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * np.power(lin, 1.0 / 2.4) - 0.055)
+        px = np.concatenate([srgb, px[..., 3:4]], axis=-1)
+    bpy.data.images.remove(img)
+    return px
+
+
+def resize_bilinear(arr, out_h, out_w):
+    """Resize (H, W, C) float32 array to (out_h, out_w, C) using bilinear interpolation."""
+    in_h, in_w, c = arr.shape
+    ys = np.linspace(0, in_h - 1, out_h)
+    xs = np.linspace(0, in_w - 1, out_w)
+    y0 = np.floor(ys).astype(np.int32)
+    x0 = np.floor(xs).astype(np.int32)
+    y1 = np.minimum(y0 + 1, in_h - 1)
+    x1 = np.minimum(x0 + 1, in_w - 1)
+    wy = (ys - y0)[:, None, None]
+    wx = (xs - x0)[None, :, None]
+    top = arr[y0][:, x0] * (1.0 - wx) + arr[y0][:, x1] * wx
+    bot = arr[y1][:, x0] * (1.0 - wx) + arr[y1][:, x1] * wx
+    return (top * (1.0 - wy) + bot * wy).astype(np.float32)
+
+
+def compose_comparisons():
+    """Compose [crop | blockout | 50% overlay] at matching 640x480 panel size (1920x480 total)."""
+    specs = [
+        ("compare_front.jpg", "G1-xyCXJSDTTSk-0546.jpg", "match_front.png", (310, 300, 630, 540)),
+        ("compare_side.jpg",  "G1-xyCXJSDTTSk-0002.jpg", "match_side.png",  (240, 160, 640, 460)),
+        ("compare_top.jpg",   "G1-xyCXJSDTTSk-0404.jpg", "match_top.png",   (510, 210, 910, 510)),
+        ("compare_pin.jpg",   "G1-xyCXJSDTTSk-0401.jpg", "match_pin.png",   (250, 165, 730, 525)),
+    ]
+    scene = bpy.context.scene
+    prev_vt = scene.view_settings.view_transform
+    prev_look = scene.view_settings.look
+    prev_fmt = scene.render.image_settings.file_format
+    prev_cm = scene.render.image_settings.color_mode
+    prev_q = scene.render.image_settings.quality
+
+    scene.view_settings.view_transform = 'Standard'
+    scene.view_settings.look = 'None'
+    scene.render.image_settings.file_format = 'JPEG'
+    scene.render.image_settings.color_mode = 'RGB'
+    scene.render.image_settings.quality = 88
+
+    pw, ph = 640, 480
+    for out_name, still_name, match_name, (x0, y0, x1, y1) in specs:
+        still = load_image_rgba_topdown(os.path.join(STILLS_DIR, still_name))
+        crop = resize_bilinear(still[y0:y1, x0:x1], ph, pw)
+        match = load_image_rgba_topdown(os.path.join(RENDER_DIR, match_name))
+        if match.shape[0] != ph or match.shape[1] != pw:
+            match = resize_bilinear(match, ph, pw)
+        overlay = np.clip(0.5 * crop + 0.5 * match, 0.0, 1.0)
+        overlay[..., 3] = 1.0
+        comp = np.concatenate([crop, match, overlay], axis=1)
+        # Convert sRGB -> linear before Blender save_render writes sRGB JPEG
+        srgb = np.clip(comp[..., :3], 0.0, 1.0)
+        lin = np.where(srgb <= 0.04045, srgb / 12.92, np.power((srgb + 0.055) / 1.055, 2.4))
+        comp_lin = np.concatenate([lin, np.ones((ph, pw * 3, 1), dtype=np.float32)], axis=-1)
+        comp_bot = np.flipud(comp_lin).reshape(-1)
+
+        out_img = bpy.data.images.new(out_name, pw * 3, ph)
+        out_img.pixels.foreach_set(comp_bot)
+        out_path = os.path.join(RENDER_DIR, out_name)
+        out_img.save_render(out_path, scene=scene)
+        bpy.data.images.remove(out_img)
+        print("COMPOSED:", out_path, "bytes:", os.path.getsize(out_path))
+
+    scene.view_settings.view_transform = prev_vt
+    scene.view_settings.look = prev_look
+    scene.render.image_settings.file_format = prev_fmt
+    scene.render.image_settings.color_mode = prev_cm
+    scene.render.image_settings.quality = prev_q
 
 
 # ---------------------------------------------------------------------------
@@ -781,6 +880,11 @@ def main():
     print("SAVED_BLEND:", blend_path)
 
     render_views(arm_p1, arm_p2, cam_obj)
+    compose_comparisons()
+    # Clean up any .blend1 backup files
+    blend1 = blend_path + "1"
+    if os.path.exists(blend1):
+        os.remove(blend1)
     print("RENDERS_DONE")
 
     # Round-trip verify GLB
