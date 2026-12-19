@@ -120,6 +120,50 @@
       "license": "project",
       "author": "local session",
       "notes": "Side-by-side [still | blockout | 50% overlay] vs G1-xyCXJSDTTSk-0401.jpg."
+    },
+    {
+      "id": "hand-v1-glb",
+      "path": "games/thumb-war/assets/models/hand_v1.glb",
+      "type": "model",
+      "source": "original",
+      "tool": "Blender 5.2 python",
+      "base_asset": "grip-blockout-glb",
+      "license": "project",
+      "author": "local session",
+      "notes": "Final hand v1 (7,608 tris, 372 KB): mirror-free right hand over exact blockout neutral grip rest pose, 17 §12.4 bones, 4 bone-parented sockets, 3-tone neutral vertex color + packed 512x512 ink crease texture, 1 PBR material, 4 clips (grip_idle, grip_tense, celebrate, defeat) with zero thumb animation."
+    },
+    {
+      "id": "hand-v1-lod1-glb",
+      "path": "games/thumb-war/assets/models/hand_v1_lod1.glb",
+      "type": "model",
+      "source": "original",
+      "tool": "Blender 5.2 python",
+      "base_asset": "hand-v1-glb",
+      "license": "project",
+      "author": "local session",
+      "notes": "LOD1 variant of hand_v1 (5,200 tris, 274 KB), identical §12.4 skeleton, sockets, material, and 4 clips."
+    },
+    {
+      "id": "hand-v1-preview-sheet",
+      "path": "games/thumb-war/assets/previews/hand_v1.png",
+      "type": "render",
+      "source": "original",
+      "tool": "Blender 5.2 python",
+      "base_asset": "hand-v1-glb",
+      "license": "project",
+      "author": "local session",
+      "notes": "1024x1024 (166 KB) 2x2 toon-shaded + inverted-hull ink sheet (side, top, front, 3/4) using ART_DIRECTION tone A colours."
+    },
+    {
+      "id": "hand-v1-grip-side",
+      "path": "games/thumb-war/assets/previews/hand_v1_grip_side.png",
+      "type": "render",
+      "source": "original",
+      "tool": "Blender 5.2 python",
+      "base_asset": "hand-v1-glb",
+      "license": "project",
+      "author": "local session",
+      "notes": "960x540 (84 KB) side-profile render of two hand_v1 instances placed at exact blockout neutral P1/P2 world transforms."
     }
   ]
 }
