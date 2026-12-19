@@ -7,6 +7,23 @@
     "moodboard": "node moodboard/board.mjs"
   },
   "devDependencies": {
+    "@fontsource/alfa-slab-one": "^5.3.1",
+    "@fontsource/bangers": "^5.3.1",
+    "@fontsource/bebas-neue": "^5.3.1",
+    "@fontsource/bungee": "^5.3.1",
+    "@fontsource/chewy": "^5.3.1",
+    "@fontsource/comic-neue": "^5.3.1",
+    "@fontsource/fredoka": "^5.3.1",
+    "@fontsource/lilita-one": "^5.3.1",
+    "@fontsource/luckiest-guy": "^5.3.1",
+    "@fontsource/orbitron": "^5.3.1",
+    "@fontsource/patrick-hand": "^5.3.1",
+    "@fontsource/permanent-marker": "^5.3.1",
+    "@fontsource/press-start-2p": "^5.3.1",
+    "@fontsource/rajdhani": "^5.3.1",
+    "@fontsource/rubik-mono-one": "^5.3.1",
+    "@fontsource/rye": "^5.3.1",
+    "@fontsource/vt323": "^5.3.1",
     "playwright": "1.63.0"
   },
   "dependencies": {
