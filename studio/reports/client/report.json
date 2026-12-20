@@ -1,0 +1,113 @@
+{
+  "game": "client",
+  "date": "2026-12-19T02:52:55.987Z",
+  "steps": {
+    "typecheck": 0,
+    "unit": 0,
+    "build": 0,
+    "playtest": 0
+  },
+  "passed": true,
+  "tests": [
+    {
+      "title": "every screen is reachable and works with keyboard focus",
+      "project": "desktop",
+      "status": "passed",
+      "durationMs": 31176,
+      "annotations": []
+    },
+    {
+      "title": "keyboard fight: bytes follow the camera, pause works, bout reaches the result screen",
+      "project": "desktop",
+      "status": "passed",
+      "durationMs": 42134,
+      "annotations": [
+        {
+          "type": "renderer",
+          "description": "{\"frame\":146,\"calls\":54,\"triangles\":56440,\"points\":220,\"lines\":0,\"programs\":19}"
+        },
+        {
+          "type": "pixels",
+          "description": "{\"width\":1280,\"height\":800,\"meanLuma\":88.3,\"lumaStdDev\":78.2,\"distinctColors\":469,\"blank\":false}"
+        },
+        {
+          "type": "fps",
+          "description": "13"
+        }
+      ]
+    },
+    {
+      "title": "keyboard in Over-the-Knuckle: Up = toward, Left = your left",
+      "project": "desktop",
+      "status": "passed",
+      "durationMs": 11204,
+      "annotations": []
+    },
+    {
+      "title": "mobile Side Profile: touch swipes, upgrade, tap, flick, edge margin @mobile",
+      "project": "mobile",
+      "status": "passed",
+      "durationMs": 25118,
+      "annotations": [
+        {
+          "type": "renderer",
+          "description": "{\"frame\":376,\"calls\":54,\"triangles\":56440,\"points\":220,\"lines\":0,\"programs\":19}"
+        },
+        {
+          "type": "pixels",
+          "description": "{\"width\":1082,\"height\":2202,\"meanLuma\":92.3,\"lumaStdDev\":77.6,\"distinctColors\":587,\"blank\":false}"
+        }
+      ]
+    },
+    {
+      "title": "mobile Over-the-Knuckle: up = toward, right = your right @mobile",
+      "project": "mobile",
+      "status": "passed",
+      "durationMs": 19220,
+      "annotations": []
+    },
+    {
+      "title": "mobile left-hand mode: Side Profile mirrors, left = toward @mobile",
+      "project": "mobile",
+      "status": "passed",
+      "durationMs": 18774,
+      "annotations": []
+    },
+    {
+      "title": "mobile: a bout against the bot plays to the result screen with touch only @mobile",
+      "project": "mobile",
+      "status": "passed",
+      "durationMs": 39978,
+      "annotations": []
+    },
+    {
+      "title": "mobile landscape: HUD stays inside the viewport and the fight frames both thumbs @mobile",
+      "project": "mobile",
+      "status": "passed",
+      "durationMs": 10335,
+      "annotations": []
+    }
+  ],
+  "screenshots": [
+    "desktop-01-home.png",
+    "desktop-02-vsai.png",
+    "desktop-03-friend.png",
+    "desktop-04-quick.png",
+    "desktop-05-settings.png",
+    "desktop-10-side-lunge.png",
+    "desktop-11-pause.png",
+    "desktop-12-side-midfight.png",
+    "desktop-13-result.png",
+    "desktop-20-knuckle-lunge.png",
+    "mobile-m02-side-lunge.png",
+    "mobile-m03-settings.png",
+    "mobile-m04-knuckle-lunge.png",
+    "mobile-m05-lefthand-side.png",
+    "mobile-m10-fight-start.png",
+    "mobile-m11-midfight.png",
+    "mobile-m12-midfight.png",
+    "mobile-m19-result.png",
+    "mobile-m20-landscape-home.png",
+    "mobile-m21-landscape-fight.png"
+  ]
+}
