@@ -185,7 +185,7 @@ export const DEFAULT_CONFIG: MetaConfig = {
   ],
   limits: {
     idempotencyWindowMs: 14 * 24 * 60 * 60 * 1000,
-    maxLedgerEntries: 20_000,
+    maxLedgerEntries: 10_000, // worst case ~122 B per entry → ~1.2 MB, under the DO 2 MB value limit
     maxFutureSkewMs: 5 * 60 * 1000,
     backupMaxFailures: 5,
     backupLockoutMs: 60 * 60 * 1000,

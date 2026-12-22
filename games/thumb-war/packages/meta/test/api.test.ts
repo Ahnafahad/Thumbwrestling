@@ -241,3 +241,17 @@ describe('identity: authenticate + backup', () => {
     expect(errCode(importBackup(ex.profile, { code: formatBackupCode(otherId, key(5)), newDeviceSecretHash: newHash }, ctx))).toBe('WRONG_PLAYER');
   });
 });
+
+describe('toClientView', () => {
+  it('never exposes credential hashes or the ledger', async () => {
+    const { toClientView } = await import('../src/api.ts');
+    const p = exportBackup(unwrap(applyVerifiedResult(freshProfile(), result(), ctx)).profile, new Uint8Array(10).fill(3), ctx).profile;
+    const view = toClientView(p);
+    const text = JSON.stringify(view);
+    expect(text).not.toContain(p.auth.deviceSecretHash);
+    expect(text).not.toContain(p.auth.backupKeyHash!);
+    expect('ledger' in view).toBe(false);
+    expect(view.backupActive).toBe(true);
+    expect(view.coins).toBe(p.coins);
+  });
+});

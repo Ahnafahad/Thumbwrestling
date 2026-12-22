@@ -376,3 +376,13 @@ export function importBackup(profile: Profile, input: unknown, ctx: Ctx): OpResu
   p.auth = { deviceSecretHash: input.newDeviceSecretHash, backupKeyHash: null, backupFailures: 0, backupLockedUntil: 0 };
   return { ok: true, duplicate: false, profile: p, receipt: { playerId: p.playerId } };
 }
+
+// ---------------------------------------------------------------- client view
+
+/** What the client may see: everything except credentials and the idempotency ledger. */
+export type ClientProfileView = Omit<Profile, 'auth' | 'ledger'> & { backupActive: boolean };
+
+export function toClientView(profile: Profile): ClientProfileView {
+  const { auth, ledger: _ledger, ...rest } = structuredClone(profile);
+  return { ...rest, backupActive: auth.backupKeyHash !== null };
+}
