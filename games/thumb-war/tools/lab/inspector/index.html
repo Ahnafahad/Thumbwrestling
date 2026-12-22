@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thumb War replay inspector</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<header>
+  <h1>Replay inspector</h1>
+  <div class="slot"><label class="button" for="file-a">Open replay A</label><input type="file" id="file-a" accept=".json,application/json"><select id="pick-a" aria-label="Replay A" hidden></select></div>
+  <div class="slot"><label class="button" for="file-b">Compare with B</label><input type="file" id="file-b" accept=".json,application/json"><select id="pick-b" aria-label="Replay B" hidden></select><button id="close-b" hidden>Remove B</button></div>
+</header>
+<p id="warning" role="status" hidden></p>
+<section id="empty">
+  <p>Open a replay file, or <a href="?a=samples/shipped.json&amp;b=samples/example-g1.json">look at two examples side by side</a>.</p>
+  <p class="quiet">Record one with <code>node tools/lab/src/cli.ts replay --out my-fight.json</code>. Golden replay files work too.</p>
+</section>
+<main hidden>
+  <section id="compare" hidden></section>
+  <div id="stage">
+    <figure><canvas id="arena" role="img" aria-label="Top-down view of both thumbs"></canvas></figure>
+    <div id="players"><section id="p0" class="player"></section><section id="p1" class="player"></section></div>
+  </div>
+  <div id="controls">
+    <button id="play">Play</button>
+    <button data-step="-1" title="Left arrow">Back 1</button>
+    <button data-step="1" title="Right arrow">Forward 1</button>
+    <label>Frame <input id="frame" inputmode="numeric" size="5" autocomplete="off"></label><span id="of"></span>
+    <span id="clock"></span>
+    <label>Speed <select id="speed"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+    <label>Timeline <select id="zoom"><option value="0">whole bout</option><option value="600">10 seconds</option><option value="180">3 seconds</option></select></label>
+    <span class="quiet">Checksum <code id="checksum"></code></span>
+    <span class="quiet keys">Space plays. Arrows step 1, with Shift 10. E and Shift+E jump between events. D jumps to the first difference.</span>
+  </div>
+  <figure id="timeline-box"><canvas id="timeline" role="img" aria-label="Timeline of states, Grip and events. Click to jump."></canvas><div id="tip" hidden></div></figure>
+  <ul id="legend"><li><i class="k startup"></i>Startup</li><li><i class="k active"></i>Active</li><li><i class="k recovery"></i>Recovery (safe)</li><li><i class="k open"></i>Open to a pin</li><li><i class="k pinned"></i>Pinned</li><li><i class="k pinning"></i>Pinning</li><li><i class="line p1"></i>P1 Grip</li><li><i class="line p2"></i>P2 Grip</li></ul>
+  <div id="lower">
+    <section><div class="head"><h2>Events</h2><label>Show <select id="filter"><option value="all">all</option><option value="exchange">hits, clashes and parries</option><option value="pin">pins and escapes</option><option value="grip">Grip and Grit</option></select></label></div><ol id="events"></ol></section>
+    <section><div class="head"><h2>Full state</h2><label><input type="checkbox" id="only-diff"> only what differs between A and B</label></div><div id="table-box"><table id="state"></table></div></section>
+  </div>
+</main>
+</body>
+</html>

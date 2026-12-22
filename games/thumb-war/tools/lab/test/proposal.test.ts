@@ -97,7 +97,7 @@ describe('number catalogue', () => {
       try { expect(verifyGolden(golden).every((r) => r.ok), path).toBe(true); } finally { o[last] = old; }
     }
   });
-  it('the committed JSON schema is up to date (npm run lab -- schema)', () => {
+  it('the committed JSON schema is up to date (node tools/lab/src/cli.ts schema)', () => {
     expect(JSON.parse(fs.readFileSync(new URL('../proposals/proposal.schema.json', import.meta.url), 'utf8'))).toEqual(proposalSchema());
   });
 });
