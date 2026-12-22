@@ -108,7 +108,9 @@ async function playMatch(page: Page, info: TestInfo, drive: Driver, opts: { bot:
   expect(m.bouts.length).toBeLessThanOrEqual(opts.format === 1 ? 1 : 5);
   const title = m.winner === 0 ? 'You win!' : m.winner === 1 ? 'Defeat' : 'Draw';
   await expect(page.locator('.result-title')).toHaveText(title);
-  expect(end.tally.moveStart ?? 0).toBeGreaterThan(5);
+  // a strong bot can win in a few seconds (one whiffed Lunge → pin), so only require real play and a real ending
+  expect(end.tally.moveStart ?? 0).toBeGreaterThanOrEqual(2);
+  expect(end.tally.boutEnd ?? 0).toBe(m.bouts.length);
   info.annotations.push({ type: `${opts.tag} match`, description: JSON.stringify({ bot: opts.bot, format: opts.format, wins: m.wins, winner: m.winner, bouts: m.bouts.map((b) => [b.winner, b.endReason]), tally: end.tally }) });
   return end;
 }

@@ -130,14 +130,17 @@ test('keyboard fight: bytes follow the camera, pause works, bout reaches the res
   await page.keyboard.press('ArrowRight');
   expect(await lastInputs(page, 1)).toEqual([expect.objectContaining({ kind: 'swipe', dir: Dir.TOWARD, tier: 0 })]);
   await page.waitForTimeout(400);
+  await clearInputs(page);
   await page.keyboard.down('Shift'); await page.keyboard.press('KeyD'); await page.keyboard.up('Shift');
   expect((await lastInputs(page, 1))[0]).toMatchObject({ kind: 'swipe', dir: Dir.TOWARD, tier: 1 });
   await page.waitForTimeout(150);
   await evidence(page, info, '10-side-lunge');
   await page.waitForTimeout(500);
+  await clearInputs(page);
   await page.keyboard.press('ArrowUp');
   expect((await lastInputs(page, 1))[0]).toMatchObject({ kind: 'swipe', dir: Dir.LEFT });
   await page.waitForTimeout(400);
+  await clearInputs(page);
   await page.keyboard.press('Space');
   expect((await lastInputs(page, 1))[0]).toMatchObject({ kind: 'action' });
   await expectNotBlank(page, '#scene');
@@ -184,6 +187,7 @@ test('keyboard in Over-the-Knuckle: Up = toward, Left = your left', async ({ pag
   await page.keyboard.press('KeyW');
   expect((await lastInputs(page, 1))[0]).toMatchObject({ kind: 'swipe', dir: Dir.TOWARD, tier: 0 });
   await page.waitForTimeout(400);
+  await clearInputs(page);
   await page.keyboard.press('ArrowLeft');
   expect((await lastInputs(page, 1))[0]).toMatchObject({ kind: 'swipe', dir: Dir.LEFT });
   await page.waitForTimeout(300);

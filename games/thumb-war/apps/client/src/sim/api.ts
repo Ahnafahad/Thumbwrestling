@@ -1,8 +1,7 @@
 // The client's view of the simulation (bible §4, §13.3). Presentation reads ONLY these shapes.
 //
-// packages/sim (session A) is the real implementation. Until it lands on main, `mock.ts`
-// implements this interface so the client can be built and playtested. Swapping is one import
-// in `sim/index.ts`; anything the real sim exposes differently is adapted there, not in render code.
+// packages/sim is the implementation; `real.ts` adapts it to these shapes. Anything the sim exposes
+// differently is adapted there, not in render code.
 
 export type Player = 0 | 1;
 /** One uint8 per player per frame, produced by @thumb-war/input. */
@@ -60,7 +59,8 @@ export type SimView = {
 export type SimEventType =
   | 'moveStart' | 'hitNudge' | 'hitPress' | 'clashEven' | 'parry' | 'whiff' | 'slip'
   | 'pinRingOn' | 'pinRingOff' | 'pinLanded' | 'beat' | 'kickOut' | 'reversal'
-  | 'gritReady' | 'gritUsed' | 'phaseChange' | 'bell' | 'boutEnd';
+  | 'gritReady' | 'gritUsed' | 'phaseChange' | 'bell' | 'boutEnd'
+  | 'cancel' | 'fumble' | 'stallWarning' | 'kickOutMiss';
 
 /** §4.10: every event is stamped (frame, player). `x`/`y` locate it in sim space when useful. */
 export type SimEvent = { type: SimEventType; frame: number; player: Player; x?: number; y?: number; data?: number };

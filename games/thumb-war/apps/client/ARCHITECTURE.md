@@ -8,7 +8,7 @@ Bible references: §4.1 (loop), §4.10 (events), §5 (input), §6 (cameras), §9
 |---|---|---|
 | `@thumb-war/input` (`packages/input`) | Pure gesture recognizer, §6.1 view mapping, keyboard map, 1-byte codec, per-frame queue | Touch the DOM, read clocks, know sim state |
 | `src/input/bind.ts` | DOM pointer/keyboard events → recognizer → `FrameInputQueue` | Decide game rules |
-| `src/sim/` | `api.ts` (the interface the client reads), `index.ts` (picks the implementation), `mock.ts` + `bot.ts` (temporary stand-ins), `match.ts` (Bo1/Bo3) | Import three.js or DOM |
+| `src/sim/` | `api.ts` (the interface the client reads), `real.ts` (adapter over `@thumb-war/sim`), `bot.ts` (the four `@thumb-war/bots` opponents), `match.ts` (re-exports the sim's Bo1/Bo3 match layer), `index.ts` | Import three.js or DOM |
 | `src/loop/fixedStep.ts` | 60 Hz accumulator; returns render alpha | Clamp game time (only a 250 ms backlog guard for hidden tabs, reported in `dropped`) |
 | `src/render/` | `style.ts` toon kit, `arena.ts`, `hand.ts` (rig contract, stand-in, CCD thumb IK), `fighters.ts`, `cameras.ts` | Write to sim state |
 | `src/fx/` | `dispatcher.ts` dedupes events by (frame, type, player); `effects.ts` maps events to VFX, audio, camera trauma; `vfx.ts` pooled comic effects | Fire an effect twice for a re-simulated frame |
@@ -29,12 +29,13 @@ render: Fighters.update(prevView, curView, alpha) → IK thumbs to interpolated 
 
 ## Swapping in the real pieces
 
-- **packages/sim (session A):** replace the two lines in `src/sim/index.ts` with an adapter over `@thumb-war/sim`
-  that returns `SimView` and `SimEvent[]` as typed in `src/sim/api.ts`. Delete `mock.ts` and `bot.ts`.
-  Input-byte contract the sim must honour is documented in `packages/input/src/byte.ts`
-  (notably: `FLICK` is kick-out only and must be ignored when not pinned; `ACTION` is pin or kick-out).
+- **packages/sim: done (2026-12-22).** `src/sim/real.ts` adapts it to `SimView` / `SimEvent`. It owns the two
+  byte layouts: `@thumb-war/input` packs `dir<<5|tier<<4|level<<1|act`, the sim packs `dir|tier<<3|level<<4|tap<<7`;
+  `toSimByte` converts (ACTION while pinned = kick-out flick, FLICK outside a pin dropped). Bots emit sim bytes and
+  go to `sim.stepRaw` untranslated. Event conventions: `beat.player` = pinner, global events use player 0, one
+  `clashEven` per clash. Numbers come only from `packages/sim/src/config.ts` (the pin arc reads `CONFIG.pin`).
 - **packages/net (session B):** the loop calls `binding.queue.take()` once per tick; a rollback session
-  takes those bytes instead of `tick()` calling `sim.step` directly. Effects are already deduped for rollback.
+  takes those bytes (converted with `toSimByte`) instead of `tick()` calling `sim.stepRaw` directly. Effects are already deduped for rollback.
 - **Final hands (local Blender):** load `hand_v1.glb`, call `adoptHandRig(gltf.scene, team, tone)` (validates the
   §12.4 names and applies the toon/rim/ink style) and `fighters.replaceRig(p, rig)`. Then retune
   `config/framing.ts` from the G1 grip measurements.
