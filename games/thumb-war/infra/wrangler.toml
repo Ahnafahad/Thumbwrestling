@@ -1,0 +1,35 @@
+# Thumb War web client on Cloudflare Workers Static Assets (free plan; no Worker script, so static requests
+# are free and unmetered). Decision D5 (Cloudflare account) is DEFERRED: nothing here has ever been deployed.
+#
+# Placeholders, never committed values:
+#   - account: wrangler reads CLOUDFLARE_ACCOUNT_ID from the environment (a GitHub secret once D5 is done).
+#     Do NOT add `account_id` here.
+#   - API token: CLOUDFLARE_API_TOKEN secret, scoped "Workers Scripts:Edit" on that one account.
+#   - custom domain: none; the free <name>.<account-subdomain>.workers.dev URL is used until the CD picks one.
+#
+# Validate without an account:  npx wrangler deploy --dry-run --config infra/wrangler.toml   (from games/thumb-war,
+# after `npm run build -w apps/client` and `node tools/ci/prepare-deploy.mjs`)
+# The backend Worker (RoomDO, MatchmakerDO, /verify) has its own config: apps/server/wrangler.jsonc.
+
+name = "thumb-war"
+compatibility_date = "2026-12-01"
+workers_dev = true
+# Version preview URLs (https://<alias>-thumb-war.<subdomain>.workers.dev) for `wrangler versions upload --preview-alias`.
+preview_urls = true
+
+[assets]
+# The production client build, plus infra/static/_headers copied in by tools/ci/prepare-deploy.mjs.
+directory = "../apps/client/dist"
+# Bible §13: single-page app; unknown paths (friend links like /m/abc123) serve index.html.
+not_found_handling = "single-page-application"
+html_handling = "auto-trailing-slash"
+
+[observability]
+# No third-party analytics (bible §15.4); Cloudflare's own logs are off until the CD decides otherwise.
+enabled = false
+
+[env.preview]
+# Same Worker shape under a separate name, so a broken preview can never touch production traffic.
+name = "thumb-war-preview"
+workers_dev = true
+preview_urls = true

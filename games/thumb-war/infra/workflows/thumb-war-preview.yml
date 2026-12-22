@@ -1,0 +1,70 @@
+# INERT TEMPLATE — GitHub only runs workflows under .github/workflows/. Decision D5 (Cloudflare account) is
+# DEFERRED; to enable, follow games/thumb-war/docs/RELEASE.md §"Enabling deploys (after D5)". Even once copied,
+# the job stays off until the repository variable THUMB_WAR_DEPLOY is set to "enabled" by the CD.
+#
+# Preview deploy of the web client after the thumb-war CI workflow passes on main (bible §18 P2: "preview
+# deploy", the CD's real-phone feel checks). Deploys to the separate "thumb-war-preview" Worker, never production.
+name: thumb-war-preview
+
+on:
+  workflow_run:
+    workflows: [thumb-war]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: thumb-war-preview
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    if: >-
+      vars.THUMB_WAR_DEPLOY == 'enabled' &&
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    environment: thumb-war-preview
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: games/thumb-war
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: 'false'
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      PREVIEW_URL: ${{ vars.THUMB_WAR_PREVIEW_URL }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Secrets present
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::CLOUDFLARE_API_TOKEN secret is not set (RELEASE.md)"; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::CLOUDFLARE_ACCOUNT_ID secret is not set (RELEASE.md)"; exit 1; }
+          test -n "$PREVIEW_URL" || { echo "::error::THUMB_WAR_PREVIEW_URL variable is not set (RELEASE.md)"; exit 1; }
+      - run: npm ci
+      - run: npm run build -w apps/client
+      - name: Stage build (headers, version stamp, hook-leak check)
+        run: node tools/ci/prepare-deploy.mjs --sha "$SHA"
+      - name: Deploy preview Worker
+        run: npx wrangler deploy --config infra/wrangler.toml --env preview --message "preview $SHA"
+      - run: npx playwright install --with-deps chromium
+      - name: Smoke test the preview URL
+        run: node tools/ci/smoke.mjs "$PREVIEW_URL" --expect-sha "$SHA" --out reports/ci
+      - name: Roll back the preview on a failed smoke test
+        if: failure()
+        run: |
+          npx wrangler rollback --config infra/wrangler.toml --env preview -y -m "auto-rollback, smoke failed for $SHA" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: thumb-war-preview-smoke
+          path: games/thumb-war/reports/ci/
+          retention-days: 14
