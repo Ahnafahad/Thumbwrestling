@@ -2,6 +2,7 @@
 // Only the top screen is visible and focusable; every screen focuses its first control on show.
 
 import type { Format } from '../sim/match';
+import { ONLINE } from '../config/features';
 import { BOT_INFO, BOT_KINDS, type BotKind } from '../sim/bot';
 import type { Settings } from './settings';
 import { qualityPreference, setQualityPreference, type QualityPreference } from '../platform';
@@ -144,8 +145,10 @@ export class Screens {
     const homeStack = h('div', { class: 'stack' });
     homeStack.append(
       this.button('Fight the AI', 'primary', () => this.push('vsai'), { 'data-action': 'vsai', 'data-autofocus': '' }),
-      this.button('Challenge a Friend', '', () => this.push('friend'), { 'data-action': 'friend' }),
-      this.button('Quick Match', '', () => this.push('quick'), { 'data-action': 'quick' }),
+      ...(ONLINE ? [
+        this.button('Challenge a Friend', '', () => this.push('friend'), { 'data-action': 'friend' }),
+        this.button('Quick Match', '', () => this.push('quick'), { 'data-action': 'quick' }),
+      ] : []),
       this.button('Settings', 'ghost', () => this.push('settings'), { 'data-action': 'settings' }),
     );
     home.append(h('div', { class: 'plate' }, '<h1>THUMB WAR</h1>'), h('div', { class: 'tag' }, 'One, two, three, four. Swipe to fight.'), homeStack);
@@ -169,53 +172,56 @@ export class Screens {
     vsai.append(this.back(), h('div', { class: 'plate small' }, '<h1>VS AI</h1>'), aiCard, h('div', { class: 'stack' }));
     vsai.querySelector('.stack')!.append(this.button('Fight!', 'primary', () => this.act.playAI(this.formatChoice, s.opponent), { 'data-action': 'start-ai', 'data-autofocus': '' }));
 
-    // ---- Challenge a Friend ----
-    const friend = this.screen('friend');
-    let friendFmt: Format = s.format;
-    const fCard = h('div', { class: 'card' });
-    const linkBox = h('div', { class: 'link-box', id: 'friend-link' });
-    linkBox.hidden = true;
-    const makeLink = () => {
-      const room = Array.from(crypto.getRandomValues(new Uint8Array(5)), (b) => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
-      linkBox.textContent = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}f/${room}?fmt=${friendFmt}`;
-      linkBox.hidden = false;
-    };
-    fCard.append(
-      h('h2', {}, 'Format (you pick, they see it before accepting)'),
-      seg<Format>('Challenge format', [[1, 'Single bout'], [3, 'Best of 3']], friendFmt, (v) => { friendFmt = v; if (!linkBox.hidden) makeLink(); }, 'friend-format'),
-      this.button('Create challenge link', 'teal', makeLink, { 'data-action': 'make-link', 'data-autofocus': '' }),
-      linkBox,
-      h('p', { class: 'note' }, 'Online play opens with the netcode update. Links made now show the format; they connect once rooms are live.'),
-    );
-    friend.append(this.back(), h('div', { class: 'plate small' }, '<h1>FRIEND</h1>'), fCard);
+    // Online screens exist only in builds with the online flag (config/features.ts).
+    if (ONLINE) {
+      // ---- Challenge a Friend ----
+      const friend = this.screen('friend');
+      let friendFmt: Format = s.format;
+      const fCard = h('div', { class: 'card' });
+      const linkBox = h('div', { class: 'link-box', id: 'friend-link' });
+      linkBox.hidden = true;
+      const makeLink = () => {
+        const room = Array.from(crypto.getRandomValues(new Uint8Array(5)), (b) => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
+        linkBox.textContent = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}f/${room}?fmt=${friendFmt}`;
+        linkBox.hidden = false;
+      };
+      fCard.append(
+        h('h2', {}, 'Format (you pick, they see it before accepting)'),
+        seg<Format>('Challenge format', [[1, 'Single bout'], [3, 'Best of 3']], friendFmt, (v) => { friendFmt = v; if (!linkBox.hidden) makeLink(); }, 'friend-format'),
+        this.button('Create challenge link', 'teal', makeLink, { 'data-action': 'make-link', 'data-autofocus': '' }),
+        linkBox,
+        h('p', { class: 'note' }, 'Online play opens with the netcode update. Links made now show the format; they connect once rooms are live.'),
+      );
+      friend.append(this.back(), h('div', { class: 'plate small' }, '<h1>FRIEND</h1>'), fCard);
 
-    // ---- Quick Match ----
-    const quick = this.screen('quick');
-    const qCard = h('div', { class: 'card' });
-    const status = h('div', { class: 'opp-card', id: 'quick-status' }, '<div class="spinner" aria-hidden="true"></div><div><div style="font-weight:900;font-size:18px">Matchmaking</div><div class="note" id="quick-note">Pick a format and search.</div></div>');
-    const botOffer = this.button('Fight a bot while you wait', 'teal', () => this.act.playAI(s.quickMatchPref === 'bo3' ? 3 : 1, s.opponent), { 'data-action': 'quick-bot' });
-    botOffer.hidden = true;
-    const search = this.button('Search', 'primary', () => {
-      let secs = 0;
-      const note = qCard.querySelector('#quick-note')!;
-      clearInterval(this.quickTimer);
-      note.textContent = 'Searching… 0 s. (Online matchmaking is not live yet.)';
-      this.quickTimer = window.setInterval(() => {
-        secs++;
-        note.textContent = `Searching… ${secs} s. (Online matchmaking is not live yet.)`;
-        if (secs >= 20) botOffer.hidden = false; // C18
-      }, 1000);
+      // ---- Quick Match ----
+      const quick = this.screen('quick');
+      const qCard = h('div', { class: 'card' });
+      const status = h('div', { class: 'opp-card', id: 'quick-status' }, '<div class="spinner" aria-hidden="true"></div><div><div style="font-weight:900;font-size:18px">Matchmaking</div><div class="note" id="quick-note">Pick a format and search.</div></div>');
+      const botOffer = this.button('Fight a bot while you wait', 'teal', () => this.act.playAI(s.quickMatchPref === 'bo3' ? 3 : 1, s.opponent), { 'data-action': 'quick-bot' });
       botOffer.hidden = true;
-    }, { 'data-action': 'quick-search', 'data-autofocus': '' });
-    qCard.append(
-      h('h2', {}, 'Format preference'),
-      seg('Quick match format', [['bo1', 'Bo1'], ['bo3', 'Bo3'], ['any', 'Any']], s.quickMatchPref, (v) => { s.quickMatchPref = v; this.act.settingsChanged(s); }, 'quick-pref'),
-      status,
-      search,
-      botOffer,
-      this.button('Practice vs AI instead', 'ghost', () => this.push('vsai'), { 'data-action': 'quick-practice' }),
-    );
-    quick.append(this.back(), h('div', { class: 'plate small' }, '<h1>QUICK MATCH</h1>'), qCard);
+      const search = this.button('Search', 'primary', () => {
+        let secs = 0;
+        const note = qCard.querySelector('#quick-note')!;
+        clearInterval(this.quickTimer);
+        note.textContent = 'Searching… 0 s. (Online matchmaking is not live yet.)';
+        this.quickTimer = window.setInterval(() => {
+          secs++;
+          note.textContent = `Searching… ${secs} s. (Online matchmaking is not live yet.)`;
+          if (secs >= 20) botOffer.hidden = false; // C18
+        }, 1000);
+        botOffer.hidden = true;
+      }, { 'data-action': 'quick-search', 'data-autofocus': '' });
+      qCard.append(
+        h('h2', {}, 'Format preference'),
+        seg('Quick match format', [['bo1', 'Bo1'], ['bo3', 'Bo3'], ['any', 'Any']], s.quickMatchPref, (v) => { s.quickMatchPref = v; this.act.settingsChanged(s); }, 'quick-pref'),
+        status,
+        search,
+        botOffer,
+        this.button('Practice vs AI instead', 'ghost', () => this.push('vsai'), { 'data-action': 'quick-practice' }),
+      );
+      quick.append(this.back(), h('div', { class: 'plate small' }, '<h1>QUICK MATCH</h1>'), qCard);
+    }
 
     // ---- Settings ----
     const st = this.screen('settings', 'top');

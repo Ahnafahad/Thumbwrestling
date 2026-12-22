@@ -13,6 +13,8 @@ type State = {
   ikErrorMm: number[];
 };
 
+/** Built with VITE_ONLINE=1 (the online session's flag; see src/config/features.ts). */
+const ONLINE_BUILD = process.env.VITE_ONLINE === '1';
 const st = (page: Page) => gameState<State>(page);
 const waitFlow = (page: Page, flow: string, timeout = 20_000) =>
   page.waitForFunction((f) => (window as any).__GAME__?.getState().flow === f, flow, { timeout });
@@ -87,28 +89,11 @@ test('every screen is reachable and works with keyboard focus', async ({ page },
   await page.keyboard.press('Escape');
   await waitScreen(page, 'home');
 
-  await page.click('[data-action=friend]');
-  await waitScreen(page, 'friend');
-  await page.click('[data-action=make-link]');
-  await expect(page.locator('#friend-link')).toContainText('/f/');
-  await expect(page.locator('#friend-link')).toContainText('fmt=1');
-  await page.click('#friend-format button[data-value="3"]');
-  await expect(page.locator('#friend-link')).toContainText('fmt=3');
-  await evidence(page, info, '03-friend');
-  await page.click('#screen-friend [data-action=back]');
-
-  await page.click('[data-action=quick]');
-  await waitScreen(page, 'quick');
-  await page.click('#quick-pref button[data-value=bo3]');
-  await page.click('[data-action=quick-search]');
-  await expect(page.locator('#quick-note')).toContainText('Searching');
-  await evidence(page, info, '04-quick');
-  await page.click('[data-action=quick-practice]');
-  await waitScreen(page, 'vsai');
-  await page.keyboard.press('Escape');
-  await waitScreen(page, 'quick');
-  await page.keyboard.press('Escape');
-  await waitScreen(page, 'home');
+  // No pretend online: without the online build flag (VITE_ONLINE=1), Home offers only what works.
+  if (!ONLINE_BUILD) {
+    await expect(page.locator('#screen-home [data-action]')).toHaveCount(2);
+    await expect(page.locator('[data-action=friend], [data-action=quick]')).toHaveCount(0);
+  }
 
   await page.click('[data-action=settings]');
   await waitScreen(page, 'settings');
@@ -129,6 +114,31 @@ test('every screen is reachable and works with keyboard focus', async ({ page },
   await waitScreen(page, 'home');
   expect((await st(page)).settings).toMatchObject({ camera: 'knuckle', format: 3 });
   expect(errors).toEqual([]);
+});
+
+test('online screens: friend link and quick match (VITE_ONLINE=1 builds only)', async ({ page }) => {
+  test.skip(!ONLINE_BUILD, 'online play is off in this build: Quick Match and Challenge a Friend are hidden (config/features.ts)');
+  await goHome(page, '/?seed=1');
+  await page.click('[data-action=friend]');
+  await waitScreen(page, 'friend');
+  await page.click('[data-action=make-link]');
+  await expect(page.locator('#friend-link')).toContainText('/f/');
+  await expect(page.locator('#friend-link')).toContainText('fmt=1');
+  await page.click('#friend-format button[data-value="3"]');
+  await expect(page.locator('#friend-link')).toContainText('fmt=3');
+  await page.click('#screen-friend [data-action=back]');
+
+  await page.click('[data-action=quick]');
+  await waitScreen(page, 'quick');
+  await page.click('#quick-pref button[data-value=bo3]');
+  await page.click('[data-action=quick-search]');
+  await expect(page.locator('#quick-note')).toContainText('Searching');
+  await page.click('[data-action=quick-practice]');
+  await waitScreen(page, 'vsai');
+  await page.keyboard.press('Escape');
+  await waitScreen(page, 'quick');
+  await page.keyboard.press('Escape');
+  await waitScreen(page, 'home');
 });
 
 test('keyboard fight: bytes follow the camera, pause works, bout reaches the result screen', async ({ page }, info) => {
