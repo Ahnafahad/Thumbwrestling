@@ -80,13 +80,16 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm ci || npm install --no-audit --no-fund
-      - run: npm run typecheck -w @thumb-war/input -w @thumb-war/client
-      - run: npm test -w @thumb-war/input -w @thumb-war/client
+      - run: npm run typecheck -w @thumb-war/input -w @thumb-war/audio -w @thumb-war/client
+      - run: npm test -w @thumb-war/input -w @thumb-war/audio -w @thumb-war/client
       - name: Production build (fails if window.__GAME__ test hooks leak)
         run: npm run build -w @thumb-war/client
       - run: npx playwright install --with-deps chromium
       - name: Playtests (test build, real keyboard and touch input)
         run: npm run playtest -w @thumb-war/client
+        env: { CI: 'true' }
+      - name: Platform tests (PWA updates, offline, quality tiers, mobile lifecycle, assets)
+        run: npm run playtest:platform -w @thumb-war/client
         env: { CI: 'true' }
       - uses: actions/upload-artifact@v4
         if: always()

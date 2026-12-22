@@ -9,9 +9,10 @@
     "build:test": "vite build --mode test --outDir dist-test",
     "preview": "vite preview --port 4173",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run && vitest run -c src/platform/vitest.config.ts --root .",
     "playtest": "npm run build:test && playwright test --trace off",
-    "verify": "npm run typecheck && npm test && npm run build && npm run playtest"
+    "verify": "npm run typecheck && npm test && npm run build && npm run playtest",
+    "playtest:platform": "playwright test -c src/platform/playwright.config.ts --trace off"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.2",

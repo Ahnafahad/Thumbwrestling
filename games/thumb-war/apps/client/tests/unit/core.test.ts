@@ -6,7 +6,7 @@ import { EventDispatcher } from '../../src/fx/dispatcher';
 import { CONFIG, FLICK as SIM_FLICK, S, TAP as SIM_TAP, createBout, decodeInput, isValidInput } from '@thumb-war/sim';
 import { MAX_BOUTS, newMatch, nextBout, recordBout } from '../../src/sim/match';
 import { mapEvents, realSim as sim, toSimByte } from '../../src/sim/real';
-import { audioSettingsFrom, hitstopFor } from '../../src/audio/audio';
+import { audioSettingsFrom, hitstopFor, resumeAfterInterruption } from '../../src/audio/audio';
 import { DEFAULT_SETTINGS as AUDIO_DEFAULTS } from '@thumb-war/audio';
 import { BOT_KINDS, createBot, type BotKind } from '../../src/sim/bot';
 import { BOUT_FRAMES, type SimEvent } from '../../src/sim/api';
@@ -198,6 +198,23 @@ describe('audio wiring (src/audio/audio.ts)', () => {
     expect(a.crowdDb).toBe(AUDIO_DEFAULTS.crowdDb); // the crowd follows "Music & crowd"
     expect(a.muted).toBe(true);
     expect(audioSettingsFrom({ volSfx: 0.5, volMusic: 0, volAnnouncer: 1, muted: false }).crowdDb).toBe(-Infinity);
+  });
+  it('resumes an iOS-interrupted or suspended context only while the page is visible', () => {
+    let state = 'running', resumes = 0, visible = true;
+    let fire: () => void = () => {};
+    const ctx = {
+      get state() { return state; },
+      resume: () => { resumes++; return Promise.resolve(); },
+      addEventListener: (_: string, f: () => void) => { fire = f; },
+      removeEventListener: () => {},
+    };
+    resumeAfterInterruption(ctx as never, () => visible);
+    state = 'interrupted'; fire();
+    state = 'suspended'; fire();
+    expect(resumes).toBe(2);
+    visible = false; fire();
+    state = 'running'; visible = true; fire();
+    expect(resumes).toBe(2);
   });
   it('passes the sim hit-stop keyed like the engine ledger, only when there is one', () => {
     const ev = [{ f: 10, type: 'parry' as const, p: 1, v: 0 }];

@@ -10,7 +10,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { describe, isGameKey, type Emit } from '@thumb-war/input';
 import { SOUND_IDS } from '@thumb-war/audio';
-import { audioSettingsFrom, createAudio, hitstopFor } from './audio/audio';
+import { audioSettingsFrom, createAudio, hitstopFor, resumeAfterInterruption } from './audio/audio';
 import { EventDispatcher } from './fx/dispatcher';
 import { wireEffects } from './fx/effects';
 import { Vfx } from './fx/vfx';
@@ -25,18 +25,16 @@ import { newMatch, nextBout, recordBout, type Format, type MatchState } from './
 import { Hud } from './ui/hud';
 import { Screens } from './ui/screens';
 import { loadSettings, saveSettings, type Settings } from './ui/settings';
+import { createPlatform, selectQuality } from './platform';
 import { exposeTestHooks, testFlag, testParam } from './testHooks';
 
 // ---------- quality ----------
-const q = new URLSearchParams(location.search);
-const coarse = matchMedia('(pointer: coarse)').matches;
-const low = coarse || q.has('low');
-const quality = low ? { shadowMap: 1024, crowd: 60, bokeh: 220, pixelRatio: 1.5, bloom: false } : { shadowMap: 2048, crowd: 90, bokeh: 360, pixelRatio: 2, bloom: true };
-if (testFlag('low')) Object.assign(quality, { shadowMap: 512, pixelRatio: 1, bloom: false });
+const boot = selectQuality(); // tier by device; the platform layer lowers it at runtime if needed
+const quality = boot.settings;
 
 // ---------- renderer & scene ----------
 const canvas = document.querySelector<HTMLCanvasElement>('#scene')!;
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: !low, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality.antialias, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, quality.pixelRatio));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
@@ -67,14 +65,14 @@ function resize() {
   composer.setSize(w, h);
   rig.aspect = w / h;
 }
-addEventListener('resize', resize);
-resize();
+resize(); // later changes arrive through the platform layer
 
 // ---------- settings ----------
 const settings: Settings = loadSettings();
 function applySettings() {
   saveSettings(settings);
   audio.setSettings(audioSettingsFrom(settings));
+  platform.haptics.enabled = settings.haptics;
   const mirror = settings.leftHand;
   world.scale.x = mirror ? -1 : 1;
   arena.setMirrored(mirror);
@@ -120,25 +118,46 @@ const audio = createAudio({
   onCaption: (key, text, delaySec) => { if (flow === 'fight' || flow === 'boutEnd') hud.caption(key, text, delaySec); },
   onCaptionCancel: (key) => hud.retractCaption(key),
 });
-audio.attachUnlock(window);
 const binding = new InputBinding(document.querySelector('#gesture')!, () => ({ camera: settings.camera, leftHand: settings.leftHand }), onEmit);
 // The kick-out prompt names the input the player is actually using (Space on keyboard, flick on touch).
-hud.setKickPrompt(!coarse);
+hud.setKickPrompt(!matchMedia('(pointer: coarse)').matches);
 addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') hud.setKickPrompt(false); }, { capture: true });
 addEventListener('keydown', (e) => {
   if (isGameKey(e.code)) hud.setKickPrompt(true);
   if (e.code === 'Escape' && flow === 'fight') pause();
 });
-document.addEventListener('visibilitychange', () => {
-  audio.setPageVisible(!document.hidden);
-  if (document.hidden && flow === 'fight') pause();
-});
+// One unlock path and one visibility path for audio and the platform: the platform's activation hook
+// unlocks the engine, its lifecycle suspends/resumes it, and iOS 'interrupted' contexts are resumed.
+const platform = createPlatform(
+  {
+    flow: () => flow,
+    screen: () => screens.top,
+    pause: () => pause(),
+    unlockAudio: () => { audio.unlock(); watchAudio(); },
+    resized: resize,
+    reducedMotionChanged: (on) => {
+      settings.reducedMotion = on;
+      document.querySelector('#set-reducedMotion')?.setAttribute('aria-checked', String(on));
+      applySettings();
+    },
+    recompile: () => renderer.compileAsync(scene, rig.camera),
+  },
+  { renderer, composer, spot: arena.spot, bokeh: arena.group.children.find((o): o is THREE.Points => o instanceof THREE.Points) },
+  boot,
+);
+platform.lifecycle.on((e) => audio.setPageVisible(e === 'resume'));
+let stopWatchingAudio: (() => void) | null = null;
+function watchAudio() {
+  const ctx = audio.graph?.output.context as AudioContext | undefined;
+  if (!ctx || stopWatchingAudio) return;
+  stopWatchingAudio = resumeAfterInterruption(ctx, () => !platform.lifecycle.suspended);
+}
 
 wireEffects(dispatcher, {
   vfx,
   rig,
   tips: () => fighters.tips,
-  haptics: () => settings.haptics,
+  haptic: (name) => platform.haptics.play(name),
   callout: (e) => {
     if (e.type === 'pinLanded') hud.callout(e.player === 0 ? 'Pinned them!' : 'Pinned!');
     else if (e.type === 'beat') hud.callout(['', 'One…', 'Two…', 'Three!'][e.data ?? 0] ?? '', 700);
@@ -277,6 +296,7 @@ const mid = new THREE.Vector3();
 renderer.setAnimationLoop((now) => {
   const ms = now - lastMs;
   lastMs = now;
+  if (!platform.beginFrame(ms)) return;
   const dt = Math.min(ms, 100) / 1000; // presentation smoothing only; game time is the stepper
   elapsedS += dt;
   let alpha = 1;
@@ -297,8 +317,9 @@ renderer.setAnimationLoop((now) => {
   rig.update(dt, elapsedS);
   arena.update(elapsedS, settings.reducedMotion);
   vfx.update(dt);
-  if (quality.bloom) composer.render(dt);
+  if (quality.bloom && platform.quality.bloom) composer.render(dt);
   else renderer.render(scene, rig.camera);
+  platform.endFrame();
 });
 
 // ---------- boot ----------
@@ -360,4 +381,5 @@ exposeTestHooks({
     for (const x of buf) sum += x * x;
     return Math.sqrt(sum / buf.length);
   },
+  platform: platform.debug,
 });

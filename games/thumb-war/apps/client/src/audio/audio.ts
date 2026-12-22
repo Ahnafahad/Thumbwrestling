@@ -42,7 +42,17 @@ export function createAudio(opts: {
   });
 }
 
-/** Vibration (where supported). */
-export function haptic(ms: number, enabled: boolean): void {
-  if (enabled && 'vibrate' in navigator) navigator.vibrate(ms);
+type Ctx = Pick<AudioContext, 'resume' | 'addEventListener' | 'removeEventListener'> & { readonly state: string };
+
+/**
+ * iOS moves an AudioContext to 'interrupted' for calls, Siri and other apps' audio, and may leave it
+ * 'suspended' afterwards. When that happens while the page is visible, try to resume at once; if the
+ * browser refuses (no gesture), the platform's activation hook unlocks it on the next tap.
+ */
+export function resumeAfterInterruption(ctx: Ctx, visible: () => boolean): () => void {
+  const onChange = () => {
+    if ((ctx.state === 'interrupted' || ctx.state === 'suspended') && visible()) void ctx.resume().catch(() => {});
+  };
+  ctx.addEventListener('statechange', onChange);
+  return () => ctx.removeEventListener('statechange', onChange);
 }

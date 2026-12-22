@@ -4,6 +4,7 @@
 import type { Format } from '../sim/match';
 import { BOT_INFO, BOT_KINDS, type BotKind } from '../sim/bot';
 import type { Settings } from './settings';
+import { qualityPreference, setQualityPreference, type QualityPreference } from '../platform';
 
 export type ScreenId = 'load' | 'home' | 'vsai' | 'friend' | 'quick' | 'settings' | 'pause' | 'result';
 
@@ -220,6 +221,9 @@ export class Screens {
     const st = this.screen('settings', 'top');
     const card = h('div', { class: 'card' });
     const changed = () => this.act.settingsChanged(s);
+    const qNote = h('p', { class: 'note', id: 'quality-note' }, 'Applies when the game restarts. ');
+    qNote.append(this.button('Restart now', 'ghost', () => location.reload(), { 'data-action': 'quality-restart' }));
+    qNote.hidden = true;
     const toggle = (key: 'muted' | 'leftHand' | 'reducedMotion' | 'haptics' | 'coachingBar' | 'inputTrail', label: string, hint: string) => {
       const row = h('div', { class: 'setting' }, `<span>${label}<span class="hint">${hint}</span></span>`);
       const t = h('button', { type: 'button', class: 'toggle', role: 'switch', 'aria-checked': String(s[key]), 'aria-label': label, id: `set-${key}` });
@@ -240,6 +244,13 @@ export class Screens {
       h('p', { class: 'note' }, 'Side Profile: swipe right toward your opponent. Over-the-Knuckle: swipe up. Your choice is never shared online.'),
       h('h2', {}, 'Default match format'),
       seg<Format>('Default format', [[1, 'Single bout'], [3, 'Best of 3']], s.format, (v) => { s.format = v; this.formatChoice = v; changed(); }, 'set-format'),
+      h('h2', {}, 'Graphics quality'),
+      seg<QualityPreference>('Graphics quality', [['auto', 'Auto'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High']], qualityPreference(), (v) => {
+        setQualityPreference(v);
+        qNote.hidden = false;
+        this.act.uiSound();
+      }, 'set-quality'),
+      qNote,
       h('h2', {}, 'Sound'),
       toggle('muted', 'Mute all sound', 'Your volume levels are kept'),
       slider('volSfx', 'Sound effects'),
