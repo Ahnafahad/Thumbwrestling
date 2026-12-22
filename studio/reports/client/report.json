@@ -1,6 +1,6 @@
 {
   "game": "client",
-  "date": "2026-12-19T02:52:55.987Z",
+  "date": "2026-12-22T13:40:22.847Z",
   "steps": {
     "typecheck": 0,
     "unit": 0,
@@ -13,26 +13,26 @@
       "title": "every screen is reachable and works with keyboard focus",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 31176,
+      "durationMs": 40567,
       "annotations": []
     },
     {
       "title": "keyboard fight: bytes follow the camera, pause works, bout reaches the result screen",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 42134,
+      "durationMs": 43552,
       "annotations": [
         {
           "type": "renderer",
-          "description": "{\"frame\":146,\"calls\":54,\"triangles\":56440,\"points\":220,\"lines\":0,\"programs\":19}"
+          "description": "{\"frame\":130,\"calls\":54,\"triangles\":56440,\"points\":220,\"lines\":0,\"programs\":19}"
         },
         {
           "type": "pixels",
-          "description": "{\"width\":1280,\"height\":800,\"meanLuma\":88.3,\"lumaStdDev\":78.2,\"distinctColors\":469,\"blank\":false}"
+          "description": "{\"width\":1280,\"height\":800,\"meanLuma\":88.1,\"lumaStdDev\":77.7,\"distinctColors\":476,\"blank\":false}"
         },
         {
           "type": "fps",
-          "description": "13"
+          "description": "11"
         }
       ]
     },
@@ -40,22 +40,22 @@
       "title": "keyboard in Over-the-Knuckle: Up = toward, Left = your left",
       "project": "desktop",
       "status": "passed",
-      "durationMs": 11204,
+      "durationMs": 15033,
       "annotations": []
     },
     {
       "title": "mobile Side Profile: touch swipes, upgrade, tap, flick, edge margin @mobile",
       "project": "mobile",
       "status": "passed",
-      "durationMs": 25118,
+      "durationMs": 29780,
       "annotations": [
         {
           "type": "renderer",
-          "description": "{\"frame\":376,\"calls\":54,\"triangles\":56440,\"points\":220,\"lines\":0,\"programs\":19}"
+          "description": "{\"frame\":364,\"calls\":54,\"triangles\":56440,\"points\":220,\"lines\":0,\"programs\":19}"
         },
         {
           "type": "pixels",
-          "description": "{\"width\":1082,\"height\":2202,\"meanLuma\":92.3,\"lumaStdDev\":77.6,\"distinctColors\":587,\"blank\":false}"
+          "description": "{\"width\":1082,\"height\":2202,\"meanLuma\":99.2,\"lumaStdDev\":80.8,\"distinctColors\":693,\"blank\":false}"
         }
       ]
     },
@@ -63,29 +63,137 @@
       "title": "mobile Over-the-Knuckle: up = toward, right = your right @mobile",
       "project": "mobile",
       "status": "passed",
-      "durationMs": 19220,
+      "durationMs": 23406,
       "annotations": []
     },
     {
       "title": "mobile left-hand mode: Side Profile mirrors, left = toward @mobile",
       "project": "mobile",
       "status": "passed",
-      "durationMs": 18774,
+      "durationMs": 22623,
       "annotations": []
     },
     {
       "title": "mobile: a bout against the bot plays to the result screen with touch only @mobile",
       "project": "mobile",
       "status": "passed",
-      "durationMs": 39978,
+      "durationMs": 16393,
       "annotations": []
     },
     {
       "title": "mobile landscape: HUD stays inside the viewport and the fight frames both thumbs @mobile",
       "project": "mobile",
       "status": "passed",
-      "durationMs": 10335,
+      "durationMs": 11480,
       "annotations": []
+    },
+    {
+      "title": "keyboard: full Bo1 vs coach, then rematch",
+      "project": "desktop",
+      "status": "passed",
+      "durationMs": 41158,
+      "annotations": [
+        {
+          "type": "kb-coach match",
+          "description": "{\"bot\":\"coach\",\"format\":1,\"wins\":[0,1],\"winner\":1,\"bouts\":[[1,1]],\"tally\":{\"moveStart\":46,\"clashEven\":3,\"whiff\":9,\"pinRingOn\":13,\"pinRingOff\":13,\"hitPress\":6,\"hitNudge\":14,\"parry\":2,\"gritReady\":2,\"pinLanded\":3,\"kickOutMiss\":3,\"gritUsed\":2,\"kickOut\":2,\"slip\":6,\"phaseChange\":1,\"beat\":3,\"boutEnd\":1}}"
+        }
+      ]
+    },
+    {
+      "title": "keyboard: full Bo1 vs hustler, then rematch",
+      "project": "desktop",
+      "status": "passed",
+      "durationMs": 24234,
+      "annotations": [
+        {
+          "type": "kb-hustler match",
+          "description": "{\"bot\":\"hustler\",\"format\":1,\"wins\":[0,1],\"winner\":1,\"bouts\":[[1,1]],\"tally\":{\"moveStart\":15,\"parry\":2,\"pinRingOn\":3,\"pinRingOff\":3,\"pinLanded\":3,\"kickOut\":2,\"whiff\":4,\"hitNudge\":3,\"gritReady\":2,\"fumble\":1,\"kickOutMiss\":2,\"gritUsed\":1,\"beat\":3,\"boutEnd\":1}}"
+        }
+      ]
+    },
+    {
+      "title": "keyboard: full Bo1 vs lightning, then rematch",
+      "project": "desktop",
+      "status": "passed",
+      "durationMs": 26960,
+      "annotations": [
+        {
+          "type": "kb-lightning match",
+          "description": "{\"bot\":\"lightning\",\"format\":1,\"wins\":[0,1],\"winner\":1,\"bouts\":[[1,1]],\"tally\":{\"moveStart\":21,\"whiff\":5,\"clashEven\":2,\"parry\":1,\"pinRingOn\":3,\"pinRingOff\":3,\"pinLanded\":2,\"kickOut\":1,\"hitNudge\":5,\"gritReady\":2,\"fumble\":1,\"hitPress\":1,\"slip\":1,\"kickOutMiss\":2,\"gritUsed\":1,\"beat\":3,\"boutEnd\":1}}"
+        }
+      ]
+    },
+    {
+      "title": "keyboard: full Bo1 vs professor, then rematch",
+      "project": "desktop",
+      "status": "passed",
+      "durationMs": 37107,
+      "annotations": [
+        {
+          "type": "kb-professor match",
+          "description": "{\"bot\":\"professor\",\"format\":1,\"wins\":[0,1],\"winner\":1,\"bouts\":[[1,1]],\"tally\":{\"moveStart\":36,\"parry\":3,\"pinRingOn\":9,\"pinRingOff\":9,\"pinLanded\":7,\"kickOut\":6,\"hitPress\":3,\"gritReady\":2,\"whiff\":13,\"fumble\":1,\"kickOutMiss\":2,\"gritUsed\":2,\"hitNudge\":5,\"reversal\":1,\"beat\":4,\"phaseChange\":1,\"slip\":2,\"boutEnd\":1}}"
+        }
+      ]
+    },
+    {
+      "title": "keyboard: full Best-of-3 vs the Professor (multi-bout loop, Grit carry-over)",
+      "project": "desktop",
+      "status": "passed",
+      "durationMs": 36075,
+      "annotations": [
+        {
+          "type": "kb-bo3 match",
+          "description": "{\"bot\":\"professor\",\"format\":3,\"wins\":[0,2],\"winner\":1,\"bouts\":[[1,1],[1,1]],\"tally\":{\"moveStart\":43,\"whiff\":10,\"hitPress\":6,\"pinRingOn\":12,\"pinRingOff\":12,\"hitNudge\":15,\"clashEven\":2,\"gritReady\":2,\"pinLanded\":2,\"beat\":6,\"kickOutMiss\":2,\"gritUsed\":1,\"boutEnd\":2}}"
+        }
+      ]
+    },
+    {
+      "title": "touch: full Bo1 vs coach @mobile",
+      "project": "mobile",
+      "status": "passed",
+      "durationMs": 45572,
+      "annotations": [
+        {
+          "type": "touch-coach match",
+          "description": "{\"bot\":\"coach\",\"format\":1,\"wins\":[1,0],\"winner\":0,\"bouts\":[[0,2]],\"tally\":{\"moveStart\":60,\"whiff\":26,\"hitPress\":4,\"pinRingOn\":9,\"pinRingOff\":9,\"hitNudge\":16,\"clashEven\":2,\"gritReady\":2,\"phaseChange\":2,\"slip\":5,\"bell\":1,\"boutEnd\":1}}"
+        }
+      ]
+    },
+    {
+      "title": "touch: full Bo1 vs hustler @mobile",
+      "project": "mobile",
+      "status": "passed",
+      "durationMs": 44660,
+      "annotations": [
+        {
+          "type": "touch-hustler match",
+          "description": "{\"bot\":\"hustler\",\"format\":1,\"wins\":[0,1],\"winner\":1,\"bouts\":[[1,1]],\"tally\":{\"moveStart\":57,\"whiff\":28,\"hitNudge\":18,\"clashEven\":1,\"pinRingOn\":4,\"pinRingOff\":4,\"parry\":1,\"gritReady\":2,\"phaseChange\":2,\"slip\":4,\"hitPress\":2,\"fumble\":1,\"pinLanded\":1,\"beat\":3,\"gritUsed\":1,\"boutEnd\":1}}"
+        }
+      ]
+    },
+    {
+      "title": "touch: full Bo1 vs lightning @mobile",
+      "project": "mobile",
+      "status": "passed",
+      "durationMs": 45804,
+      "annotations": [
+        {
+          "type": "touch-lightning match",
+          "description": "{\"bot\":\"lightning\",\"format\":1,\"wins\":[0,1],\"winner\":1,\"bouts\":[[1,2]],\"tally\":{\"moveStart\":54,\"whiff\":24,\"hitNudge\":16,\"clashEven\":5,\"gritReady\":2,\"phaseChange\":2,\"pinRingOn\":2,\"pinRingOff\":2,\"slip\":3,\"bell\":1,\"boutEnd\":1}}"
+        }
+      ]
+    },
+    {
+      "title": "touch: full Bo1 vs professor @mobile",
+      "project": "mobile",
+      "status": "passed",
+      "durationMs": 33895,
+      "annotations": [
+        {
+          "type": "touch-professor match",
+          "description": "{\"bot\":\"professor\",\"format\":1,\"wins\":[0,1],\"winner\":1,\"bouts\":[[1,1]],\"tally\":{\"moveStart\":33,\"whiff\":18,\"hitNudge\":10,\"pinRingOn\":3,\"pinRingOff\":3,\"clashEven\":1,\"phaseChange\":1,\"hitPress\":1,\"gritReady\":1,\"fumble\":1,\"pinLanded\":1,\"beat\":3,\"kickOutMiss\":1,\"gritUsed\":1,\"boutEnd\":1}}"
+        }
+      ]
     }
   ],
   "screenshots": [
@@ -99,15 +207,46 @@
     "desktop-12-side-midfight.png",
     "desktop-13-result.png",
     "desktop-20-knuckle-lunge.png",
+    "desktop-kb-bo3-01-intro.png",
+    "desktop-kb-bo3-02-midfight.png",
+    "desktop-kb-bo3-03-pin.png",
+    "desktop-kb-bo3-04-result.png",
+    "desktop-kb-coach-01-intro.png",
+    "desktop-kb-coach-02-midfight.png",
+    "desktop-kb-coach-03-pin.png",
+    "desktop-kb-coach-04-result.png",
+    "desktop-kb-hustler-01-intro.png",
+    "desktop-kb-hustler-03-pin.png",
+    "desktop-kb-hustler-04-result.png",
+    "desktop-kb-lightning-01-intro.png",
+    "desktop-kb-lightning-02-midfight.png",
+    "desktop-kb-lightning-03-pin.png",
+    "desktop-kb-lightning-04-result.png",
+    "desktop-kb-professor-01-intro.png",
+    "desktop-kb-professor-02-midfight.png",
+    "desktop-kb-professor-03-pin.png",
+    "desktop-kb-professor-04-result.png",
     "mobile-m02-side-lunge.png",
     "mobile-m03-settings.png",
     "mobile-m04-knuckle-lunge.png",
     "mobile-m05-lefthand-side.png",
     "mobile-m10-fight-start.png",
-    "mobile-m11-midfight.png",
-    "mobile-m12-midfight.png",
     "mobile-m19-result.png",
     "mobile-m20-landscape-home.png",
-    "mobile-m21-landscape-fight.png"
+    "mobile-m21-landscape-fight.png",
+    "mobile-touch-coach-01-intro.png",
+    "mobile-touch-coach-02-midfight.png",
+    "mobile-touch-coach-04-result.png",
+    "mobile-touch-hustler-01-intro.png",
+    "mobile-touch-hustler-02-midfight.png",
+    "mobile-touch-hustler-03-pin.png",
+    "mobile-touch-hustler-04-result.png",
+    "mobile-touch-lightning-01-intro.png",
+    "mobile-touch-lightning-02-midfight.png",
+    "mobile-touch-lightning-04-result.png",
+    "mobile-touch-professor-01-intro.png",
+    "mobile-touch-professor-02-midfight.png",
+    "mobile-touch-professor-03-pin.png",
+    "mobile-touch-professor-04-result.png"
   ]
 }
