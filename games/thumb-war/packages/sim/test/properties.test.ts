@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
 import {
-  CONFIG, STYLE_IDS, createBout, serialize, checksum, stepInPlace, encodeInput, type Bout, type SimEvent, type StyleId,
+  CONFIG, STYLE_IDS, createBout, serialize, checksum, stepInPlace, encodeInput, type Bout, type SimEvent, type StyleId, type Thumb,
 } from '../src/index.ts';
 
 const inputByte = fc.oneof(
@@ -26,6 +26,19 @@ function play(seq: [number, number][], styles: [StyleId, StyleId], onFrame?: (b:
   }
   while (!b.over) { stepInPlace(b, 0, 0, ev); onFrame?.(b); }
   return b;
+}
+
+// The mirror image of a bout: seats swapped, every world-space vector negated.
+const FLIP = new Set(['x', 'y', 'baseX', 'baseY', 'side', 'vx', 'vy']);
+/** First state value (any field, any frame) where `b` is not the seat-swapped mirror of `a`; '' if it is. */
+function mirrorDiff(a: Bout, b: Bout): string {
+  for (const k of ['frame', 'phase', 'hitstop', 'over', 'endReason', 'bellRule', 'finish'] as const) if (a[k] !== b[k]) return `${k} ${a[k]} vs ${b[k]}`;
+  if (b.winner !== (a.winner === 0 || a.winner === 1 ? 1 - a.winner : a.winner)) return `winner ${a.winner} vs ${b.winner}`;
+  for (let i = 0; i < 2; i++) {
+    const p = a.p[i]!, q = b.p[1 - i]!;
+    for (const k of Object.keys(p) as (keyof Thumb)[]) if ((FLIP.has(k) ? -p[k] : p[k]) !== q[k]) return `P${i + 1} ${k} ${p[k]} vs mirrored ${q[k]}`;
+  }
+  return '';
 }
 
 describe('sim properties (§16.1)', () => {
@@ -70,13 +83,13 @@ describe('sim properties (§16.1)', () => {
   it('swapping the seats mirrors the whole bout (no P1/P2 bias)', async () => {
     await fc.assert(fc.property(inputs, style, style, (seq, s1, s2) => {
       const e1: SimEvent[] = [], e2: SimEvent[] = [];
-      const a = play(seq, [s1, s2], undefined, e1);
-      const b = play(seq.map(([x, y]) => [y, x] as [number, number]), [s2, s1], undefined, e2);
-      expect(b.frame).toBe(a.frame);
-      expect(b.winner).toBe(a.winner === 2 ? 2 : 1 - a.winner);
-      for (let i = 0; i < 2; i++) {
-        const p = a.p[i]!, q = b.p[1 - i]!;
-        expect([q.x, q.y, q.h, q.state, q.grip, q.grit, q.centerFrames]).toEqual([0 - p.x + 0, 0 - p.y + 0, p.h, p.state, p.grip, p.grit, p.centerFrames]);
+      const a = createBout({ styles: [s1, s2] }), b = createBout({ styles: [s2, s1] });
+      for (let f = 0; !a.over && !b.over; f++) {
+        const [x, y] = seq[f] ?? [0, 0];
+        stepInPlace(a, x, y, e1);
+        stepInPlace(b, y, x, e2);
+        const diff = mirrorDiff(a, b); // every field, `opening` included, on every frame
+        if (diff) throw new Error(`frame ${a.frame}: ${diff}`);
       }
       const key = (e: SimEvent, flip: boolean) => `${e.f}|${e.type}|${e.p === -1 ? -1 : flip ? 1 - e.p : e.p}|${e.v}`;
       expect(e2.map((e) => key(e, true)).sort()).toEqual(e1.map((e) => key(e, false)).sort());
