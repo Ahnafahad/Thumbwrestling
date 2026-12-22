@@ -152,8 +152,11 @@ attach a payment method unless you decide to; nothing here needs one.
 ## 6. Known gaps (2026-12-22)
 - **Root typecheck:** fails on sim + client merged naively (the root tsconfig sweeps in `packages/input`); the
   `claude/thumb-war-integration` branch fixes it. On a merge of all current branches the root typecheck passes.
+  *Status: fixed on `claude/thumb-war-integration` (root tsconfig scoped to sim/bots).*
 - **Render budgets over at full quality with stand-in art:** ~70 draw calls/frame (bloom chain: 14 framebuffer
   passes), ~51 MB of render targets at 1280×800 DPR 1 (scales with DPR on phones). Report-only until P5.
+  *Status (integration be2cfa7):* bloom is now VFX-only (4 passes). High tier in a fight: 59 calls / 58.9k triangles
+  desktop, 57 / 57.7k phone. Still report-only.
 - **Sim property failure (found by CI, 2026-12-22, rehearsal run 51075033979):** `packages/sim/test/properties.test.ts`
   "swapping the seats mirrors the whole bout (no P1/P2 bias)" fails with `PROP_RUNS=500`. fast-check
   `{ seed: -1944635493, path: "30:6:9:9:9:17:17:17:20:20:20:26:26:34:4:34:29" }`, counterexample
@@ -161,12 +164,17 @@ attach a payment method unless you decide to; nothing here needs one.
   mirrored bout emits `hitPress` values `0|-1, 1|5` instead of `0|1, 1|-1`. A real seat asymmetry for the sim
   owner. Also: the property tests draw a fresh random seed each run, so this can pass or fail by luck. Print the
   seed (fast-check already does) and add each found counterexample as a fixed regression case.
+  *Status: fixed by d5181da (sim seat-order fix, cherry-picked on the integration branch); 57/57 sim tests pass with PROP_RUNS=500.*
 - **Mobile playtest is intermittent on GitHub runners:** (failed in 2 of 3 rehearsal runs, passed with retry in the third) `apps/client` test "mobile Side Profile: touch swipes, upgrade,
   tap, flick, edge margin" passes locally (8/8) but failed twice on `ubuntu-latest` (rehearsal run 51069378066):
   after the slow-swipe and lunge steps, `page.touchscreen.tap()` produced no `action` input within 5 s, while the
   fight was live (screenshot in the run's `thumb-war-client` artifact). Likely timing on the slower 2-vCPU runner
   with software GL. The fix belongs to the client owners (e.g. wait for the previous gesture to settle, or tap with
   CDP touch events and explicit timestamps like the swipes do). Don't skip or quarantine it.
+  *Status: root cause found and fixed (integration 70a3ec5).* No touch was lost: SwiftShader drew the phone viewport
+  at ~1.6 s per frame with the main thread free, so bytes reached the log one or two frames after the touch, past
+  the test's fixed waits. The test now waits for game ticks; the pipeline is unit-tested for long frames;
+  `TW_SLOW_FRAME_MS=1600` reproduces it locally; `failOnFlakyTests` makes a pass-on-retry fail CI.
 - **§16.3 harness runs on the mock sim** (`simVersion: mock-1`). Switch to `packages/sim` before P3 exits; then
   run `check-net-report.mjs --require-real-sim` in CI.
 - **Local asset branch:** `origin/local/assets` has 4 renders (`assets/blockout/renders/match_*.png`) with no
