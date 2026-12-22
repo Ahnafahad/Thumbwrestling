@@ -1,0 +1,33 @@
+{
+  "$comment": "Release budgets for Thumb War. Sources: bible §15.1 (PROPOSED) and ART_DIRECTION.md §12. Where they differ, the stricter number wins. Change a number only with a Decision Log row in the bible.",
+  "download": {
+    "initialGzBytes": 4194304,
+    "$initialGzBytes": "bible §15.1 + ART_DIRECTION §12: initial download <= 4 MB gz before the first fight",
+    "appJsGzBytes": 358400,
+    "$appJsGzBytes": "bible §15.1: JS <= 350 KB gz excluding three.js",
+    "threeChunkPattern": "three",
+    "$threeChunkPattern": "file-name substring of the three.js vendor chunk (apps/client/vite.config.ts manualChunks)"
+  },
+  "render": {
+    "drawCalls": 60,
+    "$drawCalls": "ART_DIRECTION §12 and bible §15.1: <= 60 draw calls per frame, outline hulls and every pass count",
+    "triangles": 60000,
+    "$triangles": "ART_DIRECTION §12: <= 60k triangles on screen (stricter than bible §15.1's 80k); measured on the largest colour pass",
+    "textureBytes": 25165824,
+    "$textureBytes": "ART_DIRECTION §12: texture memory <= 24 MB",
+    "gpuBytes": 67108864,
+    "$gpuBytes": "bible §15.1: <= 64 MB GPU memory (textures + buffers + render targets, estimated)"
+  },
+  "frameTime": {
+    "$comment": "Software GL (SwiftShader) on a CI runner is a FLOOR, not a target (bible §16.7). These limits only catch catastrophic regressions; 60 fps is checked by the CD on real phones.",
+    "maxP50Ms": 250,
+    "maxP95Ms": 600,
+    "minSamples": 30
+  },
+  "net": {
+    "$comment": "bible §16.3 + §14",
+    "minBouts": 1000,
+    "maxDesyncs": 0,
+    "maxRollbackFrames": 8
+  }
+}
