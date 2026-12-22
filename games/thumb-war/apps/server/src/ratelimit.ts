@@ -17,14 +17,21 @@ export const LIMITS_BY_ROUTE = {
   friend: { capacity: 6, refillPerS: 6 / 60 },
   room: { capacity: 12, refillPerS: 12 / 60 },
   verify: { capacity: 6, refillPerS: 6 / 60 },
+  player: { capacity: 20, refillPerS: 20 / 60 },
+  /** New accounts: 5 at once, then 5 per hour. */
+  create: { capacity: 5, refillPerS: 5 / 3600 },
+  /** Backup codes: the profile itself also locks after repeated failures. */
+  import: { capacity: 5, refillPerS: 5 / 600 },
 } satisfies Record<string, Bucket>;
+
+export type RouteLimit = keyof typeof LIMITS_BY_ROUTE;
 
 const MAX_KEYS = 10_000;
 
 export class RateLimiter {
   private readonly state = new Map<string, { tokens: number; at: number }>();
 
-  take(route: keyof typeof LIMITS_BY_ROUTE, ip: string, nowMs = Date.now()): boolean {
+  take(route: RouteLimit, ip: string, nowMs = Date.now()): boolean {
     const b = LIMITS_BY_ROUTE[route];
     const k = `${route}|${addressKey(ip)}`;
     const s = this.state.get(k) ?? { tokens: b.capacity, at: nowMs };

@@ -6,10 +6,12 @@ import {
   type RoomServerMessage,
   type WireFormat,
 } from '@thumb-war/net/core';
+import type { MatchOutcome, ResultReceipt } from '@thumb-war/meta';
 import type { Env } from './env.ts';
-import { MAX_CONNECTS_PER_SLOT, MAX_ROOM_MESSAGES_PER_SOCKET, MAX_SDP_PER_SLOT, ROOM_TTL_MS } from './limits.ts';
+import { MAX_CONNECTS_PER_SLOT, MAX_ROOM_MESSAGES_PER_SOCKET, MAX_SDP_PER_SLOT, PAYOUT_GIVE_UP_MS, PAYOUT_RETRY_MS, ROOM_TTL_MS } from './limits.ts';
 import { errorName, logError } from './log.ts';
 import { SIMS } from './sim-registry.ts';
+import type { PayoutReply } from './player.ts';
 import { isAbusiveFrame, parseFrame, toRoomMessage, VERSION_RE } from './validate.ts';
 
 /**
@@ -36,6 +38,29 @@ interface Meta {
   sdps: [number, number];
   /** Sim version each slot announced, if it did. */
   versions: [string | null, string | null];
+  /** Player in each slot, from the signed room token; null = anonymous. */
+  players: [string | null, string | null];
+}
+
+/** What one player is owed for this match. */
+interface Payout {
+  playerId: string;
+  outcome: MatchOutcome;
+  done: boolean;
+  receipt?: ResultReceipt;
+  error?: string;
+}
+
+/** The match record. `pay` exists only for verified matches between two different known players. */
+interface Final {
+  /** The room id: random, used once, and the key that makes paying twice impossible. */
+  matchId: string;
+  status: VerifyStatus;
+  winner?: number;
+  endedAt: number;
+  pay?: [Payout, Payout];
+  /** Failed payment rounds so far. */
+  tries: number;
 }
 
 interface Attachment {
@@ -123,6 +148,7 @@ export class RoomDO extends DurableObject<Env> {
     if (meta.connects[slot]! >= MAX_CONNECTS_PER_SLOT) return new Response('too many reconnects', { status: 429 });
     meta.connects[slot]!++;
     meta.versions[slot] = version;
+    meta.players[slot] = req.headers.get('x-player');
     await this.ctx.storage.put('meta', meta);
 
     // A reconnect replaces the slot's previous socket. Stale sockets are also ignored by
@@ -216,7 +242,8 @@ export class RoomDO extends DurableObject<Env> {
 
   private async verify(req: Request): Promise<Response> {
     const slot = Number(req.headers.get('x-slot'));
-    if (slot !== 0 && slot !== 1) return new Response('bad internal headers', { status: 400 });
+    const matchId = req.headers.get('x-room');
+    if ((slot !== 0 && slot !== 1) || !matchId) return new Response('bad internal headers', { status: 400 });
     // Everything slow comes first. From the check below to the final put there are only storage
     // awaits, which block other requests to this object, so two uploads can't both be "the first".
     const bytes = new Uint8Array(await req.arrayBuffer());
@@ -230,20 +257,69 @@ export class RoomDO extends DurableObject<Env> {
     if (earlier) {
       // The same bytes again (lost response, or asking how it ended) are answered from the record,
       // without simulating. Anything else can't replace what the slot already said.
-      return earlier.hash === hash ? verdict(earlier, other) : Response.json({ error: 'already submitted' }, { status: 409 });
+      return earlier.hash === hash ? verdict(earlier, other, await this.payOut()) : Response.json({ error: 'already submitted' }, { status: 409 });
     }
 
     const sub: Submission = { slot, hash, ...judge(bytes, meta) };
     // An invalid submission still uses up the slot's one attempt.
-    await this.ctx.storage.put(`result:${slot}`, sub);
+    // Result and match record go in as one write, so a crash can't keep one without the other.
     const status = combine(sub, other);
-    if (status !== 'pending') await this.ctx.storage.put('final', { status, winner: status === 'verified' ? sub.winner : undefined });
-    return verdict(sub, other);
+    await this.ctx.storage.put({
+      [`result:${slot}`]: sub,
+      ...(status === 'pending' ? {} : { final: record(matchId, status, sub, meta) }),
+    });
+    return verdict(sub, other, status === 'verified' ? await this.payOut() : undefined);
+  }
+
+  /**
+   * Pays whoever hasn't been paid yet; safe to call any number of times. PlayerDO recognises the match
+   * id, so a payment whose answer was lost is not made twice. If one fails, an alarm tries again; if
+   * this object dies half way, the room's expiry alarm does.
+   */
+  private async payOut(): Promise<Final | undefined> {
+    const meta = await this.meta();
+    const before = await this.ctx.storage.get<Final>('final');
+    if (!meta || !before?.pay || before.pay.every((p) => p.done)) return before;
+    const replies = await Promise.all(before.pay.map((p) => (p.done ? null : this.payOne(p, before, meta))));
+
+    // Re-read: another call may have finished while we were waiting.
+    const final = (await this.ctx.storage.get<Final>('final')) ?? before;
+    for (const [i, reply] of replies.entries()) {
+      const p = final.pay![i]!;
+      if (reply && !p.done) Object.assign(p, reply);
+    }
+    if (final.pay!.some((p) => !p.done)) {
+      await this.ctx.storage.setAlarm(Date.now() + Math.min(PAYOUT_RETRY_MS * 2 ** final.tries++, 3_600_000));
+    }
+    await this.ctx.storage.put('final', final);
+    return final;
+  }
+
+  private async payOne(p: Payout, { matchId, endedAt }: Final, meta: Meta): Promise<PayoutReply> {
+    try {
+      return await this.env.PLAYER.get(this.env.PLAYER.idFromName(p.playerId)).applyResult({
+        matchId,
+        playerId: p.playerId,
+        mode: meta.friend ? 'friend' : 'quick',
+        format: meta.fmt,
+        outcome: p.outcome,
+        endedAt,
+      });
+    } catch (err) {
+      logError('payout', errorName(err));
+      return { done: false, error: 'UNAVAILABLE' };
+    }
   }
 
   // ------------------------------------------------------------------ lifecycle
 
   async alarm(): Promise<void> {
+    const final = await this.payOut();
+    const unpaid = final?.pay?.some((p) => !p.done) ?? false;
+    if (unpaid && Date.now() - final!.endedAt < PAYOUT_GIVE_UP_MS) return; // payOut set the next alarm
+    if (unpaid) logError('payout', 'gave up');
+    const meta = await this.meta();
+    if (meta && Date.now() < meta.expiresAt) return this.ctx.storage.setAlarm(meta.expiresAt); // this was only a retry
     for (const ws of this.ctx.getWebSockets()) ws.close(1001, 'room expired');
     await this.ctx.storage.deleteAll();
   }
@@ -268,6 +344,7 @@ export class RoomDO extends DurableObject<Env> {
       connects: [0, 0],
       sdps: [0, 0],
       versions: [null, null],
+      players: [null, null],
     };
     await this.ctx.storage.setAlarm(meta.expiresAt);
     return meta;
@@ -296,14 +373,32 @@ function judge(bytes: Uint8Array, meta: Meta): Pick<Submission, 'ok' | 'error' |
   }
 }
 
-/** The answer to an upload; also what repeating the same upload returns. */
-function verdict(sub: Submission, other: Submission | undefined): Response {
+function record(matchId: string, status: VerifyStatus, sub: Submission, meta: Meta): Final {
+  const final: Final = { matchId, status, endedAt: Date.now(), tries: 0 };
+  if (status !== 'verified') return final;
+  final.winner = sub.winner;
+  const [a, b] = meta.players;
+  if (a && b && a !== b) {
+    const owed = (playerId: string, slot: 0 | 1): Payout => ({
+      playerId,
+      outcome: sub.winner === 0 ? 'draw' : sub.winner === slot + 1 ? 'win' : 'loss',
+      done: false,
+    });
+    final.pay = [owed(a, 0), owed(b, 1)];
+  }
+  return final;
+}
+
+/** The answer to an upload; also what repeating the same upload returns. Each player sees only their own reward. */
+function verdict(sub: Submission, other: Submission | undefined, final: Final | undefined): Response {
   const status = combine(sub, other);
   const body: Record<string, unknown> = { status };
   if (!sub.ok) body.error = sub.error;
   if (status === 'verified') {
     body.winner = sub.winner;
     body.boutWinners = sub.boutWinners;
+    const mine = final?.pay?.[sub.slot];
+    if (mine) body.reward = mine.receipt ?? { [mine.done ? 'error' : 'pending']: mine.done ? mine.error : true };
   }
   return Response.json(body, { status: sub.ok ? 200 : 422 });
 }

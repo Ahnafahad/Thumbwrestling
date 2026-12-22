@@ -29,6 +29,9 @@ interface Waiting {
   /** Sim version the client announced ('' if none). Only equal versions are matched. */
   v: string;
   connectedAt: number;
+  /** Player id and trophies from the player's ticket (absent: anonymous, unpaid play). */
+  p?: string;
+  ticketTrophies?: number;
   pref?: QueuePreference;
   trophies?: number;
   joinedAt?: number;
@@ -59,7 +62,11 @@ export class MatchmakerDO extends DurableObject<Env> {
     if (open >= MAX_QUEUE) return new Response('busy', { status: 503 });
     const pair = new WebSocketPair();
     this.ctx.acceptWebSocket(pair[1]);
-    save(pair[1], { state: 'new', n: 0, c, v: req.headers.get('x-version') ?? '', connectedAt: now });
+    const p = req.headers.get('x-player') ?? undefined;
+    save(pair[1], {
+      state: 'new', n: 0, c, v: req.headers.get('x-version') ?? '', connectedAt: now,
+      p, ticketTrophies: p ? Number(req.headers.get('x-trophies')) : undefined,
+    });
     return new Response(null, { status: 101, webSocket: pair[0] });
   }
 
@@ -76,7 +83,7 @@ export class MatchmakerDO extends DurableObject<Env> {
     const now = Date.now();
     if (msg.t === 'join') {
       if (w.state !== 'new') return send(ws, { t: 'error', code: 'already_joined' });
-      Object.assign(w, { state: 'queued', pref: msg.pref, trophies: msg.trophies, joinedAt: now, offered: false });
+      Object.assign(w, { state: 'queued', pref: msg.pref, trophies: w.ticketTrophies ?? msg.trophies, joinedAt: now, offered: false });
     } else {
       if (w.state !== 'queued') return send(ws, { t: 'error', code: 'not_queued' });
       w.pref = msg.pref;
@@ -176,7 +183,7 @@ export class MatchmakerDO extends DurableObject<Env> {
     }
     try {
       const room = newRoomId();
-      const tokens = await Promise.all(([0, 1] as const).map((s) => mintToken(this.env.ROOM_SECRET, { r: room, s, f: fmt })));
+      const tokens = await Promise.all(([0, 1] as const).map((s) => mintToken(this.env.ROOM_SECRET, { r: room, s, f: fmt, p: pair[s]!.w.p })));
       for (const [i, { ws }] of pair.entries()) {
         send(ws, { t: 'match', room, token: tokens[i]!, slot: i as 0 | 1, fmt });
         ws.close(1000, 'matched');
@@ -196,9 +203,10 @@ function ownDeadline(w: Waiting): number {
 
 /**
  * When two waiters may be matched: tolerance is 1 band, plus 1 per WIDEN_EVERY_MS the longer waiter
- * has waited. Infinity if they never can (format or sim version).
+ * has waited. Infinity if they never can (format, sim version, or the same player twice).
  */
 function pairReadyAt(a: Waiting, b: Waiting): number {
+  if (a.p !== undefined && a.p === b.p) return Infinity;
   if (a.v !== b.v || !compatibleFormat(a.pref!, b.pref!)) return Infinity;
   const gap = Math.abs(band(a.trophies!) - band(b.trophies!));
   return Math.min(a.joinedAt!, b.joinedAt!) + Math.max(0, gap - 1) * WIDEN_EVERY_MS;

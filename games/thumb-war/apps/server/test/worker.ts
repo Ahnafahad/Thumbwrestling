@@ -7,7 +7,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 export const SECRET = 'test-secret-0123456789abcdefghijklmnopqrstuv';
 
 /** Bundles the Worker exactly like wrangler would, but with the mock sim registered for /verify. */
-export async function bundleWorker(opts: { registry?: string; limits?: string; entry?: string } = {}): Promise<string> {
+export async function bundleWorker(opts: { registry?: string; limits?: string; entry?: string; economy?: string } = {}): Promise<string> {
   const out = await build({
     entryPoints: [join(here, opts.entry ?? '../src/index.ts')],
     bundle: true,
@@ -21,6 +21,9 @@ export async function bundleWorker(opts: { registry?: string; limits?: string; e
         setup(b) {
           b.onResolve({ filter: /sim-registry\.ts$/ }, (args) =>
             args.importer.includes('/src/') ? { path: join(here, opts.registry ?? 'sim-registry.mock.ts') } : undefined,
+          );
+          b.onResolve({ filter: /economy-config\.ts$/ }, (args) =>
+            opts.economy && args.importer.includes('/src/') ? { path: join(here, opts.economy) } : undefined,
           );
           // Drills shorten timeouts by swapping src/limits.ts (the replacement re-exports the real one).
           b.onResolve({ filter: /\/limits\.ts$/ }, (args) =>
@@ -40,6 +43,7 @@ export interface WorkerOptions {
   registry?: string;
   limits?: string;
   entry?: string;
+  economy?: string;
   /** Plain-text vars, e.g. ALLOWED_ORIGINS. */
   vars?: Record<string, string>;
   /** Directory for Durable Object storage, so a test can restart the runtime and keep the data. */
@@ -57,7 +61,7 @@ export async function startWorker(opts: WorkerOptions = {}): Promise<Miniflare> 
     script: await bundleWorker(opts),
     compatibilityDate: '2026-12-01',
     // SQLite-backed, like new_sqlite_classes in wrangler.jsonc.
-    durableObjects: { ROOM: { className: 'RoomDO', useSQLite: true }, MATCHMAKER: { className: 'MatchmakerDO', useSQLite: true } },
+    durableObjects: { ROOM: { className: 'RoomDO', useSQLite: true }, MATCHMAKER: { className: 'MatchmakerDO', useSQLite: true }, PLAYER: { className: 'PlayerDO', useSQLite: true } },
     bindings: { ...(opts.secret === '' ? {} : { ROOM_SECRET: opts.secret ?? SECRET }), ...opts.vars },
     ...(opts.edgeLimit ? { ratelimits: { EDGE_LIMIT: { namespace_id: '1001', simple: { limit: opts.edgeLimit, period: 60 } } } } : {}),
     ...(opts.onLog

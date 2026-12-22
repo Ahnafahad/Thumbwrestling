@@ -12,6 +12,7 @@
     "load": "vitest run --config load/vitest.config.ts"
   },
   "dependencies": {
+    "@thumb-war/meta": "*",
     "@thumb-war/net": "*"
   },
   "devDependencies": {
