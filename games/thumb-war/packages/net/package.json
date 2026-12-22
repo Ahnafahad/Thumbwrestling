@@ -1,0 +1,25 @@
+{
+  "name": "@thumb-war/net",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Rollback netcode for Thumb War: session, transports (loopback, lossy-sim, WebRTC), replays, harness",
+  "exports": {
+    ".": "./src/index.ts",
+    "./core": "./src/core.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "harness": "node --experimental-strip-types --no-warnings scripts/harness.ts",
+    "test:browser": "node scripts/browser-webrtc.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "esbuild": "^0.28.2",
+    "fast-check": "^5.0.1",
+    "playwright": "^1.63.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
