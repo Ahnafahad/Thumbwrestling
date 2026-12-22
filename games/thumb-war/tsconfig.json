@@ -16,5 +16,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["packages/*/src", "packages/*/test", "tools/*/src", "tests"]
+  "include": ["packages/sim/src", "packages/sim/test", "packages/bots/src", "packages/bots/test", "tools/*/src", "tests"]
 }

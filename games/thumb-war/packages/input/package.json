@@ -1,0 +1,17 @@
+{
+  "name": "@thumb-war/input",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pure gesture recognizer and view-relative mapping → 1-byte frame inputs (bible §5.2, §6.1)",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "fast-check": "^5.0.1",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
