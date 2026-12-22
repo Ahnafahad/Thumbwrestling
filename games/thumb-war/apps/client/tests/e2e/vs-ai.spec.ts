@@ -58,7 +58,12 @@ async function touchDriver(page: Page): Promise<Driver> {
   const cx = vp.width / 2, cy = vp.height * 0.55;
   const S = 47, L = 130; // ≈ 8 mm half, 22 mm full on a 412 px phone
   return async (a) => {
-    if (a === 'action') return page.touchscreen.tap(cx, cy);
+    if (a === 'action') { // real-finger tap, timestamped (see swipe)
+      const t0 = Date.now() / 1000;
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: cx, y: cy, id: 1 }], timestamp: t0 });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [], timestamp: t0 + 0.06 });
+      return;
+    }
     if (a === 'lunge') return swipe(cdp, cx - 60, cy, L, 0, 40, 4);
     const [dx, dy] = a === 'toward' ? [S, 0] : a === 'away' ? [-S, 0] : a === 'left' ? [0, -S] : [0, S];
     return swipe(cdp, cx, cy, dx, dy, 120, 6);

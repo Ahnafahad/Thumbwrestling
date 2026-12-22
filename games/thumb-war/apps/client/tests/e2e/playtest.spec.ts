@@ -214,6 +214,12 @@ async function swipe(page: Page, cdp: CDPSession, x0: number, y0: number, dx: nu
   }
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [], timestamp: t0 + (ms + 8) / 1000 });
 }
+/** Real-finger tap through CDP (≈ 60 ms contact), timestamped like `swipe` so slow software GL can't stretch it past the 180 ms tap limit. */
+async function tapAt(cdp: CDPSession, x: number, y: number, ms = 60) {
+  const t0 = Date.now() / 1000;
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }], timestamp: t0 });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [], timestamp: t0 + ms / 1000 });
+}
 type EmitRec = { t: number; kind: string; desc: string };
 const emits = async (page: Page) => (await st(page) as unknown as { emits: EmitRec[] }).emits;
 
@@ -279,7 +285,7 @@ test('mobile Side Profile: touch swipes, upgrade, tap, flick, edge margin @mobil
   // a quick tap is the action byte
   await page.waitForTimeout(500);
   await clearInputs(page);
-  await page.touchscreen.tap(cx, cy);
+  await tapAt(cdp, cx, cy);
   expect((await lastInputs(page, 1))[0]).toMatchObject({ kind: 'action' });
   // a fast upward flick emits the kick-out FLICK byte one frame after its commit
   await page.waitForTimeout(500);
@@ -336,7 +342,7 @@ test('mobile: a bout against the bot plays to the result screen with touch only 
   while ((await st(page)).flow === 'fight') {
     const s = await st(page);
     const me = s.thumbs[0], them = s.thumbs[1];
-    if (them.state === 'staggered' || them.state === 'parried' || s.events.slice(-3).includes('pinRingOn')) await page.touchscreen.tap(cx, cy);
+    if (them.state === 'staggered' || them.state === 'parried' || s.events.slice(-3).includes('pinRingOn')) await tapAt(cdp, cx, cy);
     else if (Math.abs(me.y - them.y) > 450) await swipe(page, cdp, cx - 50, cy, 130, 0, 40, 4); // lunge
     else await swipe(page, cdp, cx, cy, n % 3 ? 47 : -47, 0, 120, 6);
     n++;
