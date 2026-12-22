@@ -19,8 +19,8 @@ import { createArena } from './render/arena';
 import { CameraRig } from './render/cameras';
 import { Fighters } from './render/fighters';
 import { PALETTE } from './render/style';
-import { createBot, sim, SIM_IS_MOCK, type BotBrain, type SimEvent, type SimState, type SimView } from './sim';
-import { matchOver, newMatch, recordBout, type Format, type MatchState } from './sim/match';
+import { createBot, idleBot, sim, toSimByte, type BotBrain, type BotKind, type SimEvent, type SimState, type SimView } from './sim';
+import { newMatch, nextBout, recordBout, type Format, type MatchState } from './sim/match';
 import { Hud } from './ui/hud';
 import { Screens } from './ui/screens';
 import { loadSettings, saveSettings, type Settings } from './ui/settings';
@@ -90,24 +90,24 @@ type Flow = 'load' | 'menu' | 'intro' | 'fight' | 'boutEnd' | 'paused' | 'result
 let flow: Flow = 'load';
 let match: MatchState = newMatch(1);
 let state: SimState = sim.create({ seed: 1 });
+let opponent: BotKind = 'coach';
 let prevView: SimView = sim.view(state);
 let curView: SimView = prevView;
-let bot: BotBrain = createBot(1);
+let bot: BotBrain = idleBot;
 let flowTimer = 0;
-let lastResult: 0 | 1 | 2 = 2;
 const stepper = new FixedStep();
 const dispatcher = new EventDispatcher();
 const inputLog: { frame: number; byte: number; desc: string; kind: string; screen?: string }[] = [];
 const eventLog: SimEvent[] = [];
-const idleBot = testFlag('idlebot'); // test builds: an opponent that never moves
+const idleBot_ = testFlag('idlebot'); // test builds: an opponent that never moves
 let seed = testParam('seed') ?? (Date.now() & 0xffff);
 
 const screens = new Screens(document.querySelector('#ui')!, settings, {
-  playAI: (format) => startMatch(format),
+  playAI: (format, opp) => startMatch(format, opp),
   settingsChanged: () => applySettings(),
   resume: () => resume(),
   quitToHome: () => goHome(),
-  rematch: () => startMatch(match.format),
+  rematch: () => startMatch(match.format, opponent),
   uiSound: () => { unlockAudio(); sfx.ui(); },
 });
 const hud = new Hud(document.querySelector('#ui')!, () => pause());
@@ -142,16 +142,19 @@ function onEmit(e: Emit) {
 }
 
 function resetBout() {
-  state = sim.create({ seed: seed++ });
+  // Grit carries between the bouts of a match (§4.6.7): the match layer builds each bout.
+  state = match.over ? sim.create({ seed }) : { bout: nextBout(match), events: [] };
+  seed = (seed + 1) & 0x7fffffff;
   prevView = curView = sim.view(state);
   dispatcher.reset();
   arena.setTension(0);
-  bot = idleBot ? { next: () => 0 } : createBot(seed * 7 + 3);
+  bot = idleBot_ ? idleBot : createBot(opponent, seed * 7 + 3);
   stepper.reset();
 }
 
-function startMatch(format: Format) {
+function startMatch(format: Format, opp: BotKind) {
   unlockAudio();
+  opponent = opp;
   match = newMatch(format);
   resetBout();
   screens.hideAll();
@@ -170,7 +173,7 @@ function beginFight() {
   rig.set(settings.camera);
   binding.setEnabled(true);
   stepper.reset();
-  hud.callout(match.format === 3 ? `Bout ${match.bout}` : 'Fight!', 800);
+  hud.callout(match.format === 3 ? `Bout ${match.bouts.length + 1}` : 'Fight!', 800);
 }
 
 function pause() {
@@ -199,18 +202,17 @@ function goHome() {
 }
 
 function endBout(result: 0 | 1 | 2) {
-  lastResult = result;
   flow = 'boutEnd';
   flowTimer = 0;
   binding.setEnabled(false);
   hud.callout(result === 0 ? 'You take it!' : result === 1 ? 'They take it!' : 'Draw!', 1400);
   rig.set('hero');
-  match = recordBout(match, result);
+  match = recordBout(match, state.bout);
   hud.update(curView, match);
 }
 
 function afterBout() {
-  if (matchOver(match, lastResult)) {
+  if (match.over) {
     flow = 'result';
     hud.show(false);
     rig.set('broadcast');
@@ -227,12 +229,12 @@ function afterBout() {
 
 function tick() {
   const b1 = binding.queue.take();
-  const b2 = bot.next(curView);
+  const b2 = bot.next(state); // packages/bots speak sim bytes already
   if (b1) {
     inputLog.push({ frame: curView.frame + 1, byte: b1, desc: describe(b1), kind: 'p1' });
     if (inputLog.length > 300) inputLog.shift();
   }
-  state = sim.step(state, b1, b2);
+  state = sim.stepRaw(state, toSimByte(b1, state.bout, 0), b2);
   prevView = curView;
   curView = sim.view(state);
   dispatcher.dispatch(sim.events(state), curView.frame);
@@ -291,8 +293,6 @@ rig.set('broadcast', true);
   screens.show('home');
 })();
 
-if (SIM_IS_MOCK) console.info('[thumb-war] running on the MOCK sim; swap in packages/sim when it lands');
-
 exposeTestHooks({
   getState: () => ({
     flow,
@@ -311,7 +311,8 @@ exposeTestHooks({
     inputs: inputLog.slice(-40),
     emits: emitLog.slice(),
     events: eventLog.slice(-40).map((e) => e.type),
-    simIsMock: SIM_IS_MOCK,
+    opponent: bot.kind,
+    bout: { winner: state.bout.winner, endReason: state.bout.endReason, bellRule: state.bout.bellRule },
     ikErrorMm: fighters.ikError.map((e) => Math.round(e * 1000)),
   }),
   renderer: () => ({ ...renderer.info.render, programs: renderer.info.programs?.length ?? 0 }),

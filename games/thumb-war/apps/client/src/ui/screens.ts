@@ -2,12 +2,13 @@
 // Only the top screen is visible and focusable; every screen focuses its first control on show.
 
 import type { Format } from '../sim/match';
+import { BOT_INFO, BOT_KINDS, type BotKind } from '../sim/bot';
 import type { Settings } from './settings';
 
 export type ScreenId = 'load' | 'home' | 'vsai' | 'friend' | 'quick' | 'settings' | 'pause' | 'result';
 
 export type Actions = {
-  playAI(format: Format): void;
+  playAI(format: Format, opponent: BotKind): void;
   settingsChanged(s: Settings): void;
   resume(): void;
   quitToHome(): void;
@@ -151,14 +152,21 @@ export class Screens {
     // ---- vs AI ----
     const vsai = this.screen('vsai');
     const aiCard = h('div', { class: 'card' });
+    const oppCard = h('div', { class: 'opp-card', id: 'opp-card' });
+    const showOpp = () => {
+      const o = BOT_INFO[s.opponent];
+      oppCard.innerHTML = `<div class="avatar">${o.initial}</div><div><div style="font-weight:900;font-size:18px">${o.name}</div><div class="note">${o.blurb}</div></div>`;
+    };
+    showOpp();
     aiCard.append(
       h('h2', {}, 'Opponent'),
-      h('div', { class: 'opp-card' }, '<div class="avatar">S</div><div><div style="font-weight:900;font-size:18px">Sparring Partner</div><div class="note">Practice bot. Coach, Hustler, Lightning and the Professor join when the bot brains land.</div></div>'),
+      oppCard,
+      seg<BotKind>('Opponent', BOT_KINDS.map((k) => [k, BOT_INFO[k].name.replace(/^The /, '')]), s.opponent, (v) => { s.opponent = v; showOpp(); this.act.settingsChanged(s); }, 'vsai-opponent'),
       h('h2', {}, 'Format'),
       seg<Format>('Match format', [[1, 'Single bout'], [3, 'Best of 3']], this.formatChoice, (v) => (this.formatChoice = v), 'vsai-format'),
     );
     vsai.append(this.back(), h('div', { class: 'plate small' }, '<h1>VS AI</h1>'), aiCard, h('div', { class: 'stack' }));
-    vsai.querySelector('.stack')!.append(this.button('Fight!', 'primary', () => this.act.playAI(this.formatChoice), { 'data-action': 'start-ai', 'data-autofocus': '' }));
+    vsai.querySelector('.stack')!.append(this.button('Fight!', 'primary', () => this.act.playAI(this.formatChoice, s.opponent), { 'data-action': 'start-ai', 'data-autofocus': '' }));
 
     // ---- Challenge a Friend ----
     const friend = this.screen('friend');
@@ -184,7 +192,7 @@ export class Screens {
     const quick = this.screen('quick');
     const qCard = h('div', { class: 'card' });
     const status = h('div', { class: 'opp-card', id: 'quick-status' }, '<div class="spinner" aria-hidden="true"></div><div><div style="font-weight:900;font-size:18px">Matchmaking</div><div class="note" id="quick-note">Pick a format and search.</div></div>');
-    const botOffer = this.button('Fight a bot while you wait', 'teal', () => this.act.playAI(s.quickMatchPref === 'bo3' ? 3 : 1), { 'data-action': 'quick-bot' });
+    const botOffer = this.button('Fight a bot while you wait', 'teal', () => this.act.playAI(s.quickMatchPref === 'bo3' ? 3 : 1, s.opponent), { 'data-action': 'quick-bot' });
     botOffer.hidden = true;
     const search = this.button('Search', 'primary', () => {
       let secs = 0;

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
-import { Dir, encodeSwipe, FLICK, ACTION } from '@thumb-war/input';
+import { Dir, encodeSwipe, FLICK, ACTION, isValidByte } from '@thumb-war/input';
 import { FixedStep } from '../../src/loop/fixedStep';
 import { EventDispatcher } from '../../src/fx/dispatcher';
-import { matchOver, newMatch, recordBout } from '../../src/sim/match';
-import { mockSim } from '../../src/sim/mock';
-import { createMockBot } from '../../src/sim/bot';
+import { CONFIG, FLICK as SIM_FLICK, S, TAP as SIM_TAP, createBout, decodeInput, isValidInput } from '@thumb-war/sim';
+import { MAX_BOUTS, newMatch, nextBout, recordBout } from '../../src/sim/match';
+import { mapEvents, realSim as sim, toSimByte } from '../../src/sim/real';
+import { BOT_KINDS, createBot, type BotKind } from '../../src/sim/bot';
 import { BOUT_FRAMES, type SimEvent } from '../../src/sim/api';
 import { defaults, sanitize } from '../../src/ui/settings';
 
@@ -66,73 +67,123 @@ describe('event dispatcher dedupe (§4.10)', () => {
   });
 });
 
-describe('match layer (§4.9)', () => {
-  it('Bo1 ends after one decided bout', () => {
-    const m = recordBout(newMatch(1), 0);
-    expect(m.winner).toBe(0);
-    expect(matchOver(m, 0)).toBe(true);
-  });
-  it('Bo3 needs two wins', () => {
-    let m = recordBout(newMatch(3), 1);
-    expect(matchOver(m, 1)).toBe(false);
-    m = recordBout(m, 0);
-    expect(matchOver(m, 0)).toBe(false);
-    m = recordBout(m, 0);
-    expect(m.winner).toBe(0);
-    expect(m.wins).toEqual([2, 1]);
-  });
-  it('a Bo1 draw is a drawn match', () => {
-    const m = recordBout(newMatch(1), 2);
-    expect(matchOver(m, 2)).toBe(true);
-    expect(m.winner).toBe(-1);
-  });
-  it('Bo3 always terminates within 5 bouts', () => {
-    fc.assert(fc.property(fc.array(fc.constantFrom(0, 1, 2) as fc.Arbitrary<0 | 1 | 2>, { minLength: 5, maxLength: 5 }), (rs) => {
-      let m = newMatch(3), over = false;
-      for (const r of rs) { m = recordBout(m, r); if (matchOver(m, r)) { over = true; break; } }
-      expect(over).toBe(true);
+describe('packages/sim adapter (src/sim/real.ts)', () => {
+  const bout = () => createBout();
+  it('converts every valid input byte to the equivalent sim byte', () => {
+    fc.assert(fc.property(fc.constantFrom(1, 2, 3, 4) as fc.Arbitrary<1 | 2 | 3 | 4>, fc.constantFrom(0, 1) as fc.Arbitrary<0 | 1>, fc.integer({ min: 0, max: 7 }), (dir, tier, level) => {
+      const sb = toSimByte(encodeSwipe(dir, tier, level), bout(), 0);
+      expect(decodeInput(sb)).toEqual({ dir, full: tier === 1, level, tap: false });
+      expect(isValidInput(sb)).toBe(true);
     }));
+    expect(toSimByte(0, bout(), 0)).toBe(0);
+    expect(toSimByte(ACTION, bout(), 0)).toBe(SIM_TAP);
   });
-});
+  it('drops a FLICK outside a pin, and turns ACTION / FLICK into the kick-out flick while pinned', () => {
+    const b = bout();
+    expect(toSimByte(FLICK, b, 0)).toBe(0);
+    b.p[0].state = S.pinned;
+    expect(toSimByte(FLICK, b, 0)).toBe(SIM_FLICK);
+    expect(toSimByte(ACTION, b, 0)).toBe(SIM_FLICK);
+    expect(toSimByte(ACTION, b, 1)).toBe(SIM_TAP);
+  });
+  it('invalid input bytes are no input', () => {
+    for (let x = 0; x < 256; x++) if (!isValidByte(x)) expect(toSimByte(x, bout(), 0)).toBe(0);
+  });
 
-describe('mock sim (stand-in for packages/sim)', () => {
-  const run = (seed: number, p1: (f: number) => number) => {
-    let s = mockSim.create({ seed });
-    const bot = createMockBot(seed);
+  const run = (seed: number, kind: BotKind, p1: (f: number) => number) => {
+    let s = sim.create({ seed });
+    const bot = createBot(kind, seed);
     const sums: number[] = [];
-    for (let f = 0; f < BOUT_FRAMES + 200 && mockSim.view(s).result === -1; f++) {
-      s = mockSim.step(s, p1(f), bot.next(mockSim.view(s)));
-      if (f % 30 === 0) sums.push(mockSim.checksum(s));
+    for (let f = 0; f < BOUT_FRAMES + 10 && sim.view(s).result === -1; f++) {
+      s = sim.stepRaw(s, toSimByte(p1(f), s.bout, 0), bot.next(s));
+      if (f % 30 === 0) sums.push(sim.checksum(s));
     }
     return { s, sums };
   };
-  it('is deterministic and every bout ends', () => {
-    fc.assert(fc.property(fc.integer({ min: 1, max: 1e6 }), (seed) => {
+  it('bouts vs every bot are deterministic and end by the bell', () => {
+    fc.assert(fc.property(fc.integer({ min: 1, max: 1e6 }), fc.constantFrom(...BOT_KINDS), (seed, kind) => {
       const input = (f: number) => (f % 37 === 0 ? encodeSwipe(Dir.TOWARD, (f >> 5) & 1 ? 1 : 0, f % 8) : f % 53 === 0 ? ACTION : f % 71 === 0 ? FLICK : 0);
-      const a = run(seed, input), b = run(seed, input);
+      const a = run(seed, kind, input), b = run(seed, kind, input);
       expect(a.sums).toEqual(b.sums);
-      expect(mockSim.view(a.s).result).not.toBe(-1);
-    }), { numRuns: 20 });
+      expect(sim.view(a.s).result).not.toBe(-1);
+      expect(sim.view(a.s).frame).toBeLessThanOrEqual(BOUT_FRAMES);
+    }), { numRuns: 12 });
   });
-  it('a full lunge from rest reaches and Presses an idle opponent', () => {
-    let s = mockSim.create({ seed: 1 });
-    s = mockSim.step(s, encodeSwipe(Dir.TOWARD, 1, 7), 0);
-    const seen: string[] = [];
-    for (let i = 0; i < 40; i++) { s = mockSim.step(s, 0, 0); seen.push(...mockSim.events(s).map((e) => e.type)); }
-    expect(seen).toContain('hitPress');
+  it('view mirrors the sim: positions, Grip points, clock, phase', () => {
+    const s = sim.create({ seed: 1 });
+    const v = sim.view(s);
+    expect(v.thumbs[0].y).toBeLessThan(0);
+    expect(v.thumbs[1].y).toBeGreaterThan(0);
+    expect(v.thumbs[0].grip).toBe(CONFIG.grip.start);
+    expect(v.clock).toBe(CONFIG.clock.bellAt);
+    expect(v.phase).toBe('opening');
+    expect(v.result).toBe(-1);
+  });
+  it('a full lunge into an idle opponent is a Press, located at the contact', () => {
+    let s = sim.create({ seed: 1 });
+    // close in first: the sim's rest gap is wider than a single Lunge from rest
+    const seen: SimEvent[] = [];
+    for (let i = 0; i < 300 && !seen.some((e) => e.type === 'hitPress'); i++) {
+      const v = sim.view(s);
+      const gap = v.thumbs[1].y - v.thumbs[0].y;
+      const byte = v.thumbs[0].state === 'neutral' ? (gap > 560 ? encodeSwipe(Dir.TOWARD, 0, 7) : encodeSwipe(Dir.TOWARD, 1, 7)) : 0;
+      s = sim.step(s, byte, 0);
+      seen.push(...sim.events(s));
+    }
+    const press = seen.find((e) => e.type === 'hitPress');
+    expect(press?.player).toBe(0);
+    expect(press?.x).toBeTypeOf('number');
   });
   it('P2 inputs are mirrored: toward moves P2 to −y', () => {
-    let s = mockSim.create({ seed: 1 });
-    const y0 = mockSim.view(s).thumbs[1].y;
-    s = mockSim.step(s, 0, encodeSwipe(Dir.TOWARD, 0, 0));
-    for (let i = 0; i < 12; i++) s = mockSim.step(s, 0, 0);
-    expect(mockSim.view(s).thumbs[1].y).toBeLessThan(y0);
+    let s = sim.create({ seed: 1 });
+    const y0 = sim.view(s).thumbs[1].y;
+    s = sim.step(s, 0, encodeSwipe(Dir.TOWARD, 0, 0));
+    for (let i = 0; i < 12; i++) s = sim.step(s, 0, 0);
+    expect(sim.view(s).thumbs[1].y).toBeLessThan(y0);
   });
-  it('the clock ends the bout at 30 s', () => {
-    let s = mockSim.create({ seed: 1 });
-    for (let i = 0; i < BOUT_FRAMES; i++) s = mockSim.step(s, 0, 0);
-    expect(mockSim.view(s).result).toBe(2);
-    expect(mockSim.view(s).clock).toBe(0);
+  it('the bell ends an idle bout at 30 s as a draw', () => {
+    let s = sim.create({ seed: 1 });
+    for (let i = 0; i < BOUT_FRAMES; i++) s = sim.step(s, 0, 0);
+    expect(sim.view(s).result).toBe(2);
+    expect(sim.view(s).clock).toBe(0);
+    expect(sim.events(s).map((e) => e.type)).toContain('bell');
+  });
+  it('the HUD arc agrees with the sim: a flick shown inside the sweet zone kicks out', () => {
+    // Build a pinned state directly (P1 pinned by P2) and flick at every arc phase.
+    for (let phase = 0; phase < CONFIG.pin.arcPeriod; phase++) {
+      const b = createBout();
+      b.p[0].state = S.pinned; b.p[1].state = S.pinning; b.p[0].pinT = phase; b.p[0].gripAtPin = 0;
+      const s0 = { bout: b, events: [] };
+      const pv = sim.view(s0).pin!;
+      expect(pv.pinner).toBe(1);
+      const inZone = pv.arc >= pv.sweet[0] && pv.arc <= pv.sweet[1];
+      const s1 = sim.step(s0, ACTION, 0);
+      const types = sim.events(s1).map((e) => e.type);
+      expect(types.includes('kickOut'), `phase ${phase} arc ${pv.arc}`).toBe(inZone);
+    }
+  });
+  it('beat events name the pinner; one Even Clash event per clash', () => {
+    const raw = [{ f: 5, type: 'beat' as const, p: 0, v: 1 }, { f: 6, type: 'clashEven' as const, p: 0, v: 0 }, { f: 6, type: 'clashEven' as const, p: 1, v: 0 }, { f: 7, type: 'phaseChange' as const, p: -1, v: 1 }];
+    const out = mapEvents(raw, createBout());
+    expect(out.map((e) => [e.type, e.player])).toEqual([['beat', 1], ['clashEven', 0], ['phaseChange', 0]]);
+    expect(out[2]!.data).toBe(1);
+  });
+});
+
+describe('match layer (packages/sim, §4.9)', () => {
+  it('a vs-AI Bo3 plays to completion with Grit carried between bouts', () => {
+    let m = newMatch(3);
+    let seed = 9;
+    while (!m.over) {
+      let s = { bout: nextBout(m), events: [] as readonly SimEvent[] };
+      const me = createBot('hustler', seed, 0), them = createBot('lightning', seed + 1);
+      while (s.bout.over === 0) s = sim.stepRaw(s, me.next(s), them.next(s));
+      m = recordBout(m, s.bout);
+      expect(m.grit).toEqual([s.bout.p[0].grit, s.bout.p[1].grit]);
+      seed++;
+    }
+    expect([0, 1, 2]).toContain(m.winner);
+    expect(m.bouts.length).toBeLessThanOrEqual(MAX_BOUTS[3]);
   });
 });
 

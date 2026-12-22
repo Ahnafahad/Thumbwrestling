@@ -2,10 +2,13 @@
 // blocked the game still runs with defaults). Camera is presentation-only and never synced (§6.1).
 import type { CameraId } from '@thumb-war/input';
 import type { Format } from '../sim/match';
+import { isBotKind, type BotKind } from '../sim/bot';
 
 export type Settings = {
   camera: CameraId;
   format: Format;
+  /** Last vs-AI opponent (bible §8). */
+  opponent: BotKind;
   volSfx: number; // 0…1
   volMusic: number;
   volAnnouncer: number;
@@ -23,6 +26,7 @@ export function defaults(prefersReducedMotion = false): Settings {
   return {
     camera: 'side', // D7
     format: 1,
+    opponent: 'coach',
     volSfx: 0.8,
     volMusic: 0.5,
     volAnnouncer: 0.8,
@@ -42,6 +46,7 @@ export function sanitize(raw: unknown, base: Settings): Settings {
   const r = raw as Record<string, unknown>;
   if (r.camera === 'side' || r.camera === 'knuckle') out.camera = r.camera;
   if (r.format === 1 || r.format === 3) out.format = r.format;
+  if (isBotKind(r.opponent)) out.opponent = r.opponent;
   for (const k of ['volSfx', 'volMusic', 'volAnnouncer'] as const) {
     const v = r[k];
     if (typeof v === 'number' && Number.isFinite(v)) out[k] = Math.min(1, Math.max(0, v));
