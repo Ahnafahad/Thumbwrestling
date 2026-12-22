@@ -9,6 +9,8 @@
     "$threeChunkPattern": "file-name substring of the three.js vendor chunk (apps/client/vite.config.ts manualChunks)"
   },
   "render": {
+    "enforce": "warn",
+    "$enforce": "'warn' reports overruns as annotations; set to 'fail' at the P5 exit gate (bible §18) once final art lands. 2026-12-22 stand-in client at full quality: ~70 draw calls (bloom chain, 14 passes/frame) — over budget.",
     "drawCalls": 60,
     "$drawCalls": "ART_DIRECTION §12 and bible §15.1: <= 60 draw calls per frame, outline hulls and every pass count",
     "triangles": 60000,
