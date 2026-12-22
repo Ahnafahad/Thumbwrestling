@@ -7,8 +7,10 @@ import {
   type WireFormat,
 } from '@thumb-war/net/core';
 import type { Env } from './env.ts';
+import { MAX_CONNECTS_PER_SLOT, MAX_ROOM_MESSAGES_PER_SOCKET, MAX_SDP_PER_SLOT, ROOM_TTL_MS } from './limits.ts';
+import { errorName, logError } from './log.ts';
 import { SIMS } from './sim-registry.ts';
-import { parseFrame, toRoomMessage } from './validate.ts';
+import { isAbusiveFrame, parseFrame, toRoomMessage, VERSION_RE } from './validate.ts';
 
 /**
  * RoomDO: one per match. Short-lived WebRTC signaling relay (bible §13.4, §14) plus the two players'
@@ -16,20 +18,24 @@ import { parseFrame, toRoomMessage } from './validate.ts';
  * room token and passes the slot / format in internal headers.
  *
  * Uses the WebSocket Hibernation API so an idle room costs no duration. Every inbound message is
- * validated, counted and capped. The whole room deletes itself 15 minutes after creation.
+ * validated, counted and capped. The whole room deletes itself 15 minutes after creation
+ * (friend rooms: after the guest joined).
  */
 
 interface Meta {
   fmt: WireFormat;
   /** Match seed chosen here, so no client can choose it. Replays must carry it. */
   seed: number;
-  createdAt: number;
+  /** When the room deletes itself, epoch ms. */
+  expiresAt: number;
   friend: boolean;
   claimed: boolean;
   /** Connections accepted per slot (reconnects allowed, but bounded). */
   connects: [number, number];
   /** SDP messages relayed per slot. */
   sdps: [number, number];
+  /** Sim version each slot announced, if it did. */
+  versions: [string | null, string | null];
 }
 
 interface Attachment {
@@ -51,11 +57,6 @@ export interface Submission {
 }
 
 export type VerifyStatus = 'pending' | 'verified' | 'disputed' | 'invalid';
-
-export const ROOM_TTL_MS = 15 * 60 * 1000;
-export const MAX_MESSAGES_PER_SOCKET = 20;
-export const MAX_CONNECTS_PER_SLOT = 4;
-export const MAX_SDP_PER_SLOT = 4;
 
 export class RoomDO extends DurableObject<Env> {
   async fetch(req: Request): Promise<Response> {
@@ -82,16 +83,21 @@ export class RoomDO extends DurableObject<Env> {
     const fmt = body?.fmt;
     if (fmt !== 1 && fmt !== 3) return new Response('bad fmt', { status: 400 });
     if (await this.meta()) return new Response('exists', { status: 409 });
-    await this.create(fmt, true);
+    await this.ctx.storage.put('meta', await this.create(fmt, true));
     return Response.json({ fmt });
   }
 
-  /** The guest slot of a friend room can be claimed exactly once. */
+  /**
+   * The guest slot of a friend room can be claimed exactly once. The room's clock restarts here, so a
+   * friend who takes 14 minutes to open the link still gets a full match and result window.
+   */
   private async claim(): Promise<Response> {
     const meta = await this.meta();
     if (!meta || !meta.friend) return new Response('no such room', { status: 404 });
     if (meta.claimed) return new Response('room full', { status: 409 });
     meta.claimed = true;
+    meta.expiresAt = Date.now() + ROOM_TTL_MS;
+    await this.ctx.storage.setAlarm(meta.expiresAt);
     await this.ctx.storage.put('meta', meta);
     return Response.json({ fmt: meta.fmt });
   }
@@ -104,13 +110,19 @@ export class RoomDO extends DurableObject<Env> {
     const fmt = Number(req.headers.get('x-fmt'));
     if ((slot !== 0 && slot !== 1) || (fmt !== 1 && fmt !== 3)) return new Response('bad internal headers', { status: 400 });
 
+    const version = req.headers.get('x-version');
+    if (version !== null && !VERSION_RE.test(version)) return new Response('bad internal headers', { status: 400 });
+
     let meta = await this.meta();
-    // Matchmade rooms are created by their first valid connection (the token proves the matchmaker made it).
+    // Matchmade rooms are created by their first valid connection (the token proves the matchmaker made
+    // it). Friend rooms exist from /friend on, so a friend token without a room means it expired.
+    if (!meta && req.headers.get('x-friend') === '1') return new Response('room expired', { status: 410 });
     if (!meta) meta = await this.create(fmt, false);
     if (meta.fmt !== fmt) return new Response('format mismatch', { status: 403 });
-    if (Date.now() - meta.createdAt > ROOM_TTL_MS) return new Response('room expired', { status: 410 });
+    if (Date.now() > meta.expiresAt) return new Response('room expired', { status: 410 });
     if (meta.connects[slot]! >= MAX_CONNECTS_PER_SLOT) return new Response('too many reconnects', { status: 429 });
     meta.connects[slot]!++;
+    meta.versions[slot] = version;
     await this.ctx.storage.put('meta', meta);
 
     // A reconnect replaces the slot's previous socket. Stale sockets are also ignored by
@@ -126,6 +138,15 @@ export class RoomDO extends DurableObject<Env> {
     server.serializeAttachment({ slot, n: 0, gen: meta.connects[slot]! } satisfies Attachment);
 
     const other = (1 - slot) as 0 | 1;
+    // Different sim versions would desync, so stop before WebRTC even starts.
+    const theirs = meta.versions[other];
+    if (version !== null && theirs && theirs !== version) {
+      for (const ws of [server, ...this.live(other, meta)]) {
+        send(ws, { t: 'error', code: 'version_mismatch' });
+        ws.close(4002, 'version mismatch');
+      }
+      return new Response(null, { status: 101, webSocket: client });
+    }
     const peerPresent = this.live(other, meta).length > 0;
     send(server, { t: 'joined', slot, fmt: meta.fmt, seed: meta.seed, peerPresent });
     // Deliver an SDP the other side sent before we arrived.
@@ -143,7 +164,8 @@ export class RoomDO extends DurableObject<Env> {
     if (!att) return ws.close(1011, 'no state');
     att.n++;
     ws.serializeAttachment(att);
-    if (att.n > MAX_MESSAGES_PER_SOCKET) return ws.close(1008, 'message limit');
+    if (att.n > MAX_ROOM_MESSAGES_PER_SOCKET) return ws.close(1008, 'message limit');
+    if (isAbusiveFrame(raw)) return ws.close(1009, 'frame too large');
     const meta = await this.meta();
     if (!meta) return ws.close(1011, 'room gone');
     if (att.gen !== meta.connects[att.slot]) return ws.close(4000, 'replaced');
@@ -195,45 +217,28 @@ export class RoomDO extends DurableObject<Env> {
   private async verify(req: Request): Promise<Response> {
     const slot = Number(req.headers.get('x-slot'));
     if (slot !== 0 && slot !== 1) return new Response('bad internal headers', { status: 400 });
-    const meta = await this.meta();
-    if (!meta) return new Response('no such room', { status: 404 });
-    if (await this.ctx.storage.get(`result:${slot}`)) return Response.json({ error: 'already submitted' }, { status: 409 });
-
+    // Everything slow comes first. From the check below to the final put there are only storage
+    // awaits, which block other requests to this object, so two uploads can't both be "the first".
     const bytes = new Uint8Array(await req.arrayBuffer());
     if (bytes.length > MAX_REPLAY_BYTES) return Response.json({ error: 'too large' }, { status: 413 });
     const hash = await sha256Hex(bytes);
-    const sub: Submission = { slot, hash, ok: false };
 
-    const decoded = decodeReplay(bytes);
-    if (!decoded.ok) sub.error = decoded.error;
-    else if (decoded.replay.format !== meta.fmt) sub.error = 'format mismatch';
-    else if (decoded.replay.seed !== meta.seed) sub.error = 'seed mismatch';
-    else {
-      const sim = SIMS.find((s) => s.simVersion === decoded.replay.simVersion);
-      if (!sim) sub.error = 'unknown sim version';
-      else {
-        const v = verifyReplay(sim, decoded.replay);
-        if (!v.ok) sub.error = v.error;
-        else {
-          sub.ok = true;
-          sub.winner = v.match.winner;
-          sub.boutWinners = v.match.boutWinners;
-        }
-      }
+    const meta = await this.meta();
+    if (!meta) return Response.json({ error: 'no such room' }, { status: 404 });
+    const other = await this.ctx.storage.get<Submission>(`result:${1 - slot}`);
+    const earlier = await this.ctx.storage.get<Submission>(`result:${slot}`);
+    if (earlier) {
+      // The same bytes again (lost response, or asking how it ended) are answered from the record,
+      // without simulating. Anything else can't replace what the slot already said.
+      return earlier.hash === hash ? verdict(earlier, other) : Response.json({ error: 'already submitted' }, { status: 409 });
     }
+
+    const sub: Submission = { slot, hash, ...judge(bytes, meta) };
     // An invalid submission still uses up the slot's one attempt.
     await this.ctx.storage.put(`result:${slot}`, sub);
-
-    const other = await this.ctx.storage.get<Submission>(`result:${1 - slot}`);
     const status = combine(sub, other);
     if (status !== 'pending') await this.ctx.storage.put('final', { status, winner: status === 'verified' ? sub.winner : undefined });
-    const body: Record<string, unknown> = { status };
-    if (!sub.ok) body.error = sub.error;
-    if (status === 'verified') {
-      body.winner = sub.winner;
-      body.boutWinners = sub.boutWinners;
-    }
-    return Response.json(body, { status: sub.ok ? 200 : 422 });
+    return verdict(sub, other);
   }
 
   // ------------------------------------------------------------------ lifecycle
@@ -252,20 +257,55 @@ export class RoomDO extends DurableObject<Env> {
     return this.ctx.storage.get<Meta>('meta');
   }
 
+  /** New room state with its deletion alarm set. The caller stores it, together with its own changes. */
   private async create(fmt: WireFormat, friend: boolean): Promise<Meta> {
     const meta: Meta = {
       fmt,
       seed: crypto.getRandomValues(new Uint32Array(1))[0]!,
-      createdAt: Date.now(),
+      expiresAt: Date.now() + ROOM_TTL_MS,
       friend,
       claimed: false,
       connects: [0, 0],
       sdps: [0, 0],
+      versions: [null, null],
     };
-    await this.ctx.storage.put('meta', meta);
-    await this.ctx.storage.setAlarm(meta.createdAt + ROOM_TTL_MS);
+    await this.ctx.storage.setAlarm(meta.expiresAt);
     return meta;
   }
+}
+
+/**
+ * Decides one submission from its bytes alone. Cost is bounded: at most MAX_REPLAY_BYTES, 3 bouts and
+ * sim.maxFrames per bout, once per slot. A sim that throws on hostile input is an invalid replay.
+ */
+function judge(bytes: Uint8Array, meta: Meta): Pick<Submission, 'ok' | 'error' | 'winner' | 'boutWinners'> {
+  const fail = (error: string) => ({ ok: false, error });
+  const decoded = decodeReplay(bytes);
+  if (!decoded.ok) return fail(decoded.error);
+  const { replay } = decoded;
+  if (replay.format !== meta.fmt) return fail('format mismatch');
+  if (replay.seed !== meta.seed) return fail('seed mismatch');
+  const sim = SIMS.find((s) => s.simVersion === replay.simVersion);
+  if (!sim) return fail('unknown sim version');
+  try {
+    const v = verifyReplay(sim, replay);
+    return v.ok ? { ok: true, winner: v.match.winner, boutWinners: v.match.boutWinners } : fail(v.error);
+  } catch (err) {
+    logError('verify', `simulation error ${errorName(err)}`);
+    return fail('simulation error');
+  }
+}
+
+/** The answer to an upload; also what repeating the same upload returns. */
+function verdict(sub: Submission, other: Submission | undefined): Response {
+  const status = combine(sub, other);
+  const body: Record<string, unknown> = { status };
+  if (!sub.ok) body.error = sub.error;
+  if (status === 'verified') {
+    body.winner = sub.winner;
+    body.boutWinners = sub.boutWinners;
+  }
+  return Response.json(body, { status: sub.ok ? 200 : 422 });
 }
 
 /** Both players must submit byte-identical replays that verify. */

@@ -1,44 +1,65 @@
 import { DurableObject } from 'cloudflare:workers';
 import type { MatchmakerServerMessage, QueuePreference, WireFormat } from '@thumb-war/net/core';
 import type { Env } from './env.ts';
+import {
+  BAND_SIZE, JOIN_DEADLINE_MS, MAX_QUEUE, MAX_QUEUE_MESSAGES_PER_SOCKET, MAX_QUEUE_PER_CLIENT, MAX_WAIT_MS,
+  MIN_ALARM_GAP_MS, OFFER_OTHER_AFTER_MS, WIDEN_EVERY_MS,
+} from './limits.ts';
+import { errorName, logError } from './log.ts';
 import { mintToken, newRoomId } from './token.ts';
-import { parseFrame, toMatchmakerMessage } from './validate.ts';
+import { isAbusiveFrame, parseFrame, toMatchmakerMessage } from './validate.ts';
 
 /**
  * MatchmakerDO (bible §4.9, §13.4): Quick Match queues Bo1 / Bo3, with "Any" joining both, matched
  * within trophy bands that widen with waiting time. One global instance (idFromName('global')) is
  * plenty for launch scale; shard by region later if needed.
  *
- * Queue state lives in each socket's attachment, so it survives hibernation. A 2 s alarm runs only
- * while somebody is waiting (band widening and the 10 s "try the other format" offer).
+ * Queue state lives in each socket's attachment, so it survives hibernation. The alarm is set for
+ * the next moment something can change (a band widening enough for two waiters, the 10 s "try the
+ * other format" offer, the wait limit), not on a fixed tick: every alarm costs a request, a stored
+ * row and awake time.
  * Per player: 1 upgrade + 1 join (+ 1 optional switch) inbound; the match message closes the socket.
  */
 
 interface Waiting {
   state: 'new' | 'queued' | 'matched';
   n: number;
+  /** Keyed hash of the client address (client-key.ts), for the per-client cap. */
+  c: string;
+  /** Sim version the client announced ('' if none). Only equal versions are matched. */
+  v: string;
+  connectedAt: number;
   pref?: QueuePreference;
   trophies?: number;
   joinedAt?: number;
   offered?: boolean;
 }
 
-export const BAND_SIZE = 100; // trophies per band [TUNE]
-export const WIDEN_EVERY_MS = 5_000; // +1 band of tolerance per 5 s waited [TUNE]
-export const OFFER_OTHER_AFTER_MS = 10_000; // bible §4.9
-export const ALARM_EVERY_MS = 2_000;
-export const MAX_QUEUE = 500;
-export const MAX_MESSAGES_PER_SOCKET = 6;
-/** Stale waiters are dropped (the client shows the bot offer at 20 s, C18, and can rejoin). */
-export const MAX_WAIT_MS = 120_000;
+interface Entry {
+  ws: WebSocket;
+  w: Waiting;
+}
 
 export class MatchmakerDO extends DurableObject<Env> {
   async fetch(req: Request): Promise<Response> {
     if (req.headers.get('Upgrade')?.toLowerCase() !== 'websocket') return new Response('expected websocket', { status: 426 });
-    if (this.ctx.getWebSockets().length >= MAX_QUEUE) return new Response('busy', { status: 503 });
+    const now = Date.now();
+    const c = req.headers.get('x-client') ?? '';
+    let open = 0;
+    let mine = 0;
+    for (const { ws, w } of this.sockets()) {
+      if (w.state === 'new' && now - w.connectedAt >= JOIN_DEADLINE_MS) {
+        ws.close(1008, 'join timeout');
+        continue;
+      }
+      open++;
+      if (w.c === c) mine++;
+    }
+    if (mine >= MAX_QUEUE_PER_CLIENT) return new Response('too many connections', { status: 429 });
+    if (open >= MAX_QUEUE) return new Response('busy', { status: 503 });
     const pair = new WebSocketPair();
     this.ctx.acceptWebSocket(pair[1]);
-    pair[1].serializeAttachment({ state: 'new', n: 0 } satisfies Waiting);
+    save(pair[1], { state: 'new', n: 0, c, v: req.headers.get('x-version') ?? '', connectedAt: now });
     return new Response(null, { status: 101, webSocket: pair[0] });
   }
 
@@ -46,45 +67,57 @@ export class MatchmakerDO extends DurableObject<Env> {
     const w = ws.deserializeAttachment() as Waiting | null;
     if (!w) return ws.close(1011, 'no state');
     w.n++;
-    ws.serializeAttachment(w);
-    if (w.n > MAX_MESSAGES_PER_SOCKET) return ws.close(1008, 'message limit');
+    save(ws, w);
+    if (w.n > MAX_QUEUE_MESSAGES_PER_SOCKET) return ws.close(1008, 'message limit');
+    if (isAbusiveFrame(raw)) return ws.close(1009, 'frame too large');
     const msg = toMatchmakerMessage(parseFrame(raw));
     if (!msg) return send(ws, { t: 'error', code: 'bad_message' });
 
+    const now = Date.now();
     if (msg.t === 'join') {
       if (w.state !== 'new') return send(ws, { t: 'error', code: 'already_joined' });
-      Object.assign(w, { state: 'queued', pref: msg.pref, trophies: msg.trophies, joinedAt: Date.now(), offered: false });
-      ws.serializeAttachment(w);
-      send(ws, { t: 'queued', pref: msg.pref });
+      Object.assign(w, { state: 'queued', pref: msg.pref, trophies: msg.trophies, joinedAt: now, offered: false });
     } else {
       if (w.state !== 'queued') return send(ws, { t: 'error', code: 'not_queued' });
       w.pref = msg.pref;
-      ws.serializeAttachment(w);
-      send(ws, { t: 'queued', pref: msg.pref });
     }
-    if (!(await this.tryMatch(ws, w, Date.now())) && (await this.ctx.storage.getAlarm()) === null) {
-      await this.ctx.storage.setAlarm(Date.now() + ALARM_EVERY_MS);
-    }
+    save(ws, w);
+    send(ws, { t: 'queued', pref: msg.pref });
+
+    const me: Entry = { ws, w };
+    const others = this.queued().filter((e) => e.ws !== ws);
+    if (await this.tryMatch(me, others, now)) return;
+    let wake = ownDeadline(w);
+    for (const o of others) wake = Math.min(wake, pairReadyAt(w, o.w));
+    await this.wakeAt(wake, now);
   }
 
   async alarm(): Promise<void> {
     const now = Date.now();
-    const queued = this.queued().sort((a, b) => a.w.joinedAt! - b.w.joinedAt!);
-    for (const { ws } of queued) {
-      const cur = ws.deserializeAttachment() as Waiting;
-      if (cur.state !== 'queued') continue;
-      if (now - cur.joinedAt! > MAX_WAIT_MS) {
-        ws.close(1000, 'timeout');
+    // One snapshot for the whole pass: tryMatch marks its entries, so nobody is picked twice.
+    const queue = this.queued().sort((a, b) => a.w.joinedAt! - b.w.joinedAt!);
+    for (const e of queue) {
+      if (e.w.state !== 'queued') continue;
+      if (now - e.w.joinedAt! >= MAX_WAIT_MS) {
+        e.w.state = 'matched'; // out of the running for the rest of this pass
+        save(e.ws, e.w);
+        e.ws.close(1000, 'timeout');
         continue;
       }
-      if (await this.tryMatch(ws, cur, now)) continue;
-      if (!cur.offered && cur.pref !== 'any' && now - cur.joinedAt! >= OFFER_OTHER_AFTER_MS) {
-        cur.offered = true;
-        ws.serializeAttachment(cur);
-        send(ws, { t: 'offerOther', pref: cur.pref === 'bo1' ? 'bo3' : 'bo1' });
+      if (await this.tryMatch(e, queue, now)) continue;
+      if (!e.w.offered && e.w.pref !== 'any' && now - e.w.joinedAt! >= OFFER_OTHER_AFTER_MS) {
+        e.w.offered = true;
+        save(e.ws, e.w);
+        send(e.ws, { t: 'offerOther', pref: e.w.pref === 'bo1' ? 'bo3' : 'bo1' });
       }
     }
-    if (this.queued().length > 0) await this.ctx.storage.setAlarm(Date.now() + ALARM_EVERY_MS);
+    const left = queue.filter((e) => e.w.state === 'queued');
+    let wake = Infinity;
+    for (const [i, a] of left.entries()) {
+      wake = Math.min(wake, ownDeadline(a.w));
+      for (let j = i + 1; j < left.length; j++) wake = Math.min(wake, pairReadyAt(a.w, left[j]!.w));
+    }
+    await this.wakeAt(wake, now);
   }
 
   async webSocketClose(ws: WebSocket, code: number): Promise<void> {
@@ -99,45 +132,80 @@ export class MatchmakerDO extends DurableObject<Env> {
     await this.webSocketClose(ws, 1011);
   }
 
-  private queued(): { ws: WebSocket; w: Waiting }[] {
-    const out: { ws: WebSocket; w: Waiting }[] = [];
+  /** Makes sure an alarm fires at `at` or earlier. An earlier one stays, so steady joins can't keep postponing it. */
+  private async wakeAt(at: number, now: number): Promise<void> {
+    if (at === Infinity) return;
+    const current = await this.ctx.storage.getAlarm();
+    const wanted = Math.max(at, now + MIN_ALARM_GAP_MS);
+    if (current === null || wanted < current) await this.ctx.storage.setAlarm(wanted);
+  }
+
+  /** Sockets that are still open (a closing one can linger in getWebSockets). */
+  private sockets(): Entry[] {
+    const out: Entry[] = [];
     for (const ws of this.ctx.getWebSockets()) {
+      if (ws.readyState !== WebSocket.OPEN) continue;
       const w = ws.deserializeAttachment() as Waiting | null;
-      if (w?.state === 'queued') out.push({ ws, w });
+      if (w) out.push({ ws, w });
     }
     return out;
   }
 
+  private queued(): Entry[] {
+    return this.sockets().filter((e) => e.w.state === 'queued');
+  }
+
   /** Best opponent for `me`: compatible format, within the widened band, closest trophies, then longest wait. */
-  private async tryMatch(ws: WebSocket, me: Waiting, now: number): Promise<boolean> {
-    let best: { ws: WebSocket; w: Waiting; fmt: WireFormat; diff: number } | null = null;
-    for (const c of this.queued()) {
-      if (c.ws === ws) continue;
-      const fmt = compatibleFormat(me.pref!, c.w.pref!);
-      if (!fmt) continue;
-      const wait = Math.max(now - me.joinedAt!, now - c.w.joinedAt!);
-      const tolerance = 1 + Math.floor(wait / WIDEN_EVERY_MS);
-      if (Math.abs(band(me.trophies!) - band(c.w.trophies!)) > tolerance) continue;
-      const diff = Math.abs(me.trophies! - c.w.trophies!);
-      if (!best || diff < best.diff || (diff === best.diff && c.w.joinedAt! < best.w.joinedAt!)) best = { ...c, fmt, diff };
+  private async tryMatch(me: Entry, queue: Entry[], now: number): Promise<boolean> {
+    let best: { e: Entry; fmt: WireFormat; diff: number } | null = null;
+    for (const e of queue) {
+      if (e.ws === me.ws || e.w.state !== 'queued' || pairReadyAt(me.w, e.w) > now) continue;
+      const diff = Math.abs(me.w.trophies! - e.w.trophies!);
+      if (!best || diff < best.diff || (diff === best.diff && e.w.joinedAt! < best.e.w.joinedAt!)) {
+        best = { e, fmt: compatibleFormat(me.w.pref!, e.w.pref!)!, diff };
+      }
     }
     if (!best) return false;
+    // Take both out of the queue before the first await, so no other event can match them again.
+    const { fmt } = best;
     // The longer waiter offers (slot 0).
-    const [first, second] = best.w.joinedAt! <= me.joinedAt! ? [best.ws, ws] : [ws, best.ws];
-    const room = newRoomId();
-    const tokens = await Promise.all([
-      mintToken(this.env.ROOM_SECRET, { r: room, s: 0, f: best.fmt }),
-      mintToken(this.env.ROOM_SECRET, { r: room, s: 1, f: best.fmt }),
-    ]);
-    for (const [i, sock] of [first, second].entries()) {
-      const w = sock.deserializeAttachment() as Waiting;
+    const pair = best.e.w.joinedAt! <= me.w.joinedAt! ? [best.e, me] : [me, best.e];
+    for (const { ws, w } of pair) {
       w.state = 'matched';
-      sock.serializeAttachment(w);
-      send(sock, { t: 'match', room, token: tokens[i]!, slot: i as 0 | 1, fmt: best.fmt });
-      sock.close(1000, 'matched');
+      save(ws, w);
+    }
+    try {
+      const room = newRoomId();
+      const tokens = await Promise.all(([0, 1] as const).map((s) => mintToken(this.env.ROOM_SECRET, { r: room, s, f: fmt })));
+      for (const [i, { ws }] of pair.entries()) {
+        send(ws, { t: 'match', room, token: tokens[i]!, slot: i as 0 | 1, fmt });
+        ws.close(1000, 'matched');
+      }
+    } catch (err) {
+      logError('matchmaker', `mint failed ${errorName(err)}`);
+      for (const { ws } of pair) ws.close(1011, 'internal');
     }
     return true;
   }
+}
+
+/** When this waiter needs attention on its own: the other-format offer, then the wait limit. */
+function ownDeadline(w: Waiting): number {
+  return w.joinedAt! + (!w.offered && w.pref !== 'any' ? OFFER_OTHER_AFTER_MS : MAX_WAIT_MS);
+}
+
+/**
+ * When two waiters may be matched: tolerance is 1 band, plus 1 per WIDEN_EVERY_MS the longer waiter
+ * has waited. Infinity if they never can (format or sim version).
+ */
+function pairReadyAt(a: Waiting, b: Waiting): number {
+  if (a.v !== b.v || !compatibleFormat(a.pref!, b.pref!)) return Infinity;
+  const gap = Math.abs(band(a.trophies!) - band(b.trophies!));
+  return Math.min(a.joinedAt!, b.joinedAt!) + Math.max(0, gap - 1) * WIDEN_EVERY_MS;
+}
+
+function save(ws: WebSocket, w: Waiting): void {
+  ws.serializeAttachment(w);
 }
 
 export function band(trophies: number): number {

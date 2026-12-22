@@ -10,6 +10,8 @@ export interface RoomClaims {
   /** Slot: 0 offers, 1 answers. */
   s: 0 | 1;
   f: WireFormat;
+  /** Kind: 'f' = friend room, which must already exist. Absent = matchmade, created by its first connection. */
+  k?: 'f';
   /** Expiry, unix seconds. */
   e: number;
 }
@@ -29,8 +31,8 @@ async function key(secret: string | undefined): Promise<CryptoKey> {
   return crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
 }
 
-export async function mintToken(secret: string | undefined, claims: Omit<RoomClaims, 'e'>, nowS = Math.floor(Date.now() / 1000)): Promise<string> {
-  const payload = b64url(enc.encode(JSON.stringify({ ...claims, e: nowS + TOKEN_TTL_S })));
+export async function mintToken(secret: string | undefined, claims: Omit<RoomClaims, 'e'>, nowS = Math.floor(Date.now() / 1000), ttlS = TOKEN_TTL_S): Promise<string> {
+  const payload = b64url(enc.encode(JSON.stringify({ ...claims, e: nowS + ttlS })));
   const sig = await crypto.subtle.sign('HMAC', await key(secret), enc.encode(payload));
   return `${payload}.${b64url(new Uint8Array(sig))}`;
 }
@@ -59,7 +61,7 @@ export async function verifyToken(secret: string | undefined, token: string | nu
 function isClaims(c: unknown): c is RoomClaims {
   if (typeof c !== 'object' || c === null) return false;
   const o = c as Record<string, unknown>;
-  return typeof o.r === 'string' && ROOM_ID_RE.test(o.r) && (o.s === 0 || o.s === 1) && (o.f === 1 || o.f === 3) && Number.isSafeInteger(o.e);
+  return typeof o.r === 'string' && ROOM_ID_RE.test(o.r) && (o.s === 0 || o.s === 1) && (o.f === 1 || o.f === 3) && (o.k === undefined || o.k === 'f') && Number.isSafeInteger(o.e);
 }
 
 function b64url(b: Uint8Array): string {

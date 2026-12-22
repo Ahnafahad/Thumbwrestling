@@ -14,5 +14,9 @@
     ]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RoomDO", "MatchmakerDO"] }],
+  // Approximate, per Cloudflare location, per route and client address (src/ratelimit.ts is the stricter per-isolate one).
+  "ratelimits": [{ "name": "EDGE_LIMIT", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } }],
+  // Other origins allowed to call the API, comma-separated. Same-origin always works.
+  "vars": { "ALLOWED_ORIGINS": "" },
   "observability": { "enabled": false }
 }
