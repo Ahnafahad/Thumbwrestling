@@ -39,7 +39,7 @@ with a bible Decision Log row.
 | Triangles on screen (largest colour pass, p95) | 60k | report-only until P5 |
 | Asset texture memory (render targets reported separately) | 24 MB | report-only until P5 |
 | Estimated GPU memory (textures + render targets + buffers) | 64 MB | report-only until P5 |
-| Frame time, low quality, software GL (a floor, not a target) | p50 ≤ 250 ms, p95 ≤ 600 ms | yes (catches catastrophic regressions only) |
+| Frame time, low quality, software GL (a floor, not a target) | p50 ≤ 400 ms, p95 ≤ 1000 ms (~2× the GitHub runner's measured p50 189 / p95 390 ms) | yes (catches catastrophic regressions only) |
 
 Render budgets are the **P5 exit gate** (bible §18) and the client still uses stand-in art, so overruns show as
 warning annotations. Flip `render.enforce` to `"fail"` in `budgets.json` at P5. Real-device 60 fps is the CD's

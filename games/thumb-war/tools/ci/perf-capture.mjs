@@ -4,7 +4,7 @@
 // bookkeeping; the client's test-mode stats hook (window.__GAME__.renderer(), three.js renderer.info) is recorded
 // alongside as a cross-check. Software GL (SwiftShader) frame times are a FLOOR, not a target: they only gate
 // catastrophic regressions. Real-device 60 fps checks are the CD's (bible §16.7).
-//   node tools/ci/perf-capture.mjs <dist-test-dir> [--out reports/ci] [--seconds 6] [--game <dir>] [--enforce]
+//   node tools/ci/perf-capture.mjs <dist-test-dir> [--out reports/ci] [--seconds 6] [--max-seconds 45] [--game <dir>] [--enforce]
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -14,6 +14,7 @@ const args = parseArgs();
 const root = args._[0];
 const outDir = args.out ?? 'reports/ci';
 const seconds = Number(args.seconds ?? 6);
+const maxSeconds = Math.max(seconds, Number(args['max-seconds'] ?? 45));
 const gameDir = path.resolve(args.game ?? defaultGameDir);
 const B = budgets();
 const gate = new Gate('render budgets + frame time');
@@ -141,7 +142,15 @@ try {
     // exercise the fight with real key input while sampling
     const t0 = Date.now();
     const keys = ['KeyD', 'KeyA', 'KeyW', 'KeyS', 'Space'];
-    for (let i = 0; Date.now() - t0 < seconds * 1000; i++) { await page.keyboard.press(keys[i % keys.length]); await page.waitForTimeout(180); }
+    // sample for at least `seconds` AND at least minSamples frames (software GL on a CI runner can be ~5 fps at
+    // full quality), capped at maxSeconds so a hung page still ends the gate
+    const enough = () => page.evaluate((n) => window.__GLSTATS__.frames.length >= n, B.frameTime.minSamples + 1);
+    for (let i = 0; ; i++) {
+      const elapsed = Date.now() - t0;
+      if (elapsed >= maxSeconds * 1000 || (elapsed >= seconds * 1000 && (await enough()))) break;
+      await page.keyboard.press(keys[i % keys.length]);
+      await page.waitForTimeout(180);
+    }
     const res = await page.evaluate(() => {
       const S = window.__GLSTATS__;
       const st = window.__GAME__.getState();

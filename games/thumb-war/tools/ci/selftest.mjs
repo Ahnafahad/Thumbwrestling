@@ -124,7 +124,7 @@ if (!args['only-browser']) {
 
 if (!args['no-browser']) {
   // A fake "test build": WebGL2 page with the same hook/flow surface as apps/client, drawing a known load.
-  const fixture = (name, { draws, tris, hooks = true, blank = false }) => {
+  const fixture = (name, { draws, tris, hooks = true, blank = false, spinMs = 0 }) => {
     const dir = path.join(tmp, name);
     write(path.join(dir, 'index.html'), `<!doctype html><meta charset=utf-8><title>fixture</title>
 <style>body{margin:0}canvas{width:100vw;height:100vh;display:block}</style>
@@ -145,7 +145,7 @@ const t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t); gl.texStorage2D(gl.
 let flow='menu', frame=0;
 document.querySelector('[data-action=start-ai]').onclick=()=>{flow='fight'};
 ${hooks ? "window.__GAME__={getState:()=>({flow,frame}),renderer:()=>({calls:0,triangles:0})};" : ''}
-function loop(){frame++;
+function loop(){frame++;${spinMs ? `const until=performance.now()+${spinMs};while(performance.now()<until){}` : ''}
   ${blank ? 'gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);' : `gl.enable(gl.SCISSOR_TEST);
   for(let i=0;i<4;i++){gl.scissor(i*160,0,160,400);gl.clearColor(i*0.25,0.5,1-i*0.25,1);gl.clear(gl.COLOR_BUFFER_BIT);}
   gl.disable(gl.SCISSOR_TEST);`}
@@ -165,6 +165,7 @@ requestAnimationFrame(loop);
   expectExit('perf: 100 draw calls, enforced', 'perf-capture.mjs', [fixture('fx-draws', { draws: 100, tris: 10 }), '--out', path.join(tmp, 'p2'), '--seconds', '2', '--enforce', '--game', defaultGameDir], 'fail', { match: /draw calls/ });
   expectExit('perf: 100 draw calls, report-only mode', 'perf-capture.mjs', [path.join(tmp, 'fx-draws'), '--out', path.join(tmp, 'p3'), '--seconds', '2', '--game', defaultGameDir], 'pass', { match: /report-only/ });
   expectExit('perf: 80k triangles, enforced', 'perf-capture.mjs', [fixture('fx-tris', { draws: 2, tris: 40000 }), '--out', path.join(tmp, 'p4'), '--seconds', '2', '--enforce', '--game', defaultGameDir], 'fail', { match: /triangles/ });
+  expectExit('perf: 600 ms frames (catastrophic slowdown)', 'perf-capture.mjs', [fixture('fx-slow', { draws: 1, tris: 1, spinMs: 600 }), '--out', path.join(tmp, 'p6'), '--seconds', '2', '--game', defaultGameDir], 'fail', { match: /frame time p50/ });
   expectExit('perf: production build (no hooks)', 'perf-capture.mjs', [fixture('fx-nohooks', { draws: 1, tris: 1, hooks: false }), '--out', path.join(tmp, 'p5'), '--seconds', '2', '--game', defaultGameDir], 'fail', { match: /__GAME__/ });
 
   // smoke: served locally with the real infra/static/_headers

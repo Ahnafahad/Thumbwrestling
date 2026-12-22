@@ -22,8 +22,9 @@
   },
   "frameTime": {
     "$comment": "Software GL (SwiftShader) on a CI runner is a FLOOR, not a target (bible §16.7). These limits only catch catastrophic regressions; 60 fps is checked by the CD on real phones.",
-    "maxP50Ms": 250,
-    "maxP95Ms": 600,
+    "maxP50Ms": 400,
+    "maxP95Ms": 1000,
+    "$maxP50Ms": "~2x the measured runner floor: GitHub ubuntu-latest 2026-12-22, low quality, p50 189 ms / p95 390 ms; this container p50 92-112 ms",
     "minSamples": 30
   },
   "net": {
