@@ -8,9 +8,11 @@
     "dev": "WRANGLER_SEND_METRICS=false wrangler dev --local",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "build:check": "WRANGLER_SEND_METRICS=false wrangler deploy --dry-run --outdir dist"
+    "build:check": "WRANGLER_SEND_METRICS=false wrangler deploy --dry-run --outdir dist",
+    "load": "vitest run --config load/vitest.config.ts"
   },
   "dependencies": {
+    "@thumb-war/meta": "*",
     "@thumb-war/net": "*"
   },
   "devDependencies": {

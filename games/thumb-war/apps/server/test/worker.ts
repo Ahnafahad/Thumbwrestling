@@ -7,9 +7,9 @@ const here = dirname(fileURLToPath(import.meta.url));
 export const SECRET = 'test-secret-0123456789abcdefghijklmnopqrstuv';
 
 /** Bundles the Worker exactly like wrangler would, but with the mock sim registered for /verify. */
-export async function bundleWorker(): Promise<string> {
+export async function bundleWorker(opts: { registry?: string; limits?: string; entry?: string; economy?: string } = {}): Promise<string> {
   const out = await build({
-    entryPoints: [join(here, '../src/index.ts')],
+    entryPoints: [join(here, opts.entry ?? '../src/index.ts')],
     bundle: true,
     write: false,
     format: 'esm',
@@ -20,7 +20,14 @@ export async function bundleWorker(): Promise<string> {
         name: 'mock-sim-registry',
         setup(b) {
           b.onResolve({ filter: /sim-registry\.ts$/ }, (args) =>
-            args.importer.includes('/src/') ? { path: join(here, 'sim-registry.mock.ts') } : undefined,
+            args.importer.includes('/src/') ? { path: join(here, opts.registry ?? 'sim-registry.mock.ts') } : undefined,
+          );
+          b.onResolve({ filter: /economy-config\.ts$/ }, (args) =>
+            opts.economy && args.importer.includes('/src/') ? { path: join(here, opts.economy) } : undefined,
+          );
+          // Drills shorten timeouts by swapping src/limits.ts (the replacement re-exports the real one).
+          b.onResolve({ filter: /\/limits\.ts$/ }, (args) =>
+            opts.limits && args.importer.includes('/src/') ? { path: join(here, opts.limits) } : undefined,
           );
         },
       },
@@ -29,15 +36,41 @@ export async function bundleWorker(): Promise<string> {
   return out.outputFiles[0]!.text;
 }
 
-export async function startWorker(opts: { secret?: string; port?: number } = {}): Promise<Miniflare> {
-  const mf = new Miniflare(convertV4MiniflareOptions({
+export interface WorkerOptions {
+  secret?: string;
+  port?: number;
+  /** Test files (relative to test/) swapped in for src/sim-registry.ts, src/limits.ts and the entry point. */
+  registry?: string;
+  limits?: string;
+  entry?: string;
+  economy?: string;
+  /** Plain-text vars, e.g. ALLOWED_ORIGINS. */
+  vars?: Record<string, string>;
+  /** Directory for Durable Object storage, so a test can restart the runtime and keep the data. */
+  persist?: string;
+  /** Edge rate-limit binding (requests per 60 s per key). Off unless set. */
+  edgeLimit?: number;
+  /** Receives everything the Worker logs. */
+  onLog?: (line: string) => void;
+}
+
+export async function startWorker(opts: WorkerOptions = {}): Promise<Miniflare> {
+  const mf = new Miniflare({
+    ...convertV4MiniflareOptions({
     modules: true,
-    script: await bundleWorker(),
+    script: await bundleWorker(opts),
     compatibilityDate: '2026-12-01',
-    durableObjects: { ROOM: 'RoomDO', MATCHMAKER: 'MatchmakerDO' },
-    bindings: opts.secret === '' ? {} : { ROOM_SECRET: opts.secret ?? SECRET },
+    // SQLite-backed, like new_sqlite_classes in wrangler.jsonc.
+    durableObjects: { ROOM: { className: 'RoomDO', useSQLite: true }, MATCHMAKER: { className: 'MatchmakerDO', useSQLite: true }, PLAYER: { className: 'PlayerDO', useSQLite: true } },
+    bindings: { ...(opts.secret === '' ? {} : { ROOM_SECRET: opts.secret ?? SECRET }), ...opts.vars },
+    ...(opts.edgeLimit ? { ratelimits: { EDGE_LIMIT: { namespace_id: '1001', simple: { limit: opts.edgeLimit, period: 60 } } } } : {}),
+    ...(opts.onLog
+      ? { handleStructuredLogs: (l: { message: string }) => opts.onLog!(l.message) }
+      : {}),
     ...(opts.port !== undefined ? { port: opts.port, host: '127.0.0.1' } : {}),
-  }));
+    }),
+    ...(opts.persist ? { resourcePersistencePath: opts.persist } : {}),
+  });
   await mf.ready;
   return mf;
 }

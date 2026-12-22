@@ -1,0 +1,22 @@
+{
+  "name": "@thumb-war/meta",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Thumb War meta-progression engine: profile schema + migrations, device identity, trophy/coin/road/shop ledgers, PlayerDO API (pure, deterministic)",
+  "exports": {
+    ".": "./src/index.ts",
+    "./config": "./src/config.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "econ-sim": "node --experimental-strip-types --no-warnings tools/econ-sim-cli.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "fast-check": "^5.0.1",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-22",
+  "machine": "4 × Intel(R) Xeon(R) Processor @ 2.80GHz, local workerd via Miniflare",
+  "players": 400,
+  "matches": 200,
+  "seconds": 20.011,
+  "perMatch": {
+    "workerRequests": 6,
+    "doRequestsIfEveryMessageCounts": 15.02,
+    "doRequestsBilledAt20to1": 9.32,
+    "rowsWritten": 15.06,
+    "rowsRead": 28.02,
+    "workerdCpuMs": 25.9
+  },
+  "latencyMs": {
+    "queue": {
+      "p50": 43,
+      "p95": 81,
+      "max": 10013
+    },
+    "signaling": {
+      "p50": 15,
+      "p95": 30,
+      "max": 57
+    },
+    "verify": {
+      "p50": 7,
+      "p95": 15,
+      "max": 34
+    }
+  },
+  "newAccount": {
+    "doRequests": 1,
+    "rowsWritten": 1,
+    "bytes": 760
+  },
+  "lonely25s": {
+    "alarms": 1,
+    "rowsWritten": 2
+  },
+  "fullQueue": {
+    "joinMs": 4,
+    "refused": 503
+  },
+  "raw": {
+    "room": {
+      "objects": 400,
+      "fetches": 800,
+      "messages": 800,
+      "alarms": 200,
+      "rowsRead": 5000,
+      "rowsWritten": 2608,
+      "bytesWritten": 0,
+      "busyMs": 1630
+    },
+    "matchmaker": {
+      "objects": 1,
+      "fetches": 400,
+      "messages": 401,
+      "alarms": 3,
+      "rowsRead": 203,
+      "rowsWritten": 3,
+      "bytesWritten": 0,
+      "busyMs": 158
+    },
+    "player": {
+      "objects": 404,
+      "fetches": 800,
+      "messages": 0,
+      "alarms": 0,
+      "rowsRead": 800,
+      "rowsWritten": 800,
+      "bytesWritten": 690000,
+      "busyMs": 191
+    }
+  }
+}

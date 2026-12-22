@@ -1,7 +1,16 @@
 /** Hand-written validators for every inbound WebSocket message (no dependency, fails closed). */
 import { LIMITS, type MatchmakerClientMessage, type QueuePreference, type RoomClientMessage } from '@thumb-war/net/core';
+import { ABUSIVE_FRAME_LENGTH } from './limits.ts';
+
+/** Client build / sim version, as in replays. */
+export const VERSION_RE = /^[A-Za-z0-9._-]{1,32}$/;
 
 export const MAX_TROPHIES = 100_000;
+
+/** Frames this large are never a client bug; the caller closes the socket with 1009. */
+export function isAbusiveFrame(raw: string | ArrayBuffer): boolean {
+  return (typeof raw === 'string' ? raw.length : raw.byteLength) > ABUSIVE_FRAME_LENGTH;
+}
 
 /** Parses a WebSocket text frame as a JSON object, or null. Binary frames and oversize frames are rejected. */
 export function parseFrame(raw: string | ArrayBuffer): Record<string, unknown> | null {

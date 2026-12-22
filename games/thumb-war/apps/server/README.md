@@ -12,28 +12,39 @@ no deploy until decision D5. Gameplay traffic is peer-to-peer; the server only m
 | `POST /friend` `{fmt}` | create a friend room → `{room, token, fmt, link:'/f/<room>?fmt=…'}` |
 | `POST /friend/:room/join` | claim the guest slot (once) → `{room, token, fmt}` |
 | `GET /room/:room?token=` (WebSocket) | signaling → `RoomDO`: `joined {slot, fmt, seed}`, `peer`, `sdp` relay (slot 0 offers) |
+| `POST /player` | anonymous account → `{playerId, deviceSecret, profile, ticket}`; the secret is shown once |
+| `GET /player` | own profile and a fresh ticket |
+| `POST /player/purchase`, `claim`, `equip`, `flag`, `backup` | profile operations, bodies as in `packages/meta/README.md`; `claim` also takes `{all: true}` |
+| `DELETE /player` | erase the account for good → `{deleted: true}`. A repeat gives 401, which the client can treat as done |
+| `POST /player/import` `{code, newDeviceSecretHash}` | move an account to a new device |
 | `POST /verify` `Authorization: Bearer <token>` | binary replay → re-simulated → `pending` / `verified` / `disputed` / `invalid` |
 
 Message types: `packages/net/src/signaling.ts`. Room tokens are HMAC-SHA256 (`ROOM_SECRET`), 15 min. The room picks the
 match **seed**; replays must carry it. Each slot may submit one replay; the result is `verified` only when both replays are
-byte-identical and re-simulate cleanly. Trophies/coins (PlayerDO) are P4 and must only read the room's `final` record.
+byte-identical and re-simulate cleanly. Trophies and coins are paid only from the room's `final` record.
 
-## Free-tier budget (DO: 100k requests/day, each inbound WebSocket message counts)
-| Item | Requests |
-|---|---|
-| Matchmaker: 2 upgrades + 2 joins | 4 |
-| Room: 2 upgrades + 2 SDP + 2 bye | 6 |
-| Verify: 2 uploads | 2 |
-| **One Quick Match (measured in `test/server.test.ts`)** | **12** |
-| Matchmaker alarm while someone waits | ≤ 1 per 2 s |
-| Room TTL alarm | 1 per room |
+Security model, limits and open risks: [`docs/SECURITY.md`](../../docs/SECURITY.md). All caps live in `src/limits.ts`.
+- `/mm` and `/room` accept `&v=<simVersion>`; mismatches get error `version_unsupported` / `version_mismatch` and close code 4002.
+- Repeating the same `/verify` upload returns the current status, which is how the first uploader learns the outcome.
+- Browsers on another origin need `ALLOWED_ORIGINS`.
 
-≈ 13–14 per match → **~7,000 matches/day** inside 100k. The matchmaker alarm is the one cost that grows with idle waiting,
-not with matches (see PROJECT_STATUS follow-ups).
+## Accounts and rewards
+- Player routes need `Authorization: Bearer <playerId>.<deviceSecret>` (not `create` and `import`).
+- To be paid, play with a ticket: `/mm?ticket=…`, or `Authorization: Bearer <ticket>` on `/friend` and `/friend/:room/join`. Tickets
+  last 6 hours; a bad one gives `ticket_invalid`. Without a ticket the match works but pays nobody.
+- `/verify` adds `reward` once verified: the receipt, `{pending: true}` while a payout is being retried, or `{error}`.
+- **Payouts are off unless the variable `PAYOUTS` is `on`.** While off, `reward` is `{error: 'PAYOUTS_OFF'}`. Past the repeat-opponent limit
+  (`src/anti-farm.ts`) it is `{error: 'REPEAT_OPPONENT'}`.
+- Payout path: `room.ts` records what to report with the verdict → `PlayerDO.recordMatch` → alarm retries. No route reaches it.
+
+## Free-tier budget
+About 15 Durable Object requests and 15 rows written per paid match, so **about 6,600 matches a day**. Measured, with sources:
+[`evidence/load-test.md`](evidence/load-test.md).
 
 ## Commands
 ```
 npm test -w @thumb-war/server        # Miniflare (real workerd): routes, DOs, limits + two-browser end-to-end match
+npm run load -w @thumb-war/server       # load and cost test → evidence/ (about 45 s)
 npm run dev -w @thumb-war/server     # wrangler dev --local (needs .dev.vars from .dev.vars.example)
 npm run build:check -w @thumb-war/server   # wrangler dry-run bundle, no account needed
 ```
