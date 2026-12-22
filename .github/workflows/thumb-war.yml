@@ -49,6 +49,8 @@ jobs:
       client_build: ${{ steps.d.outputs.client_build }}
       client_build_test: ${{ steps.d.outputs.client_build_test }}
       client_playtest: ${{ steps.d.outputs.client_playtest }}
+      unit_targets: ${{ steps.d.outputs.unit_targets }}
+      browser_targets: ${{ steps.d.outputs.browser_targets }}
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
@@ -89,13 +91,21 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # Bible §16.1: typecheck + unit/property tests for every workspace that defines them
-  # (sim, bots, input, net, audio, meta, tools/*, apps/client, apps/server — whichever exist).
-  verify:
+  # Bible §16.1: typecheck + unit/property tests. One parallel job per target from discover.mjs: the root plus
+  # each workspace (sim, bots, input, net, audio, meta, tools/*, apps/client, apps/server: whichever exist) whose
+  # scripts the root doesn't already run. Workspaces the root covers (npm -w, root vitest include) aren't repeated.
+  unit:
     needs: discover
-    if: needs.discover.outputs.has_game == 'true'
+    if: needs.discover.outputs.has_game == 'true' && needs.discover.outputs.unit_targets != '[]'
+    name: unit (${{ matrix.target.label }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJSON(needs.discover.outputs.unit_targets) }}
+    env:
+      TARGET: ${{ matrix.target.id }}
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
@@ -106,26 +116,70 @@ jobs:
           cache-dependency-path: games/thumb-war/package-lock.json
       - name: Install
         run: if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
-      # some workspace tests drive a real browser (e.g. apps/server two-browser e2e)
-      - run: npx playwright install --with-deps chromium
-      - name: Typecheck (root + every workspace)
-        run: node tools/ci/run-scripts.mjs typecheck
-      - name: Unit + property tests (root + every workspace)
+      - name: Browser for tests that drive one (e.g. apps/server two-browser e2e)
+        if: matrix.target.browser
+        run: npx playwright install --with-deps chromium
+      - name: Typecheck
+        run: node tools/ci/run-scripts.mjs typecheck --only "$TARGET" --allow-none
+      - name: Unit + property tests
         if: ${{ !cancelled() }}
-        run: node tools/ci/run-scripts.mjs test
+        run: node tools/ci/run-scripts.mjs test --only "$TARGET" --allow-none
         env: { PROP_RUNS: '500' }
       - name: Worker build check (wrangler --dry-run, no account)
         if: ${{ !cancelled() }}
-        run: node tools/ci/run-scripts.mjs build:check --allow-none
-      - name: Balance smoke (2,000 bouts; report only — the §16.4 balance gate is a draft)
-        if: needs.discover.outputs.balance == 'true'
+        run: node tools/ci/run-scripts.mjs build:check --only "$TARGET" --allow-none
+
+  # Workspace browser suites (test:browser): tools/lab inspector, packages/audio demo, packages/net WebRTC, ...
+  browser:
+    needs: discover
+    if: needs.discover.outputs.has_game == 'true' && needs.discover.outputs.browser_targets != '[]'
+    name: browser (${{ matrix.target.label }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJSON(needs.discover.outputs.browser_targets) }}
+    env:
+      TARGET: ${{ matrix.target.id }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: ${{ needs.discover.outputs.lockfile == 'true' && 'npm' || '' }}
+          cache-dependency-path: games/thumb-war/package-lock.json
+      - name: Install
+        run: if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+      - run: npx playwright install --with-deps chromium
+      - name: test:browser
+        run: node tools/ci/run-scripts.mjs test:browser --only "$TARGET"
+
+  # Bible §16.4 draft: a report, not a gate yet.
+  balance:
+    needs: discover
+    if: needs.discover.outputs.has_game == 'true' && needs.discover.outputs.balance == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: ${{ needs.discover.outputs.lockfile == 'true' && 'npm' || '' }}
+          cache-dependency-path: games/thumb-war/package-lock.json
+      - name: Install
+        run: if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+      - name: Balance smoke (2,000 bouts; report only)
         run: |
           mkdir -p reports/ci
           node tools/balance/src/cli.ts --bouts 2000 2>&1 | tee reports/ci/balance-smoke.log || echo "::warning title=balance::balance smoke failed (report only)"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: thumb-war-verify
+          name: thumb-war-balance
           path: games/thumb-war/reports/ci/
           if-no-files-found: ignore
           retention-days: 14
@@ -194,13 +248,6 @@ jobs:
       - name: §16.3 budget on the harness report
         if: ${{ !cancelled() }}
         run: node tools/ci/check-net-report.mjs packages/net/evidence/netcode-harness.json
-      - name: Two-browser WebRTC check
-        if: ${{ !cancelled() }}
-        run: |
-          if node -e "process.exit(require('./packages/net/package.json').scripts?.['test:browser'] ? 0 : 1)"; then
-            npx playwright install --with-deps chromium
-            npm run test:browser -w packages/net
-          else echo "no packages/net test:browser script"; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

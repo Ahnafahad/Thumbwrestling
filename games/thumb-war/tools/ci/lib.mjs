@@ -50,7 +50,7 @@ export function resolveWorkspaces(gameDir, patterns = []) {
   }
   return [...dirs].map((dir) => {
     const pkg = readJson(path.join(gameDir, dir, 'package.json'));
-    return { dir, name: pkg.name ?? dir, scripts: pkg.scripts ?? {} };
+    return { dir, name: pkg.name ?? dir, scripts: pkg.scripts ?? {}, deps: Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }) };
   });
 }
 

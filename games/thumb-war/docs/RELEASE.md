@@ -18,7 +18,9 @@ merges: a job whose package doesn't exist yet is **skipped**, not failed. When n
 | Job | Runs when | Gate (bible) | Fails on |
 |---|---|---|---|
 | `static` | always | release safety, licences | workflow lint errors (actionlint); deploy job without the D5 lock; account IDs or secrets in config; unlicensed or unlisted asset; non-allowlisted npm licence in the shipped client; a gate that can't fail (self-test) |
-| `verify` | game has a `package.json` | §16.1 | `typecheck` or `test` failing at the root **or in any workspace** (sim, bots, input, net, audio, meta, tools/*, apps/client, apps/server: whichever define the script); `build:check` (Worker `wrangler --dry-run`) failing. Balance smoke (2,000 bouts) is a report until the §16.4 gate is final |
+| `unit (<target>)` | one **parallel** job per target from `discover`: the root plus each workspace (sim, bots, input, net, audio, meta, tools/*, apps/client, apps/server: whichever exist) | §16.1 | that target's `typecheck` or `test` (`PROP_RUNS=500`), or its `build:check` (Worker `wrangler --dry-run`). A workspace script the root already runs (`npm -w …` in the root script, or `cd ../.. && vitest run <path>` inside the root vitest include) is **not run twice** |
+| `browser (<target>)` | one parallel job per workspace with `test:browser` (tools/lab inspector, packages/audio demo, packages/net two-browser WebRTC, …) | §16.5 | that suite |
+| `balance` | root has a `balance` script | §16.4 (draft) | never: a 2,000-bout report until the balance gate is final |
 | `determinism` | `tests/golden/` exists | §16.2 | Node leg mismatch; Chromium or WebKit leg mismatch **or missing** (a browser that silently didn't run counts as a failure) |
 | `netcode` | `packages/net` exists | §16.3 | fewer than 1,000 bouts, any desync or failed bout, rollback deeper than 8 f; the two-browser WebRTC check. Warns while the harness runs on the mock sim |
 | `client` | `apps/client` exists | §16.5, §15.1, §16.7 | production build containing test hooks (`__GAME__`, `__TEST_HOOKS__`), source maps or dev files; initial download > 4 MB gz; app JS > 350 KB gz (three.js excluded); staged build failing a rehearsal smoke test; playtests failing; perf capture unable to run |
@@ -148,10 +150,8 @@ Cost guard: everything above is on Cloudflare's free plan, which fails closed (e
 attach a payment method unless you decide to; nothing here needs one.
 
 ## 6. Known gaps (2026-12-22)
-- **Root typecheck on the merged tree:** the sim branch's root `tsconfig.json` (`NodeNext`, includes
-  `packages/*/src`) also sweeps in `packages/input`, which uses extensionless imports and a parameter property
-  under its own tsconfig. CI catches this at merge (`verify` → `(root)` typecheck). Fix belongs to the sim/input
-  owners: narrow the root `include` to the packages it owns, or align `packages/input` with the root settings.
+- **Root typecheck:** fails on sim + client merged naively (the root tsconfig sweeps in `packages/input`); the
+  `claude/thumb-war-integration` branch fixes it. On a merge of all current branches the root typecheck passes.
 - **Render budgets over at full quality with stand-in art:** ~70 draw calls/frame (bloom chain: 14 framebuffer
   passes), ~51 MB of render targets at 1280×800 DPR 1 (scales with DPR on phones). Report-only until P5.
 - **Sim property failure (found by CI, 2026-12-22, rehearsal run 51075033979):** `packages/sim/test/properties.test.ts`
@@ -171,8 +171,9 @@ attach a payment method unless you decide to; nothing here needs one.
   run `check-net-report.mjs --require-real-sim` in CI.
 - **Local asset branch:** `origin/local/assets` has 4 renders (`assets/blockout/renders/match_*.png`) with no
   manifest entry; the licence gate will fail when it merges until they're listed (or moved out of `assets/`).
-- The sim branch also adds a `thumb-war-sim` job to `.github/workflows/test.yml`. Its checks (typecheck, tests
-  with `PROP_RUNS=500`, Chromium + WebKit golden replays, 2,000-bout balance smoke) are all in `thumb-war.yml`, so
-  drop that job when merging, to keep one Thumb War workflow.
+- **One Thumb War workflow:** the sim, lab and integration branches add `thumb-war-sim` and `thumb-war-client` jobs
+  to `.github/workflows/test.yml`. Everything they check is in `thumb-war.yml`: typecheck, tests with
+  `PROP_RUNS=500`, Chromium + WebKit golden replays, the balance smoke, the input/client tests, the production
+  build + hook-leak check, and the playtests. Drop both jobs from `test.yml` when merging, so nothing runs twice.
 - The Content-Security-Policy allows `connect-src` to any `*.workers.dev`. Narrow it to the real API host once
   the backend URL exists.

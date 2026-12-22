@@ -42,6 +42,13 @@ if (!args['only-browser']) {
   expectExit('run-scripts test, one workspace fails', 'run-scripts.mjs', ['test', '--game', g], 'fail', { match: /packages\/b/ });
   expectExit('run-scripts with nothing to run', 'run-scripts.mjs', ['lint', '--game', g], 'fail');
   expectExit('run-scripts --allow-none with nothing to run', 'run-scripts.mjs', ['lint', '--game', g, '--allow-none'], 'pass');
+  // dedup: a workspace script the root script already runs (via -w) must not run a second time
+  json(path.join(g, 'package.json'), { name: 'g', private: true, workspaces: ['packages/*', 'apps/*'], scripts: { test: 'echo root runs -w b' } });
+  expectExit('run-scripts skips a workspace the root script already runs', 'run-scripts.mjs', ['test', '--game', g], 'pass', { match: /packages\/b: "test" is run by the root script/ });
+  const tj = JSON.parse(gate('discover.mjs', ['--game', g]).stdout);
+  const ids = tj.unitTargets.map((t) => t.id).join(',');
+  record({ label: `discover: parallel unit targets = root + uncovered workspaces (${ids})`, want: 'pass', got: ids === 'root,packages/a' ? 'pass' : 'fail', ok: ids === 'root,packages/a' });
+  expectExit('run-scripts --only root', 'run-scripts.mjs', ['test', '--game', g, '--only', 'root'], 'pass', { match: /\(root\)/ });
   expectExit('run-scripts on a tree with no game code', 'run-scripts.mjs', ['test', '--game', path.join(tmp, 'nothing')], 'pass');
 
   // ---- browser legs ----
