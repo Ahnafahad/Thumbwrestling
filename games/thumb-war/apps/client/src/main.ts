@@ -24,18 +24,16 @@ import { matchOver, newMatch, recordBout, type Format, type MatchState } from '.
 import { Hud } from './ui/hud';
 import { Screens } from './ui/screens';
 import { loadSettings, saveSettings, type Settings } from './ui/settings';
+import { createPlatform, selectQuality } from './platform';
 import { exposeTestHooks, testFlag, testParam } from './testHooks';
 
 // ---------- quality ----------
-const q = new URLSearchParams(location.search);
-const coarse = matchMedia('(pointer: coarse)').matches;
-const low = coarse || q.has('low');
-const quality = low ? { shadowMap: 1024, crowd: 60, bokeh: 220, pixelRatio: 1.5, bloom: false } : { shadowMap: 2048, crowd: 90, bokeh: 360, pixelRatio: 2, bloom: true };
-if (testFlag('low')) Object.assign(quality, { shadowMap: 512, pixelRatio: 1, bloom: false });
+const boot = selectQuality(); // tier by device; the platform layer lowers it at runtime if needed
+const quality = boot.settings;
 
 // ---------- renderer & scene ----------
 const canvas = document.querySelector<HTMLCanvasElement>('#scene')!;
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: !low, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality.antialias, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, quality.pixelRatio));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
@@ -66,8 +64,7 @@ function resize() {
   composer.setSize(w, h);
   rig.aspect = w / h;
 }
-addEventListener('resize', resize);
-resize();
+resize(); // later changes arrive through the platform layer
 
 // ---------- settings ----------
 const settings: Settings = loadSettings();
@@ -112,12 +109,26 @@ const screens = new Screens(document.querySelector('#ui')!, settings, {
 });
 const hud = new Hud(document.querySelector('#ui')!, () => pause());
 const binding = new InputBinding(document.querySelector('#gesture')!, () => ({ camera: settings.camera, leftHand: settings.leftHand }), onEmit);
-addEventListener('pointerdown', () => unlockAudio(), { capture: true });
 addEventListener('keydown', (e) => {
-  unlockAudio();
   if (e.code === 'Escape' && flow === 'fight') pause();
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden && flow === 'fight') pause(); });
+const platform = createPlatform(
+  {
+    flow: () => flow,
+    screen: () => screens.top,
+    pause: () => pause(),
+    unlockAudio,
+    resized: resize,
+    reducedMotionChanged: (on) => {
+      settings.reducedMotion = on;
+      document.querySelector('#set-reducedMotion')?.setAttribute('aria-checked', String(on));
+      applySettings();
+    },
+    recompile: () => renderer.compileAsync(scene, rig.camera),
+  },
+  { renderer, composer, spot: arena.spot, bokeh: arena.group.children.find((o): o is THREE.Points => o instanceof THREE.Points) },
+  boot,
+);
 
 wireEffects(dispatcher, {
   vfx,
@@ -247,6 +258,7 @@ const mid = new THREE.Vector3();
 renderer.setAnimationLoop((now) => {
   const ms = now - lastMs;
   lastMs = now;
+  if (!platform.beginFrame(ms)) return;
   const dt = Math.min(ms, 100) / 1000; // presentation smoothing only; game time is the stepper
   elapsedS += dt;
   let alpha = 1;
@@ -267,8 +279,9 @@ renderer.setAnimationLoop((now) => {
   rig.update(dt, elapsedS);
   arena.update(elapsedS, settings.reducedMotion);
   vfx.update(dt);
-  if (quality.bloom) composer.render(dt);
+  if (quality.bloom && platform.quality.bloom) composer.render(dt);
   else renderer.render(scene, rig.camera);
+  platform.endFrame();
 });
 
 // ---------- boot ----------
@@ -317,4 +330,5 @@ exposeTestHooks({
   renderer: () => ({ ...renderer.info.render, programs: renderer.info.programs?.length ?? 0 }),
   clearInputs: () => { inputLog.length = 0; emitLog.length = 0; },
   checksum: () => sim.checksum(state),
+  platform: platform.debug,
 });

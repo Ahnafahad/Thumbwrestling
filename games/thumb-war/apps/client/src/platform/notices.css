@@ -1,0 +1,30 @@
+/* Platform notices: update / install card on Home, and the overlay while graphics recover. */
+.tw-notice {
+  position: fixed; z-index: 40; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  width: min(400px, calc(100vw - 28px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 20px;
+  background: #160f1d; border: 3px solid var(--gold, #f2b33a); color: var(--cream, #efe4d0); font-size: 15px; font-weight: 600; line-height: 1.35;
+}
+.tw-notice[hidden], .tw-overlay[hidden] { display: none; }
+.tw-notice > span { flex: 1 1 150px; }
+.tw-notice:has(.quiet) > span { flex-basis: 100%; }
+.tw-notice:has(.quiet) > .tw-btn { flex: 1; }
+.tw-btn {
+  min-height: 44px; padding: 8px 16px; white-space: nowrap; border-radius: 999px; border: 3px solid var(--ink, #4a2618); cursor: pointer;
+  font-weight: 900; font-size: 15px; background: var(--gold, #f2b33a); color: #23130a;
+}
+.tw-btn.quiet { background: #2a2036; color: var(--cream, #efe4d0); }
+.tw-btn:focus-visible { outline: 3px solid var(--you, #2fe3d3); outline-offset: 2px; }
+.tw-overlay {
+  position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  padding: 24px; background: #0d0a12; color: var(--cream, #efe4d0); font-size: 18px; font-weight: 700; text-align: center;
+}
+/* The card floats instead of joining the menu's layout, so buttons never move under a thumb.
+   Short portrait screens have no room below the centred menu: use the space above the title. */
+@media (max-height: 739px) and (orientation: portrait) {
+  .tw-notice { bottom: auto; top: calc(8px + env(safe-area-inset-top, 0px)); }
+}
+/* Landscape phones: the gap beside the 360 px menu column. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .tw-notice { left: auto; right: calc(12px + env(safe-area-inset-right, 0px)); transform: none; width: min(230px, calc(50vw - 208px)); padding: 10px; }
+}
