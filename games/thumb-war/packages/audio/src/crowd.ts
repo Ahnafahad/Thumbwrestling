@@ -53,5 +53,5 @@ export class CrowdModel {
 /** Intensity → crowd bed gain and low-pass cutoff (a busier crowd is louder and brighter). [TUNE] */
 export function crowdParams(intensity: number): { gainDb: number; cutoffHz: number } {
   const i = Math.min(1, Math.max(0, intensity));
-  return { gainDb: -22 + 16 * i, cutoffHz: 500 + 3500 * i * i };
+  return { gainDb: -16 + 12 * i, cutoffHz: 500 + 3500 * i * i };
 }

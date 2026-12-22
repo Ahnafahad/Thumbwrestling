@@ -43,10 +43,10 @@ const sfx = (sound: SoundId, priority: number, gainDb: number, pitchJitter = 1, 
   ({ sound, bus: 'sfx', priority, gainDb, pitchJitter, volJitterDb, ...extra });
 
 export const EVENT_CUES: Record<EventType, CueSpec[]> = {
-  moveStart: [sfx('swish', 25, -14, 2, 2), sfx('squeak', 15, -20, 2, 3)],
+  moveStart: [sfx('swish', 25, -12, 2, 2), sfx('squeak', 15, -20, 2, 3)],
   cancel: [sfx('swish', 20, -16, 2, 2)],
   fumble: [sfx('fumble', 45, -10, 1, 1)],
-  hitNudge: [sfx('thud', 50, -8, 1.5, 1.5)],
+  hitNudge: [sfx('thud', 50, -6, 1.5, 1.5)],
   hitPress: [sfx('thump', 70, -5, 1, 1.5), sfx('grunt', 40, -12, 1.5, 2)],
   clashEven: [sfx('crack', 70, -6, 1, 1.5, { onlyPlayer: 0, crowdBoost: 0.1, boostFrames: 60 })],
   parry: [
@@ -54,45 +54,45 @@ export const EVENT_CUES: Record<EventType, CueSpec[]> = {
     { sound: 'ooh', bus: 'crowd', priority: 55, gainDb: -8, pitchJitter: 0.5, volJitterDb: 1, timing: 'afterHitstop', crowdBoost: 0.2, boostFrames: 120 },
     sfx('glint', 35, -14, 0.5, 1, { timing: 'afterHitstop' }),
   ],
-  whiff: [sfx('whoosh', 35, -12, 1.5, 2)],
+  whiff: [sfx('whoosh', 35, -10, 1.5, 2)],
   slip: [sfx('slip', 60, -8, 0.7, 1)],
   stallWarning: [sfx('warn', 60, -10, 0, 0)],
   pinRingOn: [sfx('ringOn', 55, -12, 0, 0.5)],
   pinRingOff: [sfx('ringOff', 30, -16, 0, 0.5)],
   pinLanded: [
-    sfx('ringSlam', 90, -3, 0.5, 1, { crowdBoost: 0.3, boostFrames: 180 }),
+    sfx('ringSlam', 90, -5, 0.5, 1, { crowdBoost: 0.3, boostFrames: 180 }),
     { sound: 'crowdRise', bus: 'crowd', priority: 60, gainDb: -8, pitchJitter: 0.3, volJitterDb: 1, timing: 'afterHitstop' },
   ],
   beat: [
     sfx('tick', 50, -10, 0, 0.5),
     {
-      sound: 'count', bus: 'announcer', priority: 85, gainDb: -4, pitchJitter: 0, volJitterDb: 0,
+      sound: 'count', bus: 'announcer', priority: 85, gainDb: -6, pitchJitter: 0, volJitterDb: 0,
       caption: (e) => COUNT[Math.min(COUNT.length, Math.max(1, e.v)) - 1],
     },
   ],
   kickOut: [
-    sfx('pop', 85, -4, 0.7, 1),
+    sfx('pop', 85, -7, 0.7, 1),
     sfx('ropeTwang', 70, -8, 0.5, 1),
     { sound: 'roar', bus: 'crowd', priority: 65, gainDb: -6, pitchJitter: 0.3, volJitterDb: 1, timing: 'afterHitstop', crowdBoost: 0.35, boostFrames: 180 },
   ],
   kickOutMiss: [sfx('thudSoft', 50, -10, 1, 1)],
   reversal: [
-    sfx('slap', 90, -3, 0.5, 1),
+    sfx('slap', 90, -5, 0.5, 1),
     sfx('ropeTwang', 70, -8, 0.5, 1),
-    { sound: 'callout', bus: 'announcer', priority: 90, gainDb: -4, pitchJitter: 0, volJitterDb: 0, timing: 'afterHitstop', caption: () => 'REVERSAL!' },
+    { sound: 'callout', bus: 'announcer', priority: 90, gainDb: -6, pitchJitter: 0, volJitterDb: 0, timing: 'afterHitstop', caption: () => 'REVERSAL!' },
     { sound: 'roar', bus: 'crowd', priority: 65, gainDb: -5, pitchJitter: 0.3, volJitterDb: 1, timing: 'afterHitstop', crowdBoost: 0.4, boostFrames: 240 },
   ],
   gritReady: [sfx('glint', 50, -10, 0, 0.5)],
-  gritUsed: [sfx('gritSwell', 80, -6, 0, 0.5, { crowdBoost: 0.25, boostFrames: 120 })],
+  gritUsed: [sfx('gritSwell', 80, -9, 0, 0.5, { crowdBoost: 0.25, boostFrames: 120 })],
   phaseChange: [
-    { sound: 'sting', bus: 'music', priority: 75, gainDb: -6, pitchJitter: 0, volJitterDb: 0 },
-    { sound: 'callout', bus: 'announcer', priority: 80, gainDb: -4, pitchJitter: 0, volJitterDb: 0, caption: (e) => PHASE_CALLOUTS[e.v] || undefined },
+    { sound: 'sting', bus: 'music', priority: 75, gainDb: -9, pitchJitter: 0, volJitterDb: 0 },
+    { sound: 'callout', bus: 'announcer', priority: 80, gainDb: -6, pitchJitter: 0, volJitterDb: 0, caption: (e) => PHASE_CALLOUTS[e.v] || undefined },
   ],
-  bell: [{ sound: 'bell', bus: 'sfx', priority: 100, gainDb: -3, pitchJitter: 0, volJitterDb: 0 }],
+  bell: [{ sound: 'bell', bus: 'sfx', priority: 100, gainDb: -5, pitchJitter: 0, volJitterDb: 0 }],
   boutEnd: [
-    { sound: 'roar', bus: 'crowd', priority: 90, gainDb: -4, pitchJitter: 0, volJitterDb: 0, timing: 'afterHitstop', crowdBoost: 0.5, boostFrames: 300 },
+    { sound: 'roar', bus: 'crowd', priority: 90, gainDb: -6, pitchJitter: 0, volJitterDb: 0, timing: 'afterHitstop', crowdBoost: 0.5, boostFrames: 300 },
     { sound: 'chant', bus: 'music', priority: 80, gainDb: -6, pitchJitter: 0, volJitterDb: 0, timing: 'afterHitstop' },
-    { sound: 'callout', bus: 'announcer', priority: 95, gainDb: -4, pitchJitter: 0, volJitterDb: 0, caption: (e) => (e.p < 0 ? 'DRAW!' : 'WINNER!') },
+    { sound: 'callout', bus: 'announcer', priority: 95, gainDb: -6, pitchJitter: 0, volJitterDb: 0, caption: (e) => (e.p < 0 ? 'DRAW!' : 'WINNER!') },
   ],
 };
 

@@ -38,7 +38,7 @@ export const DEFAULT_SETTINGS: Readonly<AudioSettings> = {
  * Master trim that puts a representative bout of the placeholder kit near -18 LUFS integrated (mobile target,
  * audio-design skill), measured by `npm run loudness`. Re-measure when the final audio pack lands. [TUNE]
  */
-export const LOUDNESS_TRIM_DB = 0;
+export const LOUDNESS_TRIM_DB = 1.5;
 
 export interface DuckSettings { music: number; crowd: number; attackSec: number; releaseSec: number }
 export const DEFAULT_DUCK: DuckSettings = { music: -12, crowd: -9, attackSec: 0.03, releaseSec: 0.4 };
