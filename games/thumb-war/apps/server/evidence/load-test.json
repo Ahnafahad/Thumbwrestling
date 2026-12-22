@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-22",
+  "machine": "4 × Intel(R) Xeon(R) Processor @ 2.80GHz, local workerd via Miniflare",
+  "players": 400,
+  "matches": 200,
+  "seconds": 24.684,
+  "perMatch": {
+    "workerRequests": 6,
+    "doRequestsIfEveryMessageCounts": 13.04,
+    "doRequestsBilledAt20to1": 7.33,
+    "rowsWritten": 12.11,
+    "rowsRead": 17.04,
+    "workerdCpuMs": 24.85
+  },
+  "latencyMs": {
+    "queue": {
+      "p50": 30,
+      "p95": 160,
+      "max": 15008
+    },
+    "signaling": {
+      "p50": 19,
+      "p95": 51,
+      "max": 151
+    },
+    "verify": {
+      "p50": 8,
+      "p95": 21,
+      "max": 95
+    }
+  },
+  "lonely25s": {
+    "alarms": 1,
+    "rowsWritten": 2
+  },
+  "fullQueue": {
+    "joinMs": 3,
+    "refused": 503
+  },
+  "raw": {
+    "room": {
+      "objects": 400,
+      "fetches": 800,
+      "messages": 800,
+      "alarms": 200,
+      "rowsRead": 3200,
+      "rowsWritten": 2414,
+      "busyMs": 1216
+    },
+    "matchmaker": {
+      "objects": 1,
+      "fetches": 400,
+      "messages": 402,
+      "alarms": 6,
+      "rowsRead": 208,
+      "rowsWritten": 8,
+      "busyMs": 172
+    }
+  }
+}
