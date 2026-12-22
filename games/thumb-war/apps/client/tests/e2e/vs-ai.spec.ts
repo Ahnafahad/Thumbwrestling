@@ -89,6 +89,8 @@ async function playMatch(page: Page, info: TestInfo, drive: Driver, opts: { bot:
   for (;;) {
     const s = await st(page);
     if (s.flow === 'result') break;
+    // the kick-out prompt never outlives the bout (seen once over a "THEY TAKE IT!" banner)
+    if (s.flow === 'boutEnd') await expect(page.locator('#kickout')).toBeHidden();
     if (s.flow === 'fight') {
       let a = decide(s, n++);
       if (a === 'action' && s.thumbs[0].state === 'pinned') {
