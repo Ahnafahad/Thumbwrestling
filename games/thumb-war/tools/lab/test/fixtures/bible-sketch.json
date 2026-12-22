@@ -1,0 +1,7 @@
+{
+  "format": "thumb-war/proposal@1",
+  "id": "bible-sketch",
+  "title": "Bible §4.2 sketch: bases at y = ±1000 (known to be impossible)",
+  "status": "EXAMPLE, NOT DESIGN",
+  "config": { "world": { "baseY": 1000 } }
+}

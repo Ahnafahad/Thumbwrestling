@@ -4,7 +4,7 @@
 // few frames; reflexes (counters, pins, kick-out flicks) run every frame but still through the delayed view.
 
 import {
-  CONFIG, Dir, FLICK, M, S, TAP, encodeInput, isVulnerable, randInt, rng,
+  CONFIG, Dir, FLICK, GRIP_SCALE, M, S, STYLES, STYLE_IDS, TAP, encodeInput, isVulnerable, randInt, rng,
   type Bout, type Thumb,
 } from '../../sim/src/index.ts';
 
@@ -70,6 +70,57 @@ export interface Bot {
 const HIST = 64;
 const MOVE_COUNT = 8;
 const W = CONFIG.world;
+
+// Everything below reads CONFIG / STYLES when it is called, never at load time and never as a copied number, so the
+// bots play whatever numbers are active (tools/lab runs them with proposals).
+
+/** Grip a bot keeps in hand on top of a move's real cost before it plans that move. */
+const RESERVE = { jab: 2, lunge: 5, flank: 3, step: 1, retreat: 2, feint: 4, closeIn: 2 } as const;
+/** Aiming margins as a share of the contact distance, in sixteenths. */
+const near = (sixteenths: number): number => (W.contactR * sixteenths) / 16;
+/** Fractional swipe level that makes a move travel `travel` units. */
+const levelOf = (m: { dispMin: number; dispMax: number }, travel: number): number => ((travel - m.dispMin) * 7) / (m.dispMax - m.dispMin);
+const asLevel = (v: number): number => Math.min(7, Math.max(0, v || 0));
+/** The resting thumbs do not face each other squarely, so a straight attack from the start position misses. */
+const basesOffset = (): boolean => 2 * Math.abs(W.baseX) > near(9);
+
+/** Where a move would leave my tip relative to the opponent, in my own frame. */
+interface Reach { byte: number; lat: number; fwd: number; move: 'jab' | 'lunge' | 'flank' | 'step' }
+function reach(move: Reach['move'], level: number, lat: number, fwd: number, lateralPct: number): Reach {
+  const m = CONFIG.moves[move];
+  const travel = m.dispMin + Math.trunc(((m.dispMax - m.dispMin) * level) / 7);
+  const full = move === 'lunge' || move === 'flank';
+  if (move === 'jab' || move === 'lunge') return { byte: encodeInput(Dir.up, full, level), lat, fwd: fwd - travel, move };
+  const right = lat > 0;
+  const side = Math.trunc((travel * lateralPct) / 100);
+  return { byte: encodeInput(right ? Dir.right : Dir.left, full, level), lat: right ? lat - side : lat + side, fwd: fwd - m.arcForward * (move === 'flank' ? 1 : 0), move };
+}
+/** Closest the tips get while a move carries mine from (lat, fwd) to its end, assuming the opponent stays put. */
+function closest(lat: number, fwd: number, to: Reach): number {
+  const dx = to.lat - lat, dy = to.fwd - fwd;
+  const len2 = dx * dx + dy * dy;
+  const k = len2 === 0 ? 0 : Math.max(0, Math.min(1, -(lat * dx + fwd * dy) / len2));
+  return Math.sqrt((lat + dx * k) ** 2 + (fwd + dy * k) ** 2);
+}
+/** The swipe length of an attack that passes closest to the opponent, or null when none would touch. */
+function aim(move: 'jab' | 'lunge' | 'flank', lat: number, fwd: number, lateralPct: number): Reach | null {
+  let best: Reach | null = null, bestD = near(14);
+  for (let level = 0; level <= 7; level++) {
+    const to = reach(move, level, lat, fwd, lateralPct);
+    const d = closest(lat, fwd, to);
+    if (d < bestD) { best = to; bestD = d; }
+  }
+  return best;
+}
+/** The shortest Step or Jab after which a Lunge or Flank would connect; otherwise the longest one toward the opponent. */
+function lineUp(lat: number, fwd: number, lateralPct: number): Reach {
+  for (let level = 0; level <= 7; level++) for (const move of ['jab', 'step'] as const) {
+    if (move === 'jab' && fwd <= 0) continue;
+    const to = reach(move, level, lat, fwd, lateralPct);
+    if (aim('lunge', to.lat, to.fwd, lateralPct) || aim('flank', to.lat, to.fwd, lateralPct)) return to;
+  }
+  return reach(Math.abs(lat) >= Math.abs(fwd) ? 'step' : 'jab', 7, lat, fwd, lateralPct);
+}
 
 export function createBot(kind: BotKind, seat: 0 | 1, seed: number, override: Partial<Personality> = {}): Bot {
   const P: Personality = { ...PERSONALITIES[kind], ...override };
@@ -147,7 +198,7 @@ export function createBot(kind: BotKind, seat: 0 | 1, seed: number, override: Pa
     }
     flickAt = -1;
     if (me.state === S.pinning) return 0;
-    if (me.state === S.slipped) return o.state === S.active && d2 < 300 * 300 && chance(0.3) ? encodeInput(Dir.down, false, 3) : 0;
+    if (me.state === S.slipped) return o.state === S.active && d2 < near(30) ** 2 && chance(0.3) ? encodeInput(Dir.down, false, 3) : 0;
 
     // ── Scheduled follow-ups (feint chains, delayed reflexes) ──
     if (pendingFeint && F >= pendingFeint.at) {
@@ -157,9 +208,9 @@ export function createBot(kind: BotKind, seat: 0 | 1, seed: number, override: Pa
     }
 
     // ── Pin openings: tap when the ring is lit on what I see; also anticipate my own Press / Parry ──
-    // Grip the HUD shows; a move whose cost reaches 0 would Slip me, so never start one (costs ×1.5 late).
-    const costMul = b.phase >= 1 ? 1.5 : 1;
-    const canPay = (cost: number) => me.grip / 600 > cost * costMul + 1;
+    // Grip the HUD shows; a move whose cost reaches 0 would Slip me, so never start one (costs rise late).
+    const costMul = b.phase >= 1 ? CONFIG.clock.sweatyCostNum / CONFIG.clock.sweatyCostDen : 1;
+    const canPay = (cost: number) => me.grip / GRIP_SCALE > cost * costMul + 1;
     const free = me.state === S.neutral || me.state === S.active;
     const ringNear = o.vulnerable && d2 <= (W.pinR - 10) * (W.pinR - 10);
     // Own thumb only: my Lunge / Flank / Counter connected (non-vulnerable recovery), so an opening is coming.
@@ -172,14 +223,17 @@ export function createBot(kind: BotKind, seat: 0 | 1, seed: number, override: Pa
       }
       return 0;
     }
-    if (o.vulnerable && me.state === S.neutral && d2 > W.pinR * W.pinR && d2 < 520 * 520 && canPay(CONFIG.moves.pin.cost + 6)) {
+    if (o.vulnerable && me.state === S.neutral && d2 > W.pinR * W.pinR && d2 < (W.pinR + CONFIG.moves.jab.dispMax + near(9)) ** 2 && canPay(CONFIG.moves.pin.cost + Math.max(CONFIG.moves.jab.cost, CONFIG.moves.step.cost) + RESERVE.closeIn)) {
       // close in on a vulnerable thumb: jab forward or step sideways toward it
-      if (Math.abs(lat) > 120) return encodeInput(lat > 0 ? Dir.right : Dir.left, false, Math.min(7, Math.max(0, ((Math.abs(lat) - 120) * 7) / 100 | 0)));
-      return encodeInput(Dir.up, false, Math.min(7, Math.max(0, ((fwd - 160 - 120) * 7) / 100 | 0)));
+      if (Math.abs(lat) > near(12)) return encodeInput(lat > 0 ? Dir.right : Dir.left, false, Math.trunc(asLevel(levelOf(CONFIG.moves.step, Math.abs(lat)))));
+      return encodeInput(Dir.up, false, Math.trunc(asLevel(levelOf(CONFIG.moves.jab, fwd - W.contactR))));
     }
 
     // ── Reflex: counter a visible attack startup ──
-    if (newMove >= 0 && me.state === S.neutral) {
+    const offset = basesOffset();
+    // With offset bases a straight attack from the side passes by; nobody parries thin air.
+    const passesBy = offset && (newMove === M.jab || newMove === M.lunge) && Math.abs(lat) >= W.contactR;
+    if (newMove >= 0 && me.state === S.neutral && !passesBy) {
       const big = newMove === M.lunge || newMove === M.flank;
       const pred = predictNext();
       const skill = resting && !big ? 0 : big ? (pred.move === newMove && pred.conf > 0.35 ? Math.max(P.counterSkill, 0.9) : P.counterSkill) : newMove === M.jab ? P.jumpiness : 0;
@@ -188,51 +242,62 @@ export function createBot(kind: BotKind, seat: 0 | 1, seed: number, override: Pa
     }
 
     // Breather (Opening Clash only): Grip regenerates after 30 frames without spending, so a human pauses.
-    if (b.phase === 0 && !resting && me.grip / 600 < P.rest[0]) resting = true;
-    if (resting && (me.grip / 600 >= P.rest[1] || b.phase !== 0)) resting = false;
+    const restUntil = Math.min(P.rest[1], me.gripMax / GRIP_SCALE);
+    if (b.phase === 0 && !resting && CONFIG.clock.regenPerFrame > 0 && me.grip / GRIP_SCALE < P.rest[0]) resting = true;
+    if (resting && (me.grip / GRIP_SCALE >= restUntil || b.phase !== 0)) resting = false;
 
     // ── Utility decision ──
     if (F < nextDecision || me.state !== S.neutral || resting) return 0;
     nextDecision = F + randInt(next, P.cadence[0], P.cadence[1]);
-    if (chance(P.mistake) && canPay(CONFIG.moves.lunge.cost)) {
+    const { jab, lunge, flank, step, retreat, tuck } = CONFIG.moves;
+    if (chance(P.mistake) && canPay(Math.max(jab.cost, lunge.cost, flank.cost, step.cost, retreat.cost, tuck.cost))) {
       const dirs = [Dir.up, Dir.down, Dir.left, Dir.right];
       return chance(0.5) ? 0 : encodeInput(dirs[next() % 4]!, chance(0.4), randInt(next, 0, 7));
     }
 
-    const grip = me.grip / 600;
-    const opGrip = o.grip / 600;
+    const grip = me.grip / GRIP_SCALE;
+    const opGrip = o.grip / GRIP_SCALE;
     const framesLeft = CONFIG.clock.bellAt - F;
     const pred = predictNext();
     const center = me.y * side > 0;
-    const leadingAtBell = framesLeft < 240 && (grip - opGrip >= 3 || (Math.abs(grip - opGrip) < 3 && me.centerFrames > op.centerFrames));
+    const leadingAtBell = framesLeft < 240 && (grip - opGrip >= CONFIG.clock.bellGripMargin || (Math.abs(grip - opGrip) < CONFIG.clock.bellGripMargin && me.centerFrames > op.centerFrames));
 
-    const jabDisp = CONFIG.moves.jab.dispMax;
-    const lungeMin = CONFIG.moves.lunge.dispMin, lungeMax = CONFIG.moves.lunge.dispMax;
     const opBusy = o.state !== S.neutral; // opponent committed: safe moment to attack
-    const lungeLevel = Math.min(7, Math.max(0, Math.ceil(((fwd - 120 - lungeMin) * 7) / (lungeMax - lungeMin))));
-    const jabLevel = Math.min(7, Math.max(0, Math.ceil(((fwd - 130 - CONFIG.moves.jab.dispMin) * 7) / (jabDisp - CONFIG.moves.jab.dispMin))));
+    const lungeLevel = asLevel(Math.ceil(levelOf(lunge, fwd - near(12))));
+    const jabLevel = asLevel(Math.ceil(levelOf(jab, fwd - near(13))));
 
     const opts: { byte: number; score: number; feint?: number }[] = [];
     const add = (byte: number, score: number, feint?: number) => opts.push({ byte, score: score + (next() % 1000) / 4000, feint });
-    const inLunge = fwd > 150 && fwd <= lungeMax + 140 && Math.abs(lat) < 140;
-    const inJab = fwd > 0 && fwd <= jabDisp + 150 && Math.abs(lat) < 150;
+    const inLunge = fwd > near(15) && fwd <= lunge.dispMax + near(14) && Math.abs(lat) < near(14);
+    const inJab = fwd > 0 && fwd <= jab.dispMax + near(15) && Math.abs(lat) < near(15);
     // After 0:15 there is no regen to save for: the floor no longer applies (only "can I pay without slipping").
     const affordable = (cost: number) => canPay(cost) && (b.phase > 0 || grip - cost * costMul >= P.gripFloor);
 
     add(0, 0.25 + (CONFIG.clock.sweatyAt > F && grip < 70 ? 0.25 : 0) + (leadingAtBell ? 0.6 : 0));
-    if (inJab && affordable(6)) add(encodeInput(Dir.up, false, jabLevel), 0.35 + P.aggression * 0.5 + (opBusy ? 0.2 : 0));
-    if (inLunge && affordable(18)) {
+    if (inJab && affordable(jab.cost + RESERVE.jab)) add(encodeInput(Dir.up, false, jabLevel), 0.35 + P.aggression * 0.5 + (opBusy ? 0.2 : 0));
+    if (inLunge && affordable(lunge.cost + RESERVE.lunge)) {
       let s = P.aggression * 0.55 + (opBusy ? 0.45 : 0) + (opGrip < 25 ? 0.2 : 0);
       if (pred.move === M.retreat || pred.move === M.tuck || pred.move === M.step) s += 0.4 * pred.conf;
       if (pred.move === M.counter) s -= 0.6 * pred.conf;
       add(encodeInput(Dir.up, true, lungeLevel), s);
     }
-    if (!inJab && fwd > jabDisp + 150 && affordable(6)) add(encodeInput(Dir.up, false, 7), 0.3 + P.aggression * 0.3); // close distance
-    if (Math.abs(lat) > 90 && canPay(5)) add(encodeInput(lat > 0 ? Dir.right : Dir.left, false, 4), 0.35);
-    if (Math.abs(lat) < 120 && inLunge && affordable(12)) add(encodeInput(chance(0.5) ? Dir.left : Dir.right, true, 3), P.aggression * 0.25);
-    if ((pred.move === M.jab || pred.move === M.lunge) && canPay(4)) add(encodeInput(Dir.down, false, 3), 0.3 + 0.5 * pred.conf);
-    if (!center && me.retreats < 2 && d2 < 260 * 260 && canPay(8)) add(encodeInput(Dir.down, true, 3), 0.15);
-    if (P.feint > 0 && inLunge && affordable(25)) {
+    if (offset) {
+      // The opponent rests off to one side: attack along the line that reaches it, or make the move that opens one.
+      const pct = STYLES[STYLE_IDS[me.style]!].lateralDispPct;
+      const side = aim('flank', lat, fwd, pct);
+      if (side && affordable(flank.cost + RESERVE.flank)) add(side.byte, P.aggression * 0.55 + (opBusy ? 0.45 : 0) + (opGrip < 25 ? 0.2 : 0));
+      if (!side && !inLunge && !inJab) {
+        const to = lineUp(lat, fwd, pct);
+        if (to.move === 'jab' ? affordable(jab.cost + RESERVE.jab) : canPay(step.cost + RESERVE.step)) add(to.byte, 0.3 + P.aggression * 0.3);
+      }
+    } else {
+      if (!inJab && fwd > jab.dispMax + near(15) && affordable(jab.cost + RESERVE.jab)) add(encodeInput(Dir.up, false, 7), 0.3 + P.aggression * 0.3); // close distance
+      if (Math.abs(lat) > near(9) && canPay(step.cost + RESERVE.step)) add(encodeInput(lat > 0 ? Dir.right : Dir.left, false, 4), 0.35);
+      if (Math.abs(lat) < near(12) && inLunge && affordable(flank.cost + RESERVE.flank)) add(encodeInput(chance(0.5) ? Dir.left : Dir.right, true, 3), P.aggression * 0.25);
+    }
+    if ((pred.move === M.jab || pred.move === M.lunge) && canPay(tuck.cost)) add(encodeInput(Dir.down, false, 3), 0.3 + 0.5 * pred.conf);
+    if (!center && me.retreats < 2 && d2 < near(26) ** 2 && canPay(retreat.cost + RESERVE.retreat)) add(encodeInput(Dir.down, true, 3), 0.15);
+    if (P.feint > 0 && inLunge && affordable(step.cost + CONFIG.cancel.extraCost + lunge.cost + RESERVE.feint)) {
       // Feint chain: a half move cancelled within its first frames into a Lunge or a sidestep.
       add(encodeInput(Dir.left + (next() % 2), false, 2), P.feint, chance(0.5) ? encodeInput(Dir.up, true, lungeLevel) : encodeInput(Dir.down, false, 3));
     }

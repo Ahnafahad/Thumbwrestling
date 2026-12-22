@@ -1,0 +1,2373 @@
+{
+ "format": "thumb-war/compare@1",
+ "bouts": 20000,
+ "seed": 1,
+ "warnings": [
+  "world.baseX: read bot results with care, once the bases are more than about half a contact distance apart sideways, the bots switch to a plan built for that (line up, then Lunge or Flank), so part of the difference is the new plan"
+ ],
+ "baseline": {
+  "id": "shipped",
+  "title": "Shipped numbers (packages/sim/src/config.ts)",
+  "status": "SHIPPED",
+  "hash": "4a7dabc8",
+  "changes": [],
+  "reasons": {},
+  "notes": "",
+  "summary": {
+   "bouts": 20000,
+   "medianS": 22.7,
+   "p10S": 3.2333333333333334,
+   "p90S": 30,
+   "falls": 10451,
+   "bellGrip": 5057,
+   "bellCenter": 4469,
+   "draws": 23,
+   "seatP1": 0.498875,
+   "styleMatrix": [
+    [
+     0.5,
+     0.491,
+     0.489,
+     0.554
+    ],
+    [
+     0.509,
+     0.5,
+     0.4818,
+     0.5456
+    ],
+    [
+     0.511,
+     0.5182,
+     0.5,
+     0.5768
+    ],
+    [
+     0.446,
+     0.4544,
+     0.4232,
+     0.5
+    ]
+   ],
+   "styleN": [
+    [
+     2500,
+     2500,
+     2500,
+     2500
+    ],
+    [
+     2500,
+     2500,
+     2500,
+     2500
+    ],
+    [
+     2500,
+     2500,
+     2500,
+     2500
+    ],
+    [
+     2500,
+     2500,
+     2500,
+     2500
+    ]
+   ],
+   "botMatrix": [
+    [
+     0.5,
+     0.3005573248407643,
+     0.18509615384615385,
+     0.2844551282051282
+    ],
+    [
+     0.6994426751592356,
+     0.5,
+     0.28205128205128205,
+     0.5689102564102564
+    ],
+    [
+     0.8149038461538461,
+     0.717948717948718,
+     0.5,
+     0.640625
+    ],
+    [
+     0.7155448717948718,
+     0.4310897435897436,
+     0.359375,
+     0.5
+    ]
+   ],
+   "finishes": {
+    "Lunge (Press → Pin)": 4285,
+    "Grip attrition (Slip → Pin)": 2526,
+    "Counter (Parry → Pin)": 1938,
+    "Reversal": 978,
+    "Lunge whiff punished (Pin)": 60,
+    "Counter whiff punished (Pin)": 401,
+    "Flank (Press → Pin)": 114,
+    "Pin whiff punished (Pin)": 149
+   },
+   "families": {
+    "lunge": 4345,
+    "grip": 2526,
+    "bell: center line": 4469,
+    "bell: Grip lead": 5057,
+    "counter": 2339,
+    "reversal": 978,
+    "flank": 114,
+    "pin": 149
+   },
+   "perBout": {
+    "moveStart jab": 15.94395,
+    "moveStart counter": 3.7515,
+    "whiff jab": 8.29065,
+    "whiff counter": 2.0147,
+    "pinRingOn": 2.57785,
+    "pinRingOff": 2.5778,
+    "hitNudge": 5.7018,
+    "parry": 0.80965,
+    "moveStart lunge": 5.37495,
+    "hitPress": 1.93185,
+    "fumble": 1.8007,
+    "moveStart pin": 3.0508,
+    "pinLanded": 2.8107,
+    "gritReady": 1.54805,
+    "kickOutMiss": 1.2636,
+    "gritUsed": 0.741,
+    "beat": 1.5224,
+    "boutEnd": 1,
+    "kickOut": 2.349,
+    "moveStart step": 1.9187,
+    "whiff pin": 0.21345,
+    "phaseChange": 1.17445,
+    "slip": 0.9789,
+    "moveStart retreat": 0.21375,
+    "moveStart tuck": 1.72355,
+    "moveStart flank": 0.355,
+    "whiff flank": 0.291,
+    "bell": 0.47745,
+    "clashEven": 4.861,
+    "whiff lunge": 0.5073,
+    "reversal": 0.35915,
+    "cancel": 0.038,
+    "stallWarning": 0.00105
+   },
+   "hist": [
+    1514,
+    2302,
+    523,
+    1028,
+    838,
+    1507,
+    1833,
+    663,
+    224,
+    19,
+    9549
+   ],
+   "gate": {
+    "median": true,
+    "styles": false,
+    "finishes": true,
+    "maxFamily": [
+     "bell: Grip lead",
+     0.253141112279121
+    ],
+    "worstStyle": [
+     "heavyKnuckle vs trapArtist",
+     0.5768
+    ]
+   }
+  },
+  "gates": [
+   {
+    "name": "Median bout length",
+    "target": "15–25 s",
+    "what": "",
+    "measured": {
+     "value": 22.7,
+     "lo": 22.083333333333332,
+     "hi": 23.466666666666665
+    },
+    "unit": "s",
+    "pass": true,
+    "certainty": "PASS"
+   },
+   {
+    "name": "Every style pair",
+    "target": "45–55%",
+    "what": "worst: heavyKnuckle vs trapArtist",
+    "measured": {
+     "value": 0.5768,
+     "lo": 0.5574290722293982,
+     "hi": 0.5961709277706018
+    },
+    "unit": "%",
+    "pass": false,
+    "certainty": "FAIL"
+   },
+   {
+    "name": "No finish family above 35%",
+    "target": "≤ 35%",
+    "what": "top: bell: Grip lead",
+    "measured": {
+     "value": 0.253141112279121,
+     "lo": 0.24715943385180816,
+     "hi": 0.2592177114602583
+    },
+    "unit": "%",
+    "pass": true,
+    "certainty": "PASS"
+   }
+  ],
+  "geometry": {
+   "styles": [
+    "classic",
+    "classic"
+   ],
+   "verdict": "OK WITH WARNINGS",
+   "problems": [],
+   "warnings": [
+    "Jab cannot hit from the start position (best level is 120 units short); it needs 1 set-up move.",
+    "Flank left cannot hit from the start position (best level is 324 units short); it needs 2 set-up moves.",
+    "Flank right cannot hit from the start position (best level is 324 units short); it needs 2 set-up moves.",
+    "A pin after my Lunge lands (Press) needs near-perfect timing: 2 frames to spare at best.",
+    "A pin after my Flank lands (Press) needs near-perfect timing: 0 frames to spare at best.",
+    "A pin after their Flank misses needs near-perfect timing: 2 frames to spare at best."
+   ],
+   "space": {
+    "baseGap": 1200,
+    "startGap": 500,
+    "closestTips": 0,
+    "contactR": 160,
+    "contactSpare": 160,
+    "pinR": 210,
+    "pinSpare": 210,
+    "largestBaseGap": 1859,
+    "pastCenter": 250
+   },
+   "sides": [
+    {
+     "attacks": [
+      {
+       "id": "jab",
+       "name": "Jab",
+       "neutral": [
+        -220,
+        -206,
+        -192,
+        -178,
+        -163,
+        -149,
+        -135,
+        -120
+       ],
+       "setupMoves": 1,
+       "bestSpare": 100,
+       "worked": 3,
+       "tested": 63,
+       "example": {
+        "how": "Jab (level 7) → Jab (level 7)"
+       }
+      },
+      {
+       "id": "lunge",
+       "name": "Lunge",
+       "neutral": [
+        -40,
+        -15,
+        11,
+        37,
+        62,
+        88,
+        114,
+        140
+       ],
+       "setupMoves": 0,
+       "bestSpare": 140,
+       "worked": 6,
+       "tested": 8,
+       "example": {
+        "how": "Lunge (level 7)"
+       }
+      },
+      {
+       "id": "flankLeft",
+       "name": "Flank left",
+       "neutral": [
+        -324,
+        -326,
+        -328,
+        -329,
+        -330,
+        -331,
+        -332,
+        -333
+       ],
+       "setupMoves": 2,
+       "bestSpare": 40,
+       "worked": 20,
+       "tested": 1314,
+       "example": {
+        "how": "Jab (level 7) → Flank right (level 0) → Flank left (level 0)"
+       }
+      },
+      {
+       "id": "flankRight",
+       "name": "Flank right",
+       "neutral": [
+        -324,
+        -326,
+        -328,
+        -329,
+        -330,
+        -331,
+        -332,
+        -333
+       ],
+       "setupMoves": 2,
+       "bestSpare": 40,
+       "worked": 20,
+       "tested": 1314,
+       "example": {
+        "how": "Jab (level 7) → Flank left (level 0) → Flank right (level 0)"
+       }
+      }
+     ],
+     "openings": [
+      {
+       "id": "pressLunge",
+       "name": "after my Lunge lands (Press)",
+       "tested": 6,
+       "worked": 6,
+       "spareFrames": 2,
+       "spareDistance": 112,
+       "example": {
+        "how": "Lunge (level 2) → Pin"
+       }
+      },
+      {
+       "id": "pressFlank",
+       "name": "after my Flank lands (Press)",
+       "tested": 40,
+       "worked": 40,
+       "spareFrames": 0,
+       "spareDistance": 74,
+       "example": {
+        "how": "Jab (level 0) → Jab (level 7) → Flank left (level 0) → Pin"
+       }
+      },
+      {
+       "id": "parried",
+       "name": "after my Parry",
+       "tested": 64,
+       "worked": 64,
+       "spareFrames": 12,
+       "spareDistance": 155,
+       "example": {
+        "how": "they Lunge (level 0) at frame 1, I swipe up (Counter) (level 4) at frame 9 → Pin"
+       }
+      },
+      {
+       "id": "whiffLunge",
+       "name": "after their Lunge misses",
+       "tested": 466,
+       "worked": 349,
+       "spareFrames": 15,
+       "spareDistance": 121,
+       "example": {
+        "how": "they Lunge (level 0) at frame 1, I Tuck (level 0) at frame 19 → Pin"
+       }
+      },
+      {
+       "id": "whiffFlank",
+       "name": "after their Flank misses",
+       "tested": 636,
+       "worked": 2,
+       "spareFrames": 2,
+       "spareDistance": 81,
+       "example": {
+        "how": "they Flank left (level 0) at frame 1, I Step right (level 7) at frame 1 → Lunge (level 7) → Pin"
+       }
+      },
+      {
+       "id": "whiffCounter",
+       "name": "after their Counter misses",
+       "tested": 71,
+       "worked": 17,
+       "spareFrames": 10,
+       "spareDistance": 105,
+       "example": {
+        "how": "they swipe up (Counter) (level 4) at frame 7, I Jab (level 3) at frame 1 → Pin"
+       }
+      },
+      {
+       "id": "whiffPin",
+       "name": "after their Pin misses",
+       "tested": 24,
+       "worked": 24,
+       "spareFrames": 17,
+       "spareDistance": 210,
+       "example": {
+        "how": "they Pin at frame 35, I Lunge (level 0) at frame 1 → Pin"
+       }
+      },
+      {
+       "id": "slip",
+       "name": "when they Slip (0 Grip)",
+       "tested": 16,
+       "worked": 7,
+       "spareFrames": 17,
+       "spareDistance": 50,
+       "example": {
+        "how": "Jab (level 7), they run out of Grip → Jab (level 3) → Pin"
+       }
+      }
+     ],
+     "parryReversal": {
+      "id": "parryReversal",
+      "name": "Reversal by Parry (tired attacker)",
+      "tested": 160,
+      "worked": 64,
+      "spareFrames": -1,
+      "spareDistance": -1,
+      "example": {
+       "how": "they Lunge (level 0) with 14 Grip, I swipe up at frame 9"
+      }
+     },
+     "crossesCenter": true
+    },
+    {
+     "attacks": [
+      {
+       "id": "jab",
+       "name": "Jab",
+       "neutral": [
+        -220,
+        -206,
+        -192,
+        -178,
+        -163,
+        -149,
+        -135,
+        -120
+       ],
+       "setupMoves": 1,
+       "bestSpare": 100,
+       "worked": 3,
+       "tested": 63,
+       "example": {
+        "how": "Jab (level 7) → Jab (level 7)"
+       }
+      },
+      {
+       "id": "lunge",
+       "name": "Lunge",
+       "neutral": [
+        -40,
+        -15,
+        11,
+        37,
+        62,
+        88,
+        114,
+        140
+       ],
+       "setupMoves": 0,
+       "bestSpare": 140,
+       "worked": 6,
+       "tested": 8,
+       "example": {
+        "how": "Lunge (level 7)"
+       }
+      },
+      {
+       "id": "flankLeft",
+       "name": "Flank left",
+       "neutral": [
+        -324,
+        -326,
+        -328,
+        -329,
+        -330,
+        -331,
+        -332,
+        -333
+       ],
+       "setupMoves": 2,
+       "bestSpare": 40,
+       "worked": 20,
+       "tested": 1314,
+       "example": {
+        "how": "Jab (level 7) → Flank right (level 0) → Flank left (level 0)"
+       }
+      },
+      {
+       "id": "flankRight",
+       "name": "Flank right",
+       "neutral": [
+        -324,
+        -326,
+        -328,
+        -329,
+        -330,
+        -331,
+        -332,
+        -333
+       ],
+       "setupMoves": 2,
+       "bestSpare": 40,
+       "worked": 20,
+       "tested": 1314,
+       "example": {
+        "how": "Jab (level 7) → Flank left (level 0) → Flank right (level 0)"
+       }
+      }
+     ],
+     "openings": [
+      {
+       "id": "pressLunge",
+       "name": "after my Lunge lands (Press)",
+       "tested": 6,
+       "worked": 6,
+       "spareFrames": 2,
+       "spareDistance": 112,
+       "example": {
+        "how": "Lunge (level 2) → Pin"
+       }
+      },
+      {
+       "id": "pressFlank",
+       "name": "after my Flank lands (Press)",
+       "tested": 40,
+       "worked": 40,
+       "spareFrames": 0,
+       "spareDistance": 74,
+       "example": {
+        "how": "Jab (level 0) → Jab (level 7) → Flank left (level 0) → Pin"
+       }
+      },
+      {
+       "id": "parried",
+       "name": "after my Parry",
+       "tested": 64,
+       "worked": 64,
+       "spareFrames": 12,
+       "spareDistance": 155,
+       "example": {
+        "how": "they Lunge (level 0) at frame 1, I swipe up (Counter) (level 4) at frame 9 → Pin"
+       }
+      },
+      {
+       "id": "whiffLunge",
+       "name": "after their Lunge misses",
+       "tested": 466,
+       "worked": 349,
+       "spareFrames": 15,
+       "spareDistance": 121,
+       "example": {
+        "how": "they Lunge (level 0) at frame 1, I Tuck (level 0) at frame 19 → Pin"
+       }
+      },
+      {
+       "id": "whiffFlank",
+       "name": "after their Flank misses",
+       "tested": 636,
+       "worked": 2,
+       "spareFrames": 2,
+       "spareDistance": 81,
+       "example": {
+        "how": "they Flank left (level 0) at frame 1, I Step right (level 7) at frame 1 → Lunge (level 7) → Pin"
+       }
+      },
+      {
+       "id": "whiffCounter",
+       "name": "after their Counter misses",
+       "tested": 71,
+       "worked": 17,
+       "spareFrames": 10,
+       "spareDistance": 105,
+       "example": {
+        "how": "they swipe up (Counter) (level 4) at frame 7, I Jab (level 3) at frame 1 → Pin"
+       }
+      },
+      {
+       "id": "whiffPin",
+       "name": "after their Pin misses",
+       "tested": 24,
+       "worked": 24,
+       "spareFrames": 17,
+       "spareDistance": 210,
+       "example": {
+        "how": "they Pin at frame 35, I Lunge (level 0) at frame 1 → Pin"
+       }
+      },
+      {
+       "id": "slip",
+       "name": "when they Slip (0 Grip)",
+       "tested": 16,
+       "worked": 7,
+       "spareFrames": 17,
+       "spareDistance": 50,
+       "example": {
+        "how": "Jab (level 7), they run out of Grip → Jab (level 3) → Pin"
+       }
+      }
+     ],
+     "parryReversal": {
+      "id": "parryReversal",
+      "name": "Reversal by Parry (tired attacker)",
+      "tested": 160,
+      "worked": 64,
+      "spareFrames": -1,
+      "spareDistance": -1,
+      "example": {
+       "how": "they Lunge (level 0) with 14 Grip, I swipe up at frame 9"
+      }
+     },
+     "crossesCenter": true
+    }
+   ],
+   "sidesMatch": true,
+   "kickOut": [
+    {
+     "sudden": false,
+     "grip": 100,
+     "countFrames": 90,
+     "escapeFrames": 27,
+     "reversalFrames": 7,
+     "firstEscape": 13
+    },
+    {
+     "sudden": false,
+     "grip": 75,
+     "countFrames": 90,
+     "escapeFrames": 22,
+     "reversalFrames": 7,
+     "firstEscape": 14
+    },
+    {
+     "sudden": false,
+     "grip": 51,
+     "countFrames": 90,
+     "escapeFrames": 17,
+     "reversalFrames": 7,
+     "firstEscape": 15
+    },
+    {
+     "sudden": false,
+     "grip": 50,
+     "countFrames": 90,
+     "escapeFrames": 17,
+     "reversalFrames": 0,
+     "firstEscape": 15
+    },
+    {
+     "sudden": false,
+     "grip": 25,
+     "countFrames": 90,
+     "escapeFrames": 12,
+     "reversalFrames": 0,
+     "firstEscape": 16
+    },
+    {
+     "sudden": false,
+     "grip": 5,
+     "countFrames": 90,
+     "escapeFrames": 7,
+     "reversalFrames": 0,
+     "firstEscape": 17
+    },
+    {
+     "sudden": true,
+     "grip": 100,
+     "countFrames": 45,
+     "escapeFrames": 11,
+     "reversalFrames": 3,
+     "firstEscape": 13
+    },
+    {
+     "sudden": true,
+     "grip": 75,
+     "countFrames": 45,
+     "escapeFrames": 9,
+     "reversalFrames": 3,
+     "firstEscape": 14
+    },
+    {
+     "sudden": true,
+     "grip": 51,
+     "countFrames": 45,
+     "escapeFrames": 7,
+     "reversalFrames": 3,
+     "firstEscape": 15
+    },
+    {
+     "sudden": true,
+     "grip": 50,
+     "countFrames": 45,
+     "escapeFrames": 7,
+     "reversalFrames": 0,
+     "firstEscape": 15
+    },
+    {
+     "sudden": true,
+     "grip": 25,
+     "countFrames": 45,
+     "escapeFrames": 5,
+     "reversalFrames": 0,
+     "firstEscape": 16
+    },
+    {
+     "sudden": true,
+     "grip": 5,
+     "countFrames": 45,
+     "escapeFrames": 3,
+     "reversalFrames": 0,
+     "firstEscape": 17
+    }
+   ]
+  }
+ },
+ "proposal": {
+  "id": "example-g1-geometry",
+  "title": "EXAMPLE: grip geometry and kick-out rhythm read from the research synthesis",
+  "status": "EXAMPLE, NOT DESIGN",
+  "hash": "f1059504",
+  "changes": [
+   {
+    "path": "world.baseY",
+    "from": 600,
+    "to": 480
+   },
+   {
+    "path": "world.baseX",
+    "from": 0,
+    "to": 180
+   },
+   {
+    "path": "world.halfWidth",
+    "from": 1000,
+    "to": 750
+   },
+   {
+    "path": "pin.arcPeriod",
+    "from": 36,
+    "to": 54
+   }
+  ],
+  "reasons": {
+   "world.baseX": "G1 example pivots P1 (-180,-480), P2 (+180,+480): bases sit diagonally, 15-30 degrees off the reach axis (confidence: medium)",
+   "world.baseY": "Same G1 example: total base gap about 1,025 units, inside the 950-1,100 board range (confidence: medium)",
+   "world.halfWidth": "G1 board surface is about 1,500 x 1,500 units (confidence: medium)",
+   "pin.arcPeriod": "C1 suggests trying a 54-72 frame arc instead of 36; this uses the fast end (confidence: low)"
+  },
+  "notes": "EXAMPLE, NOT DESIGN. This file only shows how a proposal works. Its numbers were copied from docs/research/00-SYNTHESIS.md on local/research, not chosen by a designer. The research's asymmetric reach (+750 forward, -400 back, 500 sideways from neutral) cannot be written as numbers: the sim has one round reach, so changing that needs a rule change.",
+  "summary": {
+   "bouts": 20000,
+   "medianS": 30,
+   "p10S": 4.716666666666667,
+   "p90S": 30,
+   "falls": 8143,
+   "bellGrip": 8006,
+   "bellCenter": 3847,
+   "draws": 4,
+   "seatP1": 0.50265,
+   "styleMatrix": [
+    [
+     0.5,
+     0.498,
+     0.4728,
+     0.565
+    ],
+    [
+     0.502,
+     0.5,
+     0.4772,
+     0.5474
+    ],
+    [
+     0.5272,
+     0.5228,
+     0.5,
+     0.5896
+    ],
+    [
+     0.435,
+     0.4526,
+     0.4104,
+     0.5
+    ]
+   ],
+   "styleN": [
+    [
+     2500,
+     2500,
+     2500,
+     2500
+    ],
+    [
+     2500,
+     2500,
+     2500,
+     2500
+    ],
+    [
+     2500,
+     2500,
+     2500,
+     2500
+    ],
+    [
+     2500,
+     2500,
+     2500,
+     2500
+    ]
+   ],
+   "botMatrix": [
+    [
+     0.5,
+     0.22531847133757962,
+     0.14443108974358973,
+     0.24358974358974358
+    ],
+    [
+     0.7746815286624203,
+     0.5,
+     0.3317307692307692,
+     0.5168269230769231
+    ],
+    [
+     0.8555689102564102,
+     0.6682692307692307,
+     0.5,
+     0.5631009615384616
+    ],
+    [
+     0.7564102564102564,
+     0.4831730769230769,
+     0.43689903846153844,
+     0.5
+    ]
+   ],
+   "finishes": {
+    "Counter (Parry → Pin)": 1152,
+    "Grip attrition (Slip → Pin)": 1898,
+    "Flank (Press → Pin)": 1387,
+    "Lunge (Press → Pin)": 2826,
+    "Reversal": 751,
+    "Counter whiff punished (Pin)": 65,
+    "Lunge whiff punished (Pin)": 36,
+    "Pin whiff punished (Pin)": 26,
+    "Flank whiff punished (Pin)": 2
+   },
+   "families": {
+    "counter": 1217,
+    "bell: center line": 3847,
+    "grip": 1898,
+    "flank": 1389,
+    "bell: Grip lead": 8006,
+    "lunge": 2862,
+    "reversal": 751,
+    "pin": 26
+   },
+   "perBout": {
+    "moveStart jab": 7.5789,
+    "moveStart counter": 3.15075,
+    "whiff jab": 5.3414,
+    "whiff counter": 1.5504,
+    "moveStart flank": 1.83135,
+    "parry": 1.1104,
+    "moveStart pin": 4.9481,
+    "pinLanded": 4.7027,
+    "kickOutMiss": 0.9738,
+    "beat": 2.0267,
+    "boutEnd": 1,
+    "moveStart lunge": 6.82815,
+    "whiff lunge": 0.6004,
+    "moveStart step": 1.286,
+    "moveStart tuck": 1.0976,
+    "whiff flank": 0.4005,
+    "phaseChange": 1.38165,
+    "bell": 0.59285,
+    "hitPress": 3.76925,
+    "kickOut": 4.3889,
+    "clashEven": 3.2115,
+    "pinRingOn": 1.9744,
+    "pinRingOff": 1.9744,
+    "hitNudge": 1.8473,
+    "gritReady": 1.7086,
+    "fumble": 3.26935,
+    "slip": 1.10005,
+    "gritUsed": 0.56775,
+    "moveStart retreat": 0.17805,
+    "whiff pin": 0.2201,
+    "reversal": 1.5184,
+    "cancel": 0.17135,
+    "stallWarning": 0.0008
+   },
+   "hist": [
+    1199,
+    1156,
+    681,
+    614,
+    822,
+    1224,
+    1422,
+    658,
+    337,
+    30,
+    11857
+   ],
+   "gate": {
+    "median": false,
+    "styles": false,
+    "finishes": false,
+    "maxFamily": [
+     "bell: Grip lead",
+     0.40038007601520303
+    ],
+    "worstStyle": [
+     "heavyKnuckle vs trapArtist",
+     0.5896
+    ]
+   }
+  },
+  "gates": [
+   {
+    "name": "Median bout length",
+    "target": "15–25 s",
+    "what": "",
+    "measured": {
+     "value": 30,
+     "lo": 30,
+     "hi": 30
+    },
+    "unit": "s",
+    "pass": false,
+    "certainty": "FAIL"
+   },
+   {
+    "name": "Every style pair",
+    "target": "45–55%",
+    "what": "worst: heavyKnuckle vs trapArtist",
+    "measured": {
+     "value": 0.5896,
+     "lo": 0.5703137683045698,
+     "hi": 0.6088862316954302
+    },
+    "unit": "%",
+    "pass": false,
+    "certainty": "FAIL"
+   },
+   {
+    "name": "No finish family above 35%",
+    "target": "≤ 35%",
+    "what": "top: bell: Grip lead",
+    "measured": {
+     "value": 0.40038007601520303,
+     "lo": 0.3936085690344926,
+     "hi": 0.4071898518834477
+    },
+    "unit": "%",
+    "pass": false,
+    "certainty": "FAIL"
+   }
+  ],
+  "geometry": {
+   "styles": [
+    "classic",
+    "classic"
+   ],
+   "verdict": "OK WITH WARNINGS",
+   "problems": [],
+   "warnings": [
+    "Jab cannot hit from the start position (best level is 203 units short); it needs 1 set-up move.",
+    "Lunge cannot hit from the start position (best level is 201 units short); it needs 1 set-up move.",
+    "Flank left cannot hit from the start position (best level is 310 units short); it needs 1 set-up move.",
+    "Flank right cannot hit from the start position (best level is 21 units short); it needs 1 set-up move.",
+    "A pin after my Lunge lands (Press) needs near-perfect timing: 2 frames to spare at best.",
+    "A pin after my Flank lands (Press) needs near-perfect timing: 0 frames to spare at best."
+   ],
+   "space": {
+    "baseGap": 1026,
+    "startGap": 445,
+    "closestTips": 0,
+    "contactR": 160,
+    "contactSpare": 160,
+    "pinR": 210,
+    "pinSpare": 210,
+    "largestBaseGap": 1859,
+    "pastCenter": 370
+   },
+   "sides": [
+    {
+     "attacks": [
+      {
+       "id": "jab",
+       "name": "Jab",
+       "neutral": [
+        -227,
+        -222,
+        -218,
+        -214,
+        -210,
+        -207,
+        -205,
+        -203
+       ],
+       "setupMoves": 1,
+       "bestSpare": 144,
+       "worked": 10,
+       "tested": 63,
+       "example": {
+        "how": "Flank right (level 3) → Jab (level 7)"
+       }
+      },
+      {
+       "id": "lunge",
+       "name": "Lunge",
+       "neutral": [
+        -201,
+        -201,
+        -201,
+        -201,
+        -201,
+        -201,
+        -202,
+        -201
+       ],
+       "setupMoves": 1,
+       "bestSpare": 151,
+       "worked": 12,
+       "tested": 63,
+       "example": {
+        "how": "Flank right (level 3) → Lunge (level 3)"
+       }
+      },
+      {
+       "id": "flankLeft",
+       "name": "Flank left",
+       "neutral": [
+        -310,
+        -312,
+        -314,
+        -316,
+        -319,
+        -321,
+        -323,
+        -326
+       ],
+       "setupMoves": 1,
+       "bestSpare": 8,
+       "worked": 2,
+       "tested": 63,
+       "example": {
+        "how": "Flank right (level 7) → Flank left (level 0)"
+       }
+      },
+      {
+       "id": "flankRight",
+       "name": "Flank right",
+       "neutral": [
+        -30,
+        -25,
+        -21,
+        -21,
+        -22,
+        -27,
+        -31,
+        -33
+       ],
+       "setupMoves": 1,
+       "bestSpare": 141,
+       "worked": 10,
+       "tested": 63,
+       "example": {
+        "how": "Jab (level 3) → Flank right (level 3)"
+       }
+      }
+     ],
+     "openings": [
+      {
+       "id": "pressLunge",
+       "name": "after my Lunge lands (Press)",
+       "tested": 12,
+       "worked": 12,
+       "spareFrames": 2,
+       "spareDistance": 109,
+       "example": {
+        "how": "Step right (level 7) → Lunge (level 0) → Pin"
+       }
+      },
+      {
+       "id": "pressFlank",
+       "name": "after my Flank lands (Press)",
+       "tested": 12,
+       "worked": 12,
+       "spareFrames": 0,
+       "spareDistance": 91,
+       "example": {
+        "how": "Flank right (level 7) → Flank left (level 0) → Pin"
+       }
+      },
+      {
+       "id": "parried",
+       "name": "after my Parry",
+       "tested": 24,
+       "worked": 24,
+       "spareFrames": 12,
+       "spareDistance": 86,
+       "example": {
+        "how": "they Flank right (level 0) at frame 1, I swipe up (Counter) (level 4) at frame 6 → Pin"
+       }
+      },
+      {
+       "id": "whiffLunge",
+       "name": "after their Lunge misses",
+       "tested": 840,
+       "worked": 112,
+       "spareFrames": 14,
+       "spareDistance": 32,
+       "example": {
+        "how": "they Lunge (level 0) at frame 1, I Step right (level 3) at frame 1 → Pin"
+       }
+      },
+      {
+       "id": "whiffFlank",
+       "name": "after their Flank misses",
+       "tested": 561,
+       "worked": 135,
+       "spareFrames": 8,
+       "spareDistance": 114,
+       "example": {
+        "how": "they Flank right (level 0) at frame 1 → Pin"
+       }
+      },
+      {
+       "id": "whiffCounter",
+       "name": "after their Counter misses",
+       "tested": 72,
+       "worked": 36,
+       "spareFrames": 6,
+       "spareDistance": 35,
+       "example": {
+        "how": "they swipe up (Counter) (level 4) at frame 7, I Jab (level 0) at frame 1 → Step right (level 3) → Pin"
+       }
+      },
+      {
+       "id": "whiffPin",
+       "name": "after their Pin misses",
+       "tested": 114,
+       "worked": 114,
+       "spareFrames": 17,
+       "spareDistance": 210,
+       "example": {
+        "how": "Step right (level 3), they Pin at frame 35, I Lunge (level 0) at frame 1 → Pin"
+       }
+      },
+      {
+       "id": "slip",
+       "name": "when they Slip (0 Grip)",
+       "tested": 16,
+       "worked": 5,
+       "spareFrames": 17,
+       "spareDistance": 37,
+       "example": {
+        "how": "Step right (level 7), they run out of Grip → Jab (level 7) → Pin"
+       }
+      }
+     ],
+     "parryReversal": {
+      "id": "parryReversal",
+      "name": "Reversal by Parry (tired attacker)",
+      "tested": 800,
+      "worked": 25,
+      "spareFrames": -1,
+      "spareDistance": -1,
+      "example": {
+       "how": "I Step right (level 0), they Lunge (level 0) with 14 Grip, I swipe up at frame 7"
+      }
+     },
+     "crossesCenter": true
+    },
+    {
+     "attacks": [
+      {
+       "id": "jab",
+       "name": "Jab",
+       "neutral": [
+        -227,
+        -222,
+        -218,
+        -214,
+        -210,
+        -207,
+        -205,
+        -203
+       ],
+       "setupMoves": 1,
+       "bestSpare": 144,
+       "worked": 10,
+       "tested": 63,
+       "example": {
+        "how": "Flank right (level 3) → Jab (level 7)"
+       }
+      },
+      {
+       "id": "lunge",
+       "name": "Lunge",
+       "neutral": [
+        -201,
+        -201,
+        -201,
+        -201,
+        -201,
+        -201,
+        -202,
+        -201
+       ],
+       "setupMoves": 1,
+       "bestSpare": 151,
+       "worked": 12,
+       "tested": 63,
+       "example": {
+        "how": "Flank right (level 3) → Lunge (level 3)"
+       }
+      },
+      {
+       "id": "flankLeft",
+       "name": "Flank left",
+       "neutral": [
+        -310,
+        -312,
+        -314,
+        -316,
+        -319,
+        -321,
+        -323,
+        -326
+       ],
+       "setupMoves": 1,
+       "bestSpare": 8,
+       "worked": 2,
+       "tested": 63,
+       "example": {
+        "how": "Flank right (level 7) → Flank left (level 0)"
+       }
+      },
+      {
+       "id": "flankRight",
+       "name": "Flank right",
+       "neutral": [
+        -30,
+        -25,
+        -21,
+        -21,
+        -22,
+        -27,
+        -31,
+        -33
+       ],
+       "setupMoves": 1,
+       "bestSpare": 141,
+       "worked": 10,
+       "tested": 63,
+       "example": {
+        "how": "Jab (level 3) → Flank right (level 3)"
+       }
+      }
+     ],
+     "openings": [
+      {
+       "id": "pressLunge",
+       "name": "after my Lunge lands (Press)",
+       "tested": 12,
+       "worked": 12,
+       "spareFrames": 2,
+       "spareDistance": 109,
+       "example": {
+        "how": "Step right (level 7) → Lunge (level 0) → Pin"
+       }
+      },
+      {
+       "id": "pressFlank",
+       "name": "after my Flank lands (Press)",
+       "tested": 12,
+       "worked": 12,
+       "spareFrames": 0,
+       "spareDistance": 91,
+       "example": {
+        "how": "Flank right (level 7) → Flank left (level 0) → Pin"
+       }
+      },
+      {
+       "id": "parried",
+       "name": "after my Parry",
+       "tested": 24,
+       "worked": 24,
+       "spareFrames": 12,
+       "spareDistance": 86,
+       "example": {
+        "how": "they Flank right (level 0) at frame 1, I swipe up (Counter) (level 4) at frame 6 → Pin"
+       }
+      },
+      {
+       "id": "whiffLunge",
+       "name": "after their Lunge misses",
+       "tested": 840,
+       "worked": 112,
+       "spareFrames": 14,
+       "spareDistance": 32,
+       "example": {
+        "how": "they Lunge (level 0) at frame 1, I Step right (level 3) at frame 1 → Pin"
+       }
+      },
+      {
+       "id": "whiffFlank",
+       "name": "after their Flank misses",
+       "tested": 561,
+       "worked": 135,
+       "spareFrames": 8,
+       "spareDistance": 114,
+       "example": {
+        "how": "they Flank right (level 0) at frame 1 → Pin"
+       }
+      },
+      {
+       "id": "whiffCounter",
+       "name": "after their Counter misses",
+       "tested": 72,
+       "worked": 36,
+       "spareFrames": 6,
+       "spareDistance": 35,
+       "example": {
+        "how": "they swipe up (Counter) (level 4) at frame 7, I Jab (level 0) at frame 1 → Step right (level 3) → Pin"
+       }
+      },
+      {
+       "id": "whiffPin",
+       "name": "after their Pin misses",
+       "tested": 114,
+       "worked": 114,
+       "spareFrames": 17,
+       "spareDistance": 210,
+       "example": {
+        "how": "Step right (level 3), they Pin at frame 35, I Lunge (level 0) at frame 1 → Pin"
+       }
+      },
+      {
+       "id": "slip",
+       "name": "when they Slip (0 Grip)",
+       "tested": 16,
+       "worked": 5,
+       "spareFrames": 17,
+       "spareDistance": 37,
+       "example": {
+        "how": "Step right (level 7), they run out of Grip → Jab (level 7) → Pin"
+       }
+      }
+     ],
+     "parryReversal": {
+      "id": "parryReversal",
+      "name": "Reversal by Parry (tired attacker)",
+      "tested": 800,
+      "worked": 25,
+      "spareFrames": -1,
+      "spareDistance": -1,
+      "example": {
+       "how": "I Step right (level 0), they Lunge (level 0) with 14 Grip, I swipe up at frame 7"
+      }
+     },
+     "crossesCenter": true
+    }
+   ],
+   "sidesMatch": true,
+   "kickOut": [
+    {
+     "sudden": false,
+     "grip": 100,
+     "countFrames": 90,
+     "escapeFrames": 34,
+     "reversalFrames": 10,
+     "firstEscape": 19
+    },
+    {
+     "sudden": false,
+     "grip": 75,
+     "countFrames": 90,
+     "escapeFrames": 26,
+     "reversalFrames": 6,
+     "firstEscape": 21
+    },
+    {
+     "sudden": false,
+     "grip": 51,
+     "countFrames": 90,
+     "escapeFrames": 22,
+     "reversalFrames": 6,
+     "firstEscape": 22
+    },
+    {
+     "sudden": false,
+     "grip": 50,
+     "countFrames": 90,
+     "escapeFrames": 22,
+     "reversalFrames": 0,
+     "firstEscape": 22
+    },
+    {
+     "sudden": false,
+     "grip": 25,
+     "countFrames": 90,
+     "escapeFrames": 14,
+     "reversalFrames": 0,
+     "firstEscape": 24
+    },
+    {
+     "sudden": false,
+     "grip": 5,
+     "countFrames": 90,
+     "escapeFrames": 10,
+     "reversalFrames": 0,
+     "firstEscape": 25
+    },
+    {
+     "sudden": true,
+     "grip": 100,
+     "countFrames": 45,
+     "escapeFrames": 17,
+     "reversalFrames": 5,
+     "firstEscape": 19
+    },
+    {
+     "sudden": true,
+     "grip": 75,
+     "countFrames": 45,
+     "escapeFrames": 13,
+     "reversalFrames": 3,
+     "firstEscape": 21
+    },
+    {
+     "sudden": true,
+     "grip": 51,
+     "countFrames": 45,
+     "escapeFrames": 11,
+     "reversalFrames": 3,
+     "firstEscape": 22
+    },
+    {
+     "sudden": true,
+     "grip": 50,
+     "countFrames": 45,
+     "escapeFrames": 11,
+     "reversalFrames": 0,
+     "firstEscape": 22
+    },
+    {
+     "sudden": true,
+     "grip": 25,
+     "countFrames": 45,
+     "escapeFrames": 7,
+     "reversalFrames": 0,
+     "firstEscape": 24
+    },
+    {
+     "sudden": true,
+     "grip": 5,
+     "countFrames": 45,
+     "escapeFrames": 5,
+     "reversalFrames": 0,
+     "firstEscape": 25
+    }
+   ]
+  }
+ },
+ "metrics": [
+  {
+   "group": "Bout",
+   "key": "medianLength",
+   "label": "Median bout length",
+   "unit": "s",
+   "baseline": {
+    "value": 22.7,
+    "lo": 22.083333333333332,
+    "hi": 23.466666666666665
+   },
+   "proposal": {
+    "value": 30,
+    "lo": 30,
+    "hi": 30
+   },
+   "diff": {
+    "value": 7.300000000000001,
+    "lo": 6.533333333333335,
+    "hi": 7.916666666666668
+   },
+   "clear": true
+  },
+  {
+   "group": "Bout",
+   "key": "meanLength",
+   "label": "Mean bout length",
+   "unit": "s",
+   "baseline": {
+    "value": 20.37560749999991,
+    "lo": 20.22906501768188,
+    "hi": 20.522149982317938
+   },
+   "proposal": {
+    "value": 22.92406583333332,
+    "lo": 22.78924552451977,
+    "hi": 23.058886142146868
+   },
+   "diff": {
+    "value": 2.5484583333334108,
+    "lo": 2.349332205483471,
+    "hi": 2.7475844611833504
+   },
+   "clear": true
+  },
+  {
+   "group": "Bout",
+   "key": "fall",
+   "label": "Won by a pin",
+   "unit": "%",
+   "baseline": {
+    "value": 0.52255,
+    "lo": 0.5156238647124348,
+    "hi": 0.5294674744612983
+   },
+   "proposal": {
+    "value": 0.40715,
+    "lo": 0.40035947051636295,
+    "hi": 0.4139761905798182
+   },
+   "diff": {
+    "value": -0.11539999999999995,
+    "lo": -0.12509343817181795,
+    "hi": -0.10567538032344427
+   },
+   "clear": true
+  },
+  {
+   "group": "Bout",
+   "key": "bellGrip",
+   "label": "Decided at the bell on Grip",
+   "unit": "%",
+   "baseline": {
+    "value": 0.25285,
+    "lo": 0.24687408182419243,
+    "hi": 0.25892084159983736
+   },
+   "proposal": {
+    "value": 0.4003,
+    "lo": 0.3935294092077463,
+    "hi": 0.4071088827824449
+   },
+   "diff": {
+    "value": 0.14744999999999997,
+    "lo": 0.1383562649364265,
+    "hi": 0.15650938644661003
+   },
+   "clear": true
+  },
+  {
+   "group": "Bout",
+   "key": "bellCenter",
+   "label": "Decided at the bell on center time",
+   "unit": "%",
+   "baseline": {
+    "value": 0.22345,
+    "lo": 0.21773033214619145,
+    "hi": 0.22927588299811538
+   },
+   "proposal": {
+    "value": 0.19235,
+    "lo": 0.18694679319720767,
+    "hi": 0.1978713665899772
+   },
+   "diff": {
+    "value": -0.031100000000000017,
+    "lo": -0.03904578859909268,
+    "hi": -0.023150151612841455
+   },
+   "clear": true
+  },
+  {
+   "group": "Bout",
+   "key": "draw",
+   "label": "Draw",
+   "unit": "%",
+   "baseline": {
+    "value": 0.00115,
+    "lo": 0.0007664595184304946,
+    "hi": 0.001725134857767054
+   },
+   "proposal": {
+    "value": 0.0002,
+    "lo": 0.00007777875551032829,
+    "hi": 0.0005141804891995739
+   },
+   "diff": {
+    "value": -0.00095,
+    "lo": -0.0015379780074316841,
+    "hi": -0.00045420500123916974
+   },
+   "clear": true
+  },
+  {
+   "group": "Pins",
+   "key": "pins",
+   "label": "Pins landed (including reversals)",
+   "unit": "per bout",
+   "baseline": {
+    "value": 3.16985,
+    "lo": 3.1435978922290113,
+    "hi": 3.1961021077709884
+   },
+   "proposal": {
+    "value": 6.2211,
+    "lo": 6.17583809493194,
+    "hi": 6.2663619050680595
+   },
+   "diff": {
+    "value": 3.05125,
+    "lo": 2.9989258830670824,
+    "hi": 3.1035741169329176
+   },
+   "clear": true
+  },
+  {
+   "group": "Pins",
+   "key": "pinAttemptRate",
+   "label": "Pin attempts that land",
+   "unit": "%",
+   "baseline": {
+    "value": 0.9212993313229317,
+    "lo": 0.9179543058883303,
+    "hi": 0.9246443567575332
+   },
+   "proposal": {
+    "value": 0.9504052060386815,
+    "lo": 0.9485437022175439,
+    "hi": 0.9522667098598191
+   },
+   "diff": {
+    "value": 0.02910587471574977,
+    "lo": 0.025277769226837457,
+    "hi": 0.03293398020466208
+   },
+   "clear": true
+  },
+  {
+   "group": "Pins",
+   "key": "kickOutRate",
+   "label": "Pins escaped by kick-out",
+   "unit": "%",
+   "baseline": {
+    "value": 0.7410445289209269,
+    "lo": 0.737518271936623,
+    "hi": 0.7445707859052307
+   },
+   "proposal": {
+    "value": 0.7054861680410217,
+    "lo": 0.7021786180846642,
+    "hi": 0.7087937179973792
+   },
+   "diff": {
+    "value": -0.03555836087990516,
+    "lo": -0.04039306614839386,
+    "hi": -0.03072365561141646
+   },
+   "clear": true
+  },
+  {
+   "group": "Pins",
+   "key": "reversalRate",
+   "label": "Pins that are reversals",
+   "unit": "%",
+   "baseline": {
+    "value": 0.11330189125668406,
+    "lo": 0.11035239125822771,
+    "hi": 0.11625139125514042
+   },
+   "proposal": {
+    "value": 0.24407259166385367,
+    "lo": 0.24067217242565664,
+    "hi": 0.2474730109020507
+   },
+   "diff": {
+    "value": 0.1307707004071696,
+    "lo": 0.1262693227029112,
+    "hi": 0.135272078111428
+   },
+   "clear": true
+  },
+  {
+   "group": "Pins",
+   "key": "fallRate",
+   "label": "Pins that win the bout",
+   "unit": "%",
+   "baseline": {
+    "value": 0.16485007176995756,
+    "lo": 0.16214625637287716,
+    "hi": 0.16755388716703795
+   },
+   "proposal": {
+    "value": 0.06544662519490123,
+    "lo": 0.06410999559939201,
+    "hi": 0.06678325479041045
+   },
+   "diff": {
+    "value": -0.09940344657505633,
+    "lo": -0.10241960246908438,
+    "hi": -0.09638729068102828
+   },
+   "clear": true
+  },
+  {
+   "group": "Pins",
+   "key": "gritUsed",
+   "label": "Grit used",
+   "unit": "per bout",
+   "baseline": {
+    "value": 0.741,
+    "lo": 0.7319507768365032,
+    "hi": 0.7500492231634968
+   },
+   "proposal": {
+    "value": 0.56775,
+    "lo": 0.5596637890068986,
+    "hi": 0.5758362109931013
+   },
+   "diff": {
+    "value": -0.17325000000000002,
+    "lo": -0.18538570138425134,
+    "hi": -0.1611142986157487
+   },
+   "clear": true
+  },
+  {
+   "group": "Move use",
+   "key": "use-jab",
+   "label": "Jab started",
+   "unit": "per bout",
+   "baseline": {
+    "value": 15.94395,
+    "lo": 15.804381378321404,
+    "hi": 16.083518621678596
+   },
+   "proposal": {
+    "value": 7.5789,
+    "lo": 7.457142188572622,
+    "hi": 7.700657811427378
+   },
+   "diff": {
+    "value": -8.36505,
+    "lo": -8.55026437525432,
+    "hi": -8.17983562474568
+   },
+   "clear": true
+  },
+  {
+   "group": "Move use",
+   "key": "use-lunge",
+   "label": "Lunge started",
+   "unit": "per bout",
+   "baseline": {
+    "value": 5.37495,
+    "lo": 5.330332546939192,
+    "hi": 5.419567453060808
+   },
+   "proposal": {
+    "value": 6.82815,
+    "lo": 6.774158814351822,
+    "hi": 6.882141185648178
+   },
+   "diff": {
+    "value": 1.4531999999999998,
+    "lo": 1.383158831782091,
+    "hi": 1.5232411682179086
+   },
+   "clear": true
+  },
+  {
+   "group": "Move use",
+   "key": "use-tuck",
+   "label": "Tuck started",
+   "unit": "per bout",
+   "baseline": {
+    "value": 1.72355,
+    "lo": 1.6668063112121458,
+    "hi": 1.780293688787854
+   },
+   "proposal": {
+    "value": 1.0976,
+    "lo": 1.0589465403254483,
+    "hi": 1.1362534596745515
+   },
+   "diff": {
+    "value": -0.62595,
+    "lo": -0.6946081106794021,
+    "hi": -0.5572918893205979
+   },
+   "clear": true
+  },
+  {
+   "group": "Move use",
+   "key": "use-retreat",
+   "label": "Retreat started",
+   "unit": "per bout",
+   "baseline": {
+    "value": 0.21375,
+    "lo": 0.2067450312035972,
+    "hi": 0.2207549687964028
+   },
+   "proposal": {
+    "value": 0.17805,
+    "lo": 0.17168149281055786,
+    "hi": 0.18441850718944217
+   },
+   "diff": {
+    "value": -0.03569999999999998,
+    "lo": -0.045167178653672535,
+    "hi": -0.026232821346327425
+   },
+   "clear": true
+  },
+  {
+   "group": "Move use",
+   "key": "use-step",
+   "label": "Step started",
+   "unit": "per bout",
+   "baseline": {
+    "value": 1.9187,
+    "lo": 1.8670587895856754,
+    "hi": 1.9703412104143248
+   },
+   "proposal": {
+    "value": 1.286,
+    "lo": 1.2606645896101147,
+    "hi": 1.3113354103898853
+   },
+   "diff": {
+    "value": -0.6327,
+    "lo": -0.6902212798247784,
+    "hi": -0.5751787201752216
+   },
+   "clear": true
+  },
+  {
+   "group": "Move use",
+   "key": "use-flank",
+   "label": "Flank started",
+   "unit": "per bout",
+   "baseline": {
+    "value": 0.355,
+    "lo": 0.34489333402823236,
+    "hi": 0.3651066659717676
+   },
+   "proposal": {
+    "value": 1.83135,
+    "lo": 1.81439159884229,
+    "hi": 1.84830840115771
+   },
+   "diff": {
+    "value": 1.47635,
+    "lo": 1.4566083671675643,
+    "hi": 1.4960916328324358
+   },
+   "clear": true
+  },
+  {
+   "group": "Move use",
+   "key": "use-counter",
+   "label": "Counter started",
+   "unit": "per bout",
+   "baseline": {
+    "value": 3.7515,
+    "lo": 3.7249425552359825,
+    "hi": 3.7780574447640176
+   },
+   "proposal": {
+    "value": 3.15075,
+    "lo": 3.127254665797932,
+    "hi": 3.174245334202068
+   },
+   "diff": {
+    "value": -0.6007500000000001,
+    "lo": -0.6362088296713345,
+    "hi": -0.5652911703286657
+   },
+   "clear": true
+  },
+  {
+   "group": "Move use",
+   "key": "use-pin",
+   "label": "Pin started",
+   "unit": "per bout",
+   "baseline": {
+    "value": 3.0508,
+    "lo": 3.0252982823689765,
+    "hi": 3.076301717631024
+   },
+   "proposal": {
+    "value": 4.9481,
+    "lo": 4.915021604408169,
+    "hi": 4.981178395591831
+   },
+   "diff": {
+    "value": 1.8973,
+    "lo": 1.8555325742107305,
+    "hi": 1.9390674257892695
+   },
+   "clear": true
+  },
+  {
+   "group": "Move use",
+   "key": "whiff-jab",
+   "label": "Jabs that miss",
+   "unit": "%",
+   "baseline": {
+    "value": 0.5199872051781397,
+    "lo": 0.5178806939508258,
+    "hi": 0.5220937164054535
+   },
+   "proposal": {
+    "value": 0.704772460383433,
+    "lo": 0.7001278982768678,
+    "hi": 0.7094170224899982
+   },
+   "diff": {
+    "value": 0.18478525520529332,
+    "lo": 0.17968531925348566,
+    "hi": 0.18988519115710098
+   },
+   "clear": true
+  },
+  {
+   "group": "Move use",
+   "key": "whiff-lunge",
+   "label": "Lunges that miss",
+   "unit": "%",
+   "baseline": {
+    "value": 0.09438227332347278,
+    "lo": 0.09235404310821038,
+    "hi": 0.09641050353873518
+   },
+   "proposal": {
+    "value": 0.08793011284169211,
+    "lo": 0.08622159545380233,
+    "hi": 0.08963863022958189
+   },
+   "diff": {
+    "value": -0.006452160481780669,
+    "lo": -0.00910409363908782,
+    "hi": -0.0038002273244735186
+   },
+   "clear": true
+  },
+  {
+   "group": "Move use",
+   "key": "whiff-flank",
+   "label": "Flanks that miss",
+   "unit": "%",
+   "baseline": {
+    "value": 0.819718309859155,
+    "lo": 0.8109845484212664,
+    "hi": 0.8284520712970435
+   },
+   "proposal": {
+    "value": 0.2186911294946351,
+    "lo": 0.21391632745311584,
+    "hi": 0.22346593153615435
+   },
+   "diff": {
+    "value": -0.6010271803645199,
+    "lo": -0.6109809396236965,
+    "hi": -0.5910734211053432
+   },
+   "clear": true
+  },
+  {
+   "group": "Move use",
+   "key": "whiff-counter",
+   "label": "Counters that miss",
+   "unit": "%",
+   "baseline": {
+    "value": 0.5370385179261629,
+    "lo": 0.5334658839553166,
+    "hi": 0.5406111518970091
+   },
+   "proposal": {
+    "value": 0.4920733158771721,
+    "lo": 0.48811806594381574,
+    "hi": 0.4960285658105285
+   },
+   "diff": {
+    "value": -0.04496520204899074,
+    "lo": -0.05029509093385134,
+    "hi": -0.03963531316413014
+   },
+   "clear": true
+  },
+  {
+   "group": "Exchanges",
+   "key": "hitNudge",
+   "label": "Jab hits (Nudge)",
+   "unit": "per bout",
+   "baseline": {
+    "value": 5.7018,
+    "lo": 5.638357953604715,
+    "hi": 5.765242046395286
+   },
+   "proposal": {
+    "value": 1.8473,
+    "lo": 1.8063247510759712,
+    "hi": 1.8882752489240286
+   },
+   "diff": {
+    "value": -3.8545000000000007,
+    "lo": -3.93002393180448,
+    "hi": -3.7789760681955213
+   },
+   "clear": true
+  },
+  {
+   "group": "Exchanges",
+   "key": "hitPress",
+   "label": "Lunge or Flank hits (Press)",
+   "unit": "per bout",
+   "baseline": {
+    "value": 1.93185,
+    "lo": 1.9118448741443876,
+    "hi": 1.9518551258556125
+   },
+   "proposal": {
+    "value": 3.76925,
+    "lo": 3.7388795860987933,
+    "hi": 3.7996204139012066
+   },
+   "diff": {
+    "value": 1.8374,
+    "lo": 1.8010328843454764,
+    "hi": 1.8737671156545235
+   },
+   "clear": true
+  },
+  {
+   "group": "Exchanges",
+   "key": "clashEven",
+   "label": "Even Clash (counted once per thumb)",
+   "unit": "per bout",
+   "baseline": {
+    "value": 4.861,
+    "lo": 4.801571386057622,
+    "hi": 4.920428613942377
+   },
+   "proposal": {
+    "value": 3.2115,
+    "lo": 3.172516756139718,
+    "hi": 3.250483243860282
+   },
+   "diff": {
+    "value": -1.6494999999999997,
+    "lo": -1.7205735777696771,
+    "hi": -1.5784264222303224
+   },
+   "clear": true
+  },
+  {
+   "group": "Exchanges",
+   "key": "parry",
+   "label": "Parry",
+   "unit": "per bout",
+   "baseline": {
+    "value": 0.80965,
+    "lo": 0.7978636799328265,
+    "hi": 0.8214363200671735
+   },
+   "proposal": {
+    "value": 1.1104,
+    "lo": 1.0936759552535853,
+    "hi": 1.1271240447464148
+   },
+   "diff": {
+    "value": 0.3007500000000001,
+    "lo": 0.28029001433514833,
+    "hi": 0.3212099856648518
+   },
+   "clear": true
+  },
+  {
+   "group": "Exchanges",
+   "key": "slip",
+   "label": "Slip (0 Grip)",
+   "unit": "per bout",
+   "baseline": {
+    "value": 0.9789,
+    "lo": 0.9558923575629549,
+    "hi": 1.001907642437045
+   },
+   "proposal": {
+    "value": 1.10005,
+    "lo": 1.072857547883874,
+    "hi": 1.127242452116126
+   },
+   "diff": {
+    "value": 0.12114999999999998,
+    "lo": 0.08553004684732558,
+    "hi": 0.15676995315267445
+   },
+   "clear": true
+  },
+  {
+   "group": "Exchanges",
+   "key": "fumble",
+   "label": "Fumble",
+   "unit": "per bout",
+   "baseline": {
+    "value": 1.8007,
+    "lo": 1.775929748731211,
+    "hi": 1.825470251268789
+   },
+   "proposal": {
+    "value": 3.26935,
+    "lo": 3.237238368861301,
+    "hi": 3.3014616311386993
+   },
+   "diff": {
+    "value": 1.4686500000000002,
+    "lo": 1.4280948252092684,
+    "hi": 1.509205174790732
+   },
+   "clear": true
+  },
+  {
+   "group": "Exchanges",
+   "key": "cancel",
+   "label": "Cancel (feint)",
+   "unit": "per bout",
+   "baseline": {
+    "value": 0.038,
+    "lo": 0.035236590188566244,
+    "hi": 0.040763409811433754
+   },
+   "proposal": {
+    "value": 0.17135,
+    "lo": 0.16470631948682019,
+    "hi": 0.17799368051317982
+   },
+   "diff": {
+    "value": 0.13335,
+    "lo": 0.12615452054779297,
+    "hi": 0.14054547945220702
+   },
+   "clear": true
+  },
+  {
+   "group": "Win share",
+   "key": "seat",
+   "label": "P1 seat",
+   "unit": "%",
+   "baseline": {
+    "value": 0.498875,
+    "lo": 0.49194931084938354,
+    "hi": 0.5058006891506165
+   },
+   "proposal": {
+    "value": 0.50265,
+    "lo": 0.49572109792095775,
+    "hi": 0.5095789020790423
+   },
+   "diff": {
+    "value": 0.0037750000000000283,
+    "lo": -0.006021675672488231,
+    "hi": 0.013571675672488287
+   },
+   "clear": false
+  },
+  {
+   "group": "Win share",
+   "key": "style-classic",
+   "label": "Style classic vs the other styles",
+   "unit": "%",
+   "baseline": {
+    "value": 0.5113333333333333,
+    "lo": 0.5000301987456037,
+    "hi": 0.5226364679210629
+   },
+   "proposal": {
+    "value": 0.5119333333333334,
+    "lo": 0.5006206996490681,
+    "hi": 0.5232459670175986
+   },
+   "diff": {
+    "value": 0.0006000000000000449,
+    "lo": -0.015391764517485258,
+    "hi": 0.016591764517485348
+   },
+   "clear": false
+  },
+  {
+   "group": "Win share",
+   "key": "style-quickSlip",
+   "label": "Style quickSlip vs the other styles",
+   "unit": "%",
+   "baseline": {
+    "value": 0.5121333333333333,
+    "lo": 0.5008276030899176,
+    "hi": 0.5234390635767491
+   },
+   "proposal": {
+    "value": 0.5088666666666667,
+    "lo": 0.49755258886898207,
+    "hi": 0.5201807444643514
+   },
+   "diff": {
+    "value": -0.00326666666666664,
+    "lo": -0.01926128741080889,
+    "hi": 0.012727954077475647
+   },
+   "clear": false
+  },
+  {
+   "group": "Win share",
+   "key": "style-heavyKnuckle",
+   "label": "Style heavyKnuckle vs the other styles",
+   "unit": "%",
+   "baseline": {
+    "value": 0.5353333333333333,
+    "lo": 0.5240525789764634,
+    "hi": 0.5466140876902033
+   },
+   "proposal": {
+    "value": 0.5465333333333333,
+    "lo": 0.5352658368971648,
+    "hi": 0.5578008297695018
+   },
+   "diff": {
+    "value": 0.011199999999999988,
+    "lo": -0.004744023795739606,
+    "hi": 0.02714402379573958
+   },
+   "clear": false
+  },
+  {
+   "group": "Win share",
+   "key": "style-trapArtist",
+   "label": "Style trapArtist vs the other styles",
+   "unit": "%",
+   "baseline": {
+    "value": 0.4412,
+    "lo": 0.42996191355958857,
+    "hi": 0.4524380864404114
+   },
+   "proposal": {
+    "value": 0.43266666666666664,
+    "lo": 0.42145466112960595,
+    "hi": 0.44387867220372734
+   },
+   "diff": {
+    "value": -0.008533333333333337,
+    "lo": -0.024407956321147523,
+    "hi": 0.007341289654480849
+   },
+   "clear": false
+  },
+  {
+   "group": "Win share",
+   "key": "bot-coach",
+   "label": "Bot coach vs the other bots",
+   "unit": "%",
+   "baseline": {
+    "value": 0.25679637526652455,
+    "lo": 0.24691132287559517,
+    "hi": 0.26668142765745395
+   },
+   "proposal": {
+    "value": 0.2044909381663113,
+    "lo": 0.1953656677230281,
+    "hi": 0.21361620860959452
+   },
+   "diff": {
+    "value": -0.05230543710021324,
+    "lo": -0.06575849702851495,
+    "hi": -0.03885237717191155
+   },
+   "clear": true
+  },
+  {
+   "group": "Win share",
+   "key": "bot-hustler",
+   "label": "Bot hustler vs the other bots",
+   "unit": "%",
+   "baseline": {
+    "value": 0.5171908315565032,
+    "lo": 0.5058839254898198,
+    "hi": 0.5284977376231867
+   },
+   "proposal": {
+    "value": 0.5415778251599147,
+    "lo": 0.5303034140527341,
+    "hi": 0.5528522362670953
+   },
+   "diff": {
+    "value": 0.024386993603411455,
+    "lo": 0.008419574569186725,
+    "hi": 0.040354412637636186
+   },
+   "clear": true
+  },
+  {
+   "group": "Win share",
+   "key": "bot-lightning",
+   "label": "Bot lightning vs the other bots",
+   "unit": "%",
+   "baseline": {
+    "value": 0.7244925213675214,
+    "lo": 0.7143725839360823,
+    "hi": 0.7346124587989605
+   },
+   "proposal": {
+    "value": 0.6956463675213675,
+    "lo": 0.6852253725030506,
+    "hi": 0.7060673625396845
+   },
+   "diff": {
+    "value": -0.028846153846153855,
+    "lo": -0.04337234642328946,
+    "hi": -0.014319961269018253
+   },
+   "clear": true
+  },
+  {
+   "group": "Win share",
+   "key": "bot-professor",
+   "label": "Bot professor vs the other bots",
+   "unit": "%",
+   "baseline": {
+    "value": 0.5020032051282052,
+    "lo": 0.4906776187505206,
+    "hi": 0.5133287915058897
+   },
+   "proposal": {
+    "value": 0.5588274572649573,
+    "lo": 0.547581203590019,
+    "hi": 0.5700737109398956
+   },
+   "diff": {
+    "value": 0.05682425213675213,
+    "lo": 0.04086345239114239,
+    "hi": 0.07278505188236187
+   },
+   "clear": true
+  }
+ ]
+}

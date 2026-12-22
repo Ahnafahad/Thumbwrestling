@@ -1,0 +1,19 @@
+{
+  "$schema": "./proposal.schema.json",
+  "format": "thumb-war/proposal@1",
+  "id": "example-g1-geometry",
+  "title": "EXAMPLE: grip geometry and kick-out rhythm read from the research synthesis",
+  "status": "EXAMPLE, NOT DESIGN",
+  "author": "Session I (tooling)",
+  "notes": "EXAMPLE, NOT DESIGN. This file only shows how a proposal works. Its numbers were copied from docs/research/00-SYNTHESIS.md on local/research, not chosen by a designer. The research's asymmetric reach (+750 forward, -400 back, 500 sideways from neutral) cannot be written as numbers: the sim has one round reach, so changing that needs a rule change.",
+  "config": {
+    "world": { "baseX": 180, "baseY": 480, "halfWidth": 750 },
+    "pin": { "arcPeriod": 54 }
+  },
+  "reasons": {
+    "world.baseX": "G1 example pivots P1 (-180,-480), P2 (+180,+480): bases sit diagonally, 15-30 degrees off the reach axis (confidence: medium)",
+    "world.baseY": "Same G1 example: total base gap about 1,025 units, inside the 950-1,100 board range (confidence: medium)",
+    "world.halfWidth": "G1 board surface is about 1,500 x 1,500 units (confidence: medium)",
+    "pin.arcPeriod": "C1 suggests trying a 54-72 frame arc instead of 36; this uses the fast end (confidence: low)"
+  }
+}

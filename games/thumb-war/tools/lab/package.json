@@ -1,0 +1,12 @@
+{
+  "name": "@thumb-war/lab",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "lab": "node src/cli.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "cd ../.. && vitest run tools/lab/test",
+    "test:browser": "cd ../.. && playwright test -c tools/lab/playwright.config.ts --trace off"
+  }
+}
