@@ -154,6 +154,12 @@ attach a payment method unless you decide to; nothing here needs one.
   owners: narrow the root `include` to the packages it owns, or align `packages/input` with the root settings.
 - **Render budgets over at full quality with stand-in art:** ~70 draw calls/frame (bloom chain: 14 framebuffer
   passes), ~51 MB of render targets at 1280×800 DPR 1 (scales with DPR on phones). Report-only until P5.
+- **Mobile playtest fails on GitHub runners only:** `apps/client` test "mobile Side Profile: touch swipes, upgrade,
+  tap, flick, edge margin" passes locally (8/8) but failed twice on `ubuntu-latest` (rehearsal run 51069378066):
+  after the slow-swipe and lunge steps, `page.touchscreen.tap()` produced no `action` input within 5 s, while the
+  fight was live (screenshot in the run's `thumb-war-client` artifact). Likely timing on the slower 2-vCPU runner
+  with software GL. The fix belongs to the client owners (e.g. wait for the previous gesture to settle, or tap with
+  CDP touch events and explicit timestamps like the swipes do). Don't skip or quarantine it.
 - **§16.3 harness runs on the mock sim** (`simVersion: mock-1`). Switch to `packages/sim` before P3 exits; then
   run `check-net-report.mjs --require-real-sim` in CI.
 - **Local asset branch:** `origin/local/assets` has 4 renders (`assets/blockout/renders/match_*.png`) with no

@@ -1,6 +1,7 @@
 # Thumb War CI and quality gates (bible §16). One workflow for the whole game: it discovers which workspaces
-# exist (tools/ci/discover.mjs), so it passes cleanly before and after each package merges. Every gate is a
-# script under games/thumb-war/tools/ci/ you can run locally; see games/thumb-war/docs/RELEASE.md.
+# exist (tools/ci/discover.mjs), so it passes cleanly before and after each package merges. Within a job, later
+# gates still run after an earlier one fails (if: !cancelled()), so one failure never hides the other results.
+# Every gate is a script under games/thumb-war/tools/ci/ you can run locally; see games/thumb-war/docs/RELEASE.md.
 # This workflow never deploys. Deploy workflows live, inert, in games/thumb-war/infra/workflows/ (decision D5).
 name: thumb-war
 
@@ -72,10 +73,13 @@ jobs:
           pip install --quiet actionlint-py==1.7.12.25
           actionlint .github/workflows/thumb-war.yml games/thumb-war/infra/workflows/*.yml
       - name: Release config (D5 locks, no account IDs or secrets)
+        if: ${{ !cancelled() }}
         run: node tools/ci/check-release-config.mjs
       - name: Licences (asset manifest + shipped npm packages)
+        if: ${{ !cancelled() }}
         run: node tools/ci/check-licences.mjs --out reports/ci
       - name: Gate self-test (each gate must fail on a broken input)
+        if: ${{ !cancelled() }}
         run: node tools/ci/selftest.mjs --no-browser
       - uses: actions/upload-artifact@v4
         if: always()
@@ -107,9 +111,11 @@ jobs:
       - name: Typecheck (root + every workspace)
         run: node tools/ci/run-scripts.mjs typecheck
       - name: Unit + property tests (root + every workspace)
+        if: ${{ !cancelled() }}
         run: node tools/ci/run-scripts.mjs test
         env: { PROP_RUNS: '500' }
       - name: Worker build check (wrangler --dry-run, no account)
+        if: ${{ !cancelled() }}
         run: node tools/ci/run-scripts.mjs build:check --allow-none
       - name: Balance smoke (2,000 bouts; report only — the §16.4 balance gate is a draft)
         if: needs.discover.outputs.balance == 'true'
@@ -186,8 +192,10 @@ jobs:
           test -n "$NET_HARNESS" || { echo "::error title=netcode::packages/net exists but has no harness script (harness:lossy | test:lossy | test:net | harness)"; exit 1; }
           if [ "${NET_HARNESS#root:}" != "$NET_HARNESS" ]; then npm run "${NET_HARNESS#root:}"; else npm run "$NET_HARNESS" -w packages/net -- 1000; fi
       - name: §16.3 budget on the harness report
+        if: ${{ !cancelled() }}
         run: node tools/ci/check-net-report.mjs packages/net/evidence/netcode-harness.json
       - name: Two-browser WebRTC check
+        if: ${{ !cancelled() }}
         run: |
           if node -e "process.exit(require('./packages/net/package.json').scripts?.['test:browser'] ? 0 : 1)"; then
             npx playwright install --with-deps chromium
@@ -222,27 +230,32 @@ jobs:
         if: needs.discover.outputs.client_build == 'true'
         run: npm run build -w apps/client
       - name: Production build has no test hooks
+        if: ${{ !cancelled() }}
         run: node tools/ci/check-prod-hooks.mjs apps/client/dist
       - name: Download budget + per-chunk size report
+        if: ${{ !cancelled() }}
         run: node tools/ci/bundle-report.mjs apps/client/dist --out reports/ci
       - name: Stage for Workers static assets + wrangler dry-run (no account, no deploy)
+        if: ${{ !cancelled() }}
         run: |
           node tools/ci/prepare-deploy.mjs
           if npx --no-install wrangler --version >/dev/null 2>&1; then
             npx --no-install wrangler deploy --dry-run --config infra/wrangler.toml --env=""
           else echo "::notice::wrangler not installed in this tree (apps/server not merged); dry-run skipped"; fi
       - name: Rehearsal smoke test of the staged build (served locally with its _headers)
+        if: ${{ !cancelled() }}
         run: node tools/ci/smoke.mjs --serve apps/client/dist --expect-sha "$(node -p "require('./apps/client/dist/version.json').sha")" --out reports/ci
       - name: Test build
-        if: needs.discover.outputs.client_build_test == 'true'
+        if: ${{ !cancelled() && needs.discover.outputs.client_build_test == 'true' }}
         run: npm run build:test -w apps/client
       - name: Real-input playtests (keyboard + touch)
-        if: needs.discover.outputs.client_playtest == 'true'
+        if: ${{ !cancelled() && needs.discover.outputs.client_playtest == 'true' }}
         run: npm run playtest -w apps/client
       - name: Render budgets + frame time (test-mode stats, software GL = floor)
-        if: needs.discover.outputs.client_build_test == 'true'
+        if: ${{ !cancelled() && needs.discover.outputs.client_build_test == 'true' }}
         run: node tools/ci/perf-capture.mjs apps/client/dist-test --out reports/ci
       - name: Gate self-test (browser fixtures)
+        if: ${{ !cancelled() }}
         run: node tools/ci/selftest.mjs --only-browser
       - uses: actions/upload-artifact@v4
         if: always()
