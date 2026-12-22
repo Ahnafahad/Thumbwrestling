@@ -3,13 +3,15 @@
 // the home screen renders, the 3D canvas is not blank, test hooks are absent, security headers are present.
 // Exit 1 means: roll back now (RELEASE.md §Rollback).
 //   node tools/ci/smoke.mjs <url> [--expect-sha <sha>] [--out reports/ci] [--game <dir>] [--no-headers]
+//   node tools/ci/smoke.mjs --serve <dist-dir> [...]   rehearsal: serves a staged build locally (applies its _headers)
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { Gate, defaultGameDir, parseArgs, writeReport } from './lib.mjs';
+import { Gate, defaultGameDir, parseArgs, serveStatic, writeReport } from './lib.mjs';
 
 const args = parseArgs();
-const url = args._[0];
+const served = args.serve ? await serveStatic(args.serve) : null;
+const url = served?.url ?? args._[0];
 const outDir = args.out ?? 'reports/ci';
 const gate = new Gate(`smoke ${url}`);
 if (!url) { gate.fail('usage: smoke.mjs <url>'); gate.finish(); }
@@ -60,6 +62,7 @@ try {
   gate.fail(`smoke crashed: ${e.message}`);
 } finally {
   await browser.close();
+  await served?.close();
 }
 writeReport(outDir, 'smoke-report', { ...result, failures: gate.failures },
   `### Smoke: ${url}\n\n${gate.failures.length ? gate.failures.map((f) => `- ✗ ${f}`).join('\n') : '✓ all checks passed'}`);

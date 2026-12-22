@@ -53,10 +53,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const b = (v) => (v ? 'true' : 'false');
     const lines = [
       `has_game=${b(d.hasGame)}`,
+      `lockfile=${b(d.lockfile)}`,
       `has_sim=${b(d.has?.sim)}`,
       `has_net=${b(d.has?.net)}`,
       `has_client=${b(d.has?.client)}`,
       `has_server=${b(d.has?.server)}`,
+      `has_golden=${b(d.has?.golden)}`,
+      `balance=${b(d.rootScripts?.includes('balance'))}`,
       `browser_determinism=${b(d.browserDeterminism)}`,
       `net_harness=${d.netHarness ?? ''}`,
       `client_build=${b(d.clientBuild)}`,

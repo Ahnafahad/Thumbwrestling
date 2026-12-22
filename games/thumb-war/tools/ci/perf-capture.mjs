@@ -6,10 +6,9 @@
 // catastrophic regressions. Real-device 60 fps checks are the CD's (bible §16.7).
 //   node tools/ci/perf-capture.mjs <dist-test-dir> [--out reports/ci] [--seconds 6] [--game <dir>] [--enforce]
 import fs from 'node:fs';
-import http from 'node:http';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { Gate, budgets, defaultGameDir, mb, parseArgs, writeReport } from './lib.mjs';
+import { Gate, budgets, defaultGameDir, mb, parseArgs, serveStatic, writeReport } from './lib.mjs';
 
 const args = parseArgs();
 const root = args._[0];
@@ -27,17 +26,9 @@ for (const m of ['@playwright/test', 'playwright']) { try { ({ chromium } = req(
 if (!chromium) { try { ({ chromium } = await import('playwright')); } catch { /* none */ } }
 if (!chromium) { gate.fail('Playwright not found (npm ci in the game folder first)'); gate.finish(); }
 
-// ---- tiny static server for the test build (no vite needed) ----
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.woff': 'font/woff', '.glb': 'model/gltf-binary', '.ktx2': 'image/ktx2', '.wasm': 'application/wasm', '.ogg': 'audio/ogg', '.webm': 'audio/webm', '.mp3': 'audio/mpeg' };
-const absRoot = path.resolve(root);
-const server = http.createServer((q, s) => {
-  const p = path.normalize(path.join(absRoot, decodeURIComponent(new URL(q.url, 'http://x').pathname)));
-  const file = p.startsWith(absRoot) && fs.existsSync(p) && fs.statSync(p).isFile() ? p : path.join(absRoot, 'index.html');
-  s.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream' });
-  fs.createReadStream(file).pipe(s);
-});
-await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const base = `http://127.0.0.1:${server.address().port}`;
+// ---- serve the test build (SPA fallback, no vite needed) ----
+const served = await serveStatic(root);
+const base = served.url.replace(/\/$/, '');
 
 // ---- WebGL2 instrumentation, injected before any page script ----
 function instrument() {
@@ -174,7 +165,7 @@ try {
   }
 } finally {
   await browser.close();
-  server.close();
+  await served.close();
 }
 
 const R = B.render, F = B.frameTime;

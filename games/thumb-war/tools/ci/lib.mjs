@@ -106,3 +106,38 @@ export class Gate {
     console.log(`✓ ${this.name}: passed${this.warnings.length ? ` with ${this.warnings.length} warning(s)` : ''}`);
   }
 }
+
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.woff': 'font/woff', '.glb': 'model/gltf-binary', '.ktx2': 'image/ktx2', '.wasm': 'application/wasm', '.ogg': 'audio/ogg', '.webm': 'audio/webm', '.mp3': 'audio/mpeg' };
+
+/** Parses a Cloudflare-style _headers file into [{ pattern: RegExp, headers: [[k, v]] }]. */
+export function parseHeadersFile(text) {
+  const rules = [];
+  for (const line of text.split('\n')) {
+    if (!line.trim() || line.trim().startsWith('#')) continue;
+    if (!/^\s/.test(line)) rules.push({ pattern: new RegExp('^' + line.trim().replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$'), headers: [] });
+    else if (rules.length) { const i = line.indexOf(':'); rules.at(-1).headers.push([line.slice(0, i).trim(), line.slice(i + 1).trim()]); }
+  }
+  return rules;
+}
+
+/**
+ * Serves a built folder on 127.0.0.1 like Workers Static Assets in SPA mode: unknown paths fall back to
+ * index.html and a _headers file in the folder is applied. Returns { url, close }.
+ */
+export async function serveStatic(dir) {
+  const http = await import('node:http');
+  const root = path.resolve(dir);
+  const hf = path.join(root, '_headers');
+  const rules = fs.existsSync(hf) ? parseHeadersFile(fs.readFileSync(hf, 'utf8')) : [];
+  const server = http.createServer((q, s) => {
+    const urlPath = decodeURIComponent(new URL(q.url, 'http://x').pathname);
+    const p = path.normalize(path.join(root, urlPath));
+    const file = p.startsWith(root) && fs.existsSync(p) && fs.statSync(p).isFile() && path.basename(p) !== '_headers' ? p : path.join(root, 'index.html');
+    const headers = { 'content-type': MIME[path.extname(file)] ?? 'application/octet-stream' };
+    for (const r of rules) if (r.pattern.test(urlPath)) for (const [k, v] of r.headers) headers[k.toLowerCase()] = v;
+    s.writeHead(200, headers);
+    fs.createReadStream(file).pipe(s);
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  return { url: `http://127.0.0.1:${server.address().port}/`, close: () => new Promise((r) => server.close(r)) };
+}

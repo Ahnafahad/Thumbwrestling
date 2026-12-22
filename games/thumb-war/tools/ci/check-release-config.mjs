@@ -70,7 +70,9 @@ for (const f of files) {
   for (const l of runLines) if (/\$\{\{\s*(inputs\.|github\.event\.|github\.head_ref)/.test(l)) gate.fail(`${rel(f)}: untrusted expression interpolated into shell: ${l.trim().slice(0, 100)}`);
   const isTemplate = f.includes(`${path.sep}infra${path.sep}workflows${path.sep}`);
   for (const j of jobs(t)) {
-    if (!DEPLOY_CMD.test(j.text)) continue;
+    // only commands count: step names and comments may mention "deploy" freely
+    const commands = j.text.split('\n').filter((l) => !/^\s*(-\s*)?name:/.test(l) && !/^\s*#/.test(l)).join('\n');
+    if (!DEPLOY_CMD.test(commands)) continue;
     deployJobs++;
     const ifLine = j.text.split('\n').find((l) => /^ {4}if:/.test(l)) ?? '';
     const ifBlock = ifLine ? j.text.slice(j.text.indexOf(ifLine)).split('\n').slice(0, 4).join(' ') : '';
