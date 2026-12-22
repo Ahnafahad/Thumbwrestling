@@ -1,6 +1,7 @@
 /**
  *   POST /player                      create an anonymous account → { playerId, deviceSecret, profile, ticket } (secret shown once)
  *   GET  /player                      profile + fresh ticket
+ *   DELETE /player                    erase the account for good → { deleted: true }
  *   POST /player/purchase|claim|equip|flag   body as in packages/meta README
  *   POST /player/backup               new one-time backup code → receipt.code
  *   POST /player/import               { code, newDeviceSecretHash } move the account to a new device
@@ -47,11 +48,16 @@ export async function playerRoute(req: Request, env: Env, path: string, allow: (
   }
 
   const read = req.method === 'GET' && path === '/player';
-  if (!read && !(req.method === 'POST' && isClientOp(action))) return json({ error: 'not found' }, 404);
+  const erase = req.method === 'DELETE' && path === '/player';
+  if (!read && !erase && !(req.method === 'POST' && isClientOp(action))) return json({ error: 'not found' }, 404);
   if (!(await allow('player'))) return json({ error: 'rate limited' }, 429);
   const cred = /^Bearer ([^.]+)\.([A-Za-z0-9_-]{16,128})$/.exec(req.headers.get('Authorization') ?? '');
   if (!cred || !PLAYER_ID_RE.test(cred[1]!)) return json({ error: 'AUTH_FAILED' }, 401);
   const player = stub(env, cred[1]!);
+  if (erase) {
+    const r = await player.erase(cred[2]!);
+    return r.ok ? json({ deleted: true }) : json({ error: r.error }, STATUS[r.error] ?? 409);
+  }
   if (read) return reply(env, await player.read(cred[2]!));
   const body = await readSmallJson(req, MAX_BODY);
   if (!body && action !== 'backup') return json({ error: 'INVALID_INPUT' }, 400);

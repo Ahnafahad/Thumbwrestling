@@ -24,7 +24,8 @@ export default {
     const u = new URL(req.url);
     if (u.pathname === '/__stored') {
       const id = u.searchParams.get('player')!;
-      return Response.json(await env.PLAYER.get(env.PLAYER.idFromName(id)).stored());
+      const s = await env.PLAYER.get(env.PLAYER.idFromName(id)).stored();
+      return s ? Response.json(s) : new Response('');
     }
     if (u.pathname !== '/__fault') return (worker as any).fetch(req, env);
     faults.set(u.searchParams.get('player')!, { left: Number(u.searchParams.get('n')), when: u.searchParams.get('when')! });

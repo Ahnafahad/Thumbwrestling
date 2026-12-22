@@ -97,6 +97,19 @@ export class PlayerDO extends DurableObject<Env> {
   }
 
   /**
+   * Deletes the account for good: profile, secrets, backup code and match record. Nothing brings it
+   * back: every other method treats a missing profile as "no such player", and only `create`, which
+   * always gets a fresh random id, writes one. A payout still on its way is dropped (NO_PROFILE).
+   */
+  async erase(deviceSecret: string): Promise<{ ok: true } | { ok: false; error: MetaError['code'] }> {
+    const p = this.login(deviceSecret);
+    if ('error' in p) return p;
+    this.ctx.storage.kv.delete('player'); // at once, before anything else can run
+    await this.ctx.storage.deleteAll(); // then the empty database too, so nothing is stored or billed
+    return { ok: true };
+  }
+
+  /**
    * Records one finished match and, if it may, pays for it. Only RoomDO calls this; no Worker route
    * leads here. Repeats are recognised by match id: they count nothing and pay nothing.
    */

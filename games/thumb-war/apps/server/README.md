@@ -15,6 +15,7 @@ no deploy until decision D5. Gameplay traffic is peer-to-peer; the server only m
 | `POST /player` | anonymous account → `{playerId, deviceSecret, profile, ticket}`; the secret is shown once |
 | `GET /player` | own profile and a fresh ticket |
 | `POST /player/purchase`, `claim`, `equip`, `flag`, `backup` | profile operations, bodies as in `packages/meta/README.md`; `claim` also takes `{all: true}` |
+| `DELETE /player` | erase the account for good → `{deleted: true}`. A repeat gives 401, which the client can treat as done |
 | `POST /player/import` `{code, newDeviceSecretHash}` | move an account to a new device |
 | `POST /verify` `Authorization: Bearer <token>` | binary replay → re-simulated → `pending` / `verified` / `disputed` / `invalid` |
 

@@ -63,7 +63,12 @@ uploaded) matches. None of these pay. The counts are hints for spotting patterns
 can cause a dispute that also counts against an honest opponent, so never punish on them automatically. The record keeps opponent
 ids for about 26 hours and is never sent to a client. Matches where nobody uploads are not counted.
 
-A stolen device secret gives full access until the owner imports a backup code. A player without one can't get the account back.
+**Deleting an account** (`DELETE /player`, needs the device secret) erases the profile, secrets, backup code and match record at once.
+It can't be undone. A payout still on its way is dropped and can't recreate the account; the opponent is still paid. What remains
+elsewhere is the random player id: up to about 26 hours in recent opponents' records, and in match rooms for 15 minutes (at most
+about 24 hours if a payout is being retried). An old ticket can still start matches for up to 6 hours, but they pay that player nothing.
+
+A stolen device secret gives full access, including deletion, until the owner imports a backup code. A player without one can't get the account back.
 The ticket travels in the WebSocket URL; it can only be used to play, for 6 hours.
 
 ## Findings in the P2P flow (`packages/net`, owned by session B, reported 2026-12-22)
@@ -86,7 +91,7 @@ All three were reproduced with a hostile peer against the mock sim.
 | R5 | Medium | No TURN yet (D5): players behind strict NATs can't connect. They get a clear error after the timeout | TURN credentials per match, short lifetime |
 | R6 | Low | Rollback lets a modified client see up to 8 frames of the opponent's inputs before sending its own; bots can't be detected | Accepted in P2P; look for patterns in verified replays |
 | R7 | Low | Limits per address also hit shared networks: 6 Quick Match attempts a minute, 4 waiting at once | Watch 429s after launch, then tune |
-| R9 | Low | No way to delete an account yet, and unused accounts are never cleaned up | A delete route; needed for the privacy notice |
+| R9 | Low | Unused accounts are never cleaned up, and a corrupted profile can't be deleted by its owner because the login check needs it | An expiry rule for unused accounts; manual repair |
 | R10 | Low | New accounts are limited to 5 per hour per address, which a school or event could hit | Tune after launch |
 | R8 | Low | The room token is in the WebSocket URL, so it could appear in request logs | Logging is off in `wrangler.jsonc`; keep it off or strip queries |
 
@@ -155,6 +160,16 @@ a server-side close to a socket that had never sent anything, so don't rely on s
 
 ## Cost
 About 6,600 matches a day, or about 1,270 daily players, fit in the free tier (`apps/server/evidence/load-test.md`).
+
+## Choices for the Creative Director
+All `[DESIGN]`: the server uses the default until you decide.
+
+| Choice | Default now |
+|---|---|
+| Is anyone paid when a player is anonymous, or both players are the same account? | No, neither side |
+| Paid matches against the same opponent | 5 per 24 hours |
+| A player vanishes just before losing | Nobody is paid. Recommended once inputs are signed: count the win, pay no trophies, limit repeat quitters |
+| "Hide my IP" option once TURN exists (R4) | Not built. Recommended: yes |
 
 ## Before launch
 1. P1, P2 and P4 fixed and retested with the real sim registered in `sim-registry.ts`. This review used the mock sim.

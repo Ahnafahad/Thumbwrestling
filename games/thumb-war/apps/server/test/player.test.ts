@@ -436,6 +436,57 @@ describe('backup', () => {
   });
 });
 
+describe('account deletion', () => {
+  const erase = (p: { playerId: string; deviceSecret: string }, w = api) => w.http('/player', { method: 'DELETE', headers: auth(p) });
+  const stored = async (p: Player, w = api) => (await w.mf.dispatchFetch(`http://localhost/__stored?player=${p.playerId}`)).text();
+
+  it('needs the right secret; then profile, login and backup code are gone and nothing is stored', async () => {
+    const [p, q] = [await create(), await create()];
+    const { code } = (await op(p, 'backup')).body.receipt;
+    secrets.push(code);
+    expect((await erase({ ...p, deviceSecret: q.deviceSecret })).status).toBe(401);
+    expect((await api.http('/player', { method: 'DELETE' })).status).toBe(401);
+    expect((await me(p)).playerId).toBe(p.playerId);
+
+    const res = await erase(p);
+    expect([res.status, await res.json()]).toEqual([200, { deleted: true }]);
+    expect(await stored(p)).toBe('');
+    expect((await api.http('/player', { headers: auth(p) })).status).toBe(401);
+    const back = await api.http('/player/import', { method: 'POST', body: JSON.stringify({ code, newDeviceSecretHash: hashDeviceSecret('y'.repeat(32)) }) });
+    expect([back.status, await back.json()]).toEqual([403, { error: 'BACKUP_MISMATCH' }]);
+    expect((await erase(p)).status).toBe(401); // repeating it is harmless
+    expect(await stored(p)).toBe('');
+    expect((await me(q)).playerId).toBe(q.playerId);
+  });
+
+  it('with a payout pending: the retry does not bring the account back, and the opponent is still paid', async () => {
+    const [a, b] = [await create(), await create()];
+    await api.mf.dispatchFetch(`http://localhost/__fault?player=${a.playerId}&when=before&n=1`).then((r) => r.text());
+    const m = await win(a, b);
+    expect(m.second.reward).toEqual({ pending: true });
+    expect((await erase(a)).status).toBe(200);
+    await sleep(900); // the retry at 0.3 s finds nobody
+    expect(((await (await api.verify(m.ta.token, m.r)).json()) as any).reward).toEqual({ error: 'NO_PROFILE' });
+    expect(await stored(a)).toBe('');
+    expect((await me(b)).coins).toBe(8);
+  });
+
+  it('deleted mid-match, or while purchases are in flight: nothing recreates it', async () => {
+    const [a, b] = [await create(), await create()];
+    const m = await quickMatch(a, b);
+    await erase(a);
+    for (const t of [m.ta, m.tb]) await (await api.verify(t.token, replay(m.seed))).text();
+    expect(await stored(a)).toBe('');
+    expect((await me(b)).coins).toBe(8);
+
+    const c = await create();
+    const flag = (i: number) => op(c, 'flag', { key: `f${i}`, value: 1 });
+    const results = await Promise.all([flag(1), flag(2), erase(c), flag(3), flag(4), flag(5)]);
+    for (const r of results) expect([200, 401]).toContain(r.status);
+    expect(await stored(c)).toBe('');
+  });
+});
+
 describe('start-up and logs', () => {
   it('a broken economy table stops the Worker from serving anything', async () => {
     let served = false;
