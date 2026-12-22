@@ -66,9 +66,10 @@ describe('proposal validation', () => {
     expect(parseProposal(text({ id: 'Bad Id!', status: 'SHIPPED', config: { world: { baseY: 1.5, foo: 1 } } })).errors.length).toBe(4);
   });
   it('warns about numbers the sim ignores, bot blind spots and open decisions', () => {
-    const w = parseProposal(text({ config: { moves: { pin: { rHit: 5 } }, world: { contactR: 200 }, clash: { timingRef: 'activeStart' }, clock: { lateRegenPerFrame: 30 } } })).warnings.join('\n');
+    const w = parseProposal(text({ config: { moves: { pin: { rHit: 5 } }, world: { tuckContactBonus: -60, contactR: 200 }, clash: { timingRef: 'activeStart' }, clock: { lateRegenPerFrame: 30 } } })).warnings.join('\n');
     expect(w).toMatch(/moves\.pin\.rHit.*no effect/);
-    expect(w).toMatch(/world\.contactR.*bots/);
+    expect(w).toMatch(/world\.tuckContactBonus.*bots/);
+    expect(w).not.toMatch(/world\.contactR/); // the bots read this one
     expect(w).toMatch(/D8/);
     expect(w).toMatch(/D9/);
   });

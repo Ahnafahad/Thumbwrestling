@@ -137,25 +137,16 @@ export const INERT: readonly string[] = [
 /** Stored in the state (so checksums change) but never used: these moves cannot miss. */
 export const NO_GAMEPLAY: readonly string[] = ['moves.tuck.rWhiff', 'moves.retreat.rWhiff', 'moves.step.rWhiff'];
 
-/** The four bots have today's values of these written into their brains, so they play a changed number badly. */
+/** What the bots still do not understand. They read every number they use from the active config (packages/bots). */
+const SQUARE_FLANK = 'while the bases face each other squarely the bots throw Flanks from straight ahead, where most miss, so they barely test it';
 export const BOT_BLIND: Record<string, string> = {
-  'world.contactR': 'the bots aim for a 160-unit contact distance',
+  'world.baseX': 'once the bases are more than about half a contact distance apart sideways, the bots switch to a plan built for that (line up, then Lunge or Flank), so part of the difference is the new plan',
   'world.tuckContactBonus': 'the bots do not consider how much a Tuck shrinks contact',
-  'world.baseX': 'the bots only attack a thumb that is almost straight ahead and side-step to line up first',
-  'moves.jab.cost': 'the bots plan a Jab as if it cost 6 Grip',
-  'moves.lunge.cost': 'the bots plan a Lunge as if it cost 18 Grip',
-  'moves.flank.cost': 'the bots plan a Flank as if it cost 12 Grip',
-  'moves.step.cost': 'the bots plan a Step as if it cost 5 Grip',
-  'moves.retreat.cost': 'the bots plan a Retreat as if it cost 8 Grip',
-  'moves.step.dispMin': 'the bots choose Step length from a 120–220 range',
-  'moves.step.dispMax': 'the bots choose Step length from a 120–220 range',
-  'moves.flank.dispMin': 'the bots throw Flanks only at Lunge range',
-  'moves.flank.dispMax': 'the bots throw Flanks only at Lunge range',
-  'cancel.extraCost': 'the bots plan a feint chain as if it cost 25 Grip',
-  'clock.sweatyCostNum': 'the bots assume late costs are ×1.5',
-  'clock.sweatyCostDen': 'the bots assume late costs are ×1.5',
-  'clock.lateRegenPerFrame': 'the bots never rest to regenerate after Opening Clash',
-  'clock.bellGripMargin': 'the bots assume a 3-Grip lead wins at the bell',
+  'moves.flank.dispMin': SQUARE_FLANK,
+  'moves.flank.dispMax': SQUARE_FLANK,
+  'moves.flank.arcForward': SQUARE_FLANK,
+  'clock.lateRegenPerFrame': 'the bots never pause on purpose to regenerate after Opening Clash',
+  ...Object.fromEntries(Object.keys(STYLES).map((st) => [`styles.${st}.lateralDispPct`, 'the bots account for it only when the bases are offset'])),
 };
 export const OPEN_DECISIONS: Record<string, string> = { 'clash.timingRef': 'D8', 'clock.lateRegenPerFrame': 'D9' };
 

@@ -79,7 +79,14 @@ The shipped numbers give `OK WITH WARNINGS`. The space numbers first sketched in
 2. **Read this first** lists reasons to doubt the result. Don't skip it.
 3. **What changed in the fights** gives baseline, proposal and difference. The range in brackets is the 95% confidence interval. "Clear? Yes" means chance is an unlikely explanation. It does not mean the change is big or good: with 20,000 bouts even tiny differences are clear, so look at the size.
 
-**The bots are not people.** They also have some of today's numbers written into their brains: move costs, contact distance, the late cost multiplier, and the habit of attacking only a thumb that is straight ahead. If you change one of those, the report warns you, because the bots will play the new numbers badly. Trust the geometry check there, and try the change on a phone.
+**The bots are not people.** They do read the numbers in your proposal: move costs, distances, contact, late costs and offset bases. So a proposal is no longer judged by bots playing the old numbers. A few things they still handle poorly:
+
+- They throw Flanks from straight ahead when the bases face each other, and most of those miss.
+- They ignore how much a Tuck shrinks contact.
+- They never pause to regenerate Grip after Opening Clash.
+- With offset bases they follow a different plan (line up, then Lunge or Flank), so part of any difference comes from that plan.
+
+If your proposal touches one of these, the report says so. Trust the geometry check there, and try the change on a phone.
 
 ## Look inside a fight
 
@@ -112,6 +119,7 @@ The bots did not react to the new numbers in that replay. For a fight where they
 - **How numbers are swapped:** the sim reads `CONFIG` and `STYLES` when it runs. `withProposal(proposal, fn)` puts the proposal in, runs one synchronous function, and always restores. `packages/sim` is unchanged. Tests prove the golden replays still match after a proposal has run.
 - **Replays:** the inspector and `lab diff a.json b.json` read plain replays (bible §13.3 as JSON), golden files (inspector only) and lab replays. A lab replay also stores its proposal, a hash of all numbers, and checksums every 30 frames, so a replay that no longer matches this build is reported.
 - **`lab diff`** exits with 0 when identical, 1 when different. "Same inputs and same numbers but a different result" is a determinism bug.
+- **Bots:** `packages/bots` must read `CONFIG` and `STYLES` when it runs and never copy a number. `test/bots.test.ts` checks this with unusual proposals.
 - **The baseline equals the balance tool:** same bouts, seeds and summary as `npm run balance` with the same `--bouts` and `--seed`. Results do not depend on the number of worker threads.
 - **After adding a number to `config.ts`:** describe it in `src/numbers.ts`, then run `lab schema`. A test fails until you do.
 - **Tests:** `npx vitest run tools/lab/test`, `npx tsc -p tools/lab/tsconfig.json`, and `npx playwright test -c tools/lab/playwright.config.ts --trace off`. The root `npm test` includes the first; the root typecheck covers only `src`.
