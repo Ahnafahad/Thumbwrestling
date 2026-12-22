@@ -56,6 +56,7 @@ export function createPlatform(host: Host, gfx: Graphics, boot: BootQuality) {
   const haptics = new Haptics();
   const quality = new QualityController(boot, gfx);
   const stats = __TEST_HOOKS__ ? new FrameStats() : null;
+  if (stats) gfx.renderer.info.autoReset = false; // count whole frames, not the composer's last pass
   const holds = new Set<string>();
   let flow = '';
   let screenId: string | null = null;
@@ -159,7 +160,7 @@ export function createPlatform(host: Host, gfx: Graphics, boot: BootQuality) {
       if (f !== flow) { const from = flow; flow = f; flowChanged(from, f); refreshCard(); }
       if (s !== screenId) { screenId = s; refreshCard(); }
       if (guard.lost) return false;
-      stats?.begin(intervalMs);
+      if (stats) { gfx.renderer.info.reset(); stats.begin(intervalMs); }
       quality.frame(intervalMs);
       return true;
     },
