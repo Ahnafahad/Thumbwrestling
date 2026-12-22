@@ -1,0 +1,1275 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "title": "Thumb War config proposal",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "format",
+  "id",
+  "title",
+  "status"
+ ],
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "format": {
+   "const": "thumb-war/proposal@1"
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9-]{0,59}$"
+  },
+  "title": {
+   "type": "string"
+  },
+  "status": {
+   "enum": [
+    "DRAFT",
+    "PROPOSAL",
+    "EXAMPLE, NOT DESIGN"
+   ]
+  },
+  "author": {
+   "type": "string"
+  },
+  "notes": {
+   "type": "string"
+  },
+  "reasons": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string"
+   }
+  },
+  "config": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "world": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "baseY": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 3000,
+       "description": "forward distance from the center line to each base (total gap = 2×) [units]"
+      },
+      "baseX": {
+       "type": "integer",
+       "minimum": -2000,
+       "maximum": 2000,
+       "description": "sideways offset of each base; positive puts the opponent to your right [units]"
+      },
+      "reach": {
+       "type": "integer",
+       "minimum": 50,
+       "maximum": 3000,
+       "description": "farthest the tip can be from its base [units]"
+      },
+      "restReach": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 3000,
+       "description": "tip distance from base at bout start [units]"
+      },
+      "halfWidth": {
+       "type": "integer",
+       "minimum": 50,
+       "maximum": 3000,
+       "description": "sideways limit of the surface (±) [units]"
+      },
+      "contactR": {
+       "type": "integer",
+       "minimum": 10,
+       "maximum": 1000,
+       "description": "tips closer than this touch [units]"
+      },
+      "tuckContactBonus": {
+       "type": "integer",
+       "minimum": -900,
+       "maximum": 500,
+       "description": "change to the contact distance against a tucked thumb [units]"
+      },
+      "pinR": {
+       "type": "integer",
+       "minimum": 10,
+       "maximum": 1500,
+       "description": "tips this close can pin [units]"
+      },
+      "restHeight": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 1000,
+       "description": "neutral tip height [height]"
+      },
+      "lowHeight": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 1000,
+       "description": "tip height while staggered, parried, slipped or pinned [height]"
+      },
+      "heightRate": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1000,
+       "description": "fastest height change [height/frame]"
+      },
+      "pinSnapPerFrame": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 500,
+       "description": "pull toward the target during pin startup [units/frame]"
+      }
+     }
+    },
+    "moves": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "jab": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "s": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 60,
+         "description": "jab: startup: frames of wind-up before it can hit [frames]"
+        },
+        "a": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 60,
+         "description": "jab: active: frames during which the thumb travels and can hit [frames]"
+        },
+        "rWhiff": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 120,
+         "description": "jab: recovery after missing [frames]"
+        },
+        "rHit": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 120,
+         "description": "jab: recovery after hitting (or after a clean non-attack move) [frames]"
+        },
+        "cost": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 100,
+         "description": "jab: Grip spent to start the move [Grip]"
+        },
+        "dispMin": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 1500,
+         "description": "jab: distance travelled by the shortest swipe (level 0) [units]"
+        },
+        "dispMax": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 1500,
+         "description": "jab: distance travelled by the longest swipe (level 7) [units]"
+        },
+        "arcForward": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 500,
+         "description": "jab: extra forward travel of a sideways move [units]"
+        },
+        "height": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 1000,
+         "description": "jab: tip height the thumb drives toward [height]"
+        },
+        "whiffVulnerable": {
+         "type": "boolean",
+         "description": "jab: a miss leaves this thumb open to a pin [true/false]"
+        },
+        "attack": {
+         "type": "boolean",
+         "description": "jab: move can hit [true/false]"
+        }
+       }
+      },
+      "lunge": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "s": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 60,
+         "description": "lunge: startup: frames of wind-up before it can hit [frames]"
+        },
+        "a": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 60,
+         "description": "lunge: active: frames during which the thumb travels and can hit [frames]"
+        },
+        "rWhiff": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 120,
+         "description": "lunge: recovery after missing [frames]"
+        },
+        "rHit": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 120,
+         "description": "lunge: recovery after hitting (or after a clean non-attack move) [frames]"
+        },
+        "cost": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 100,
+         "description": "lunge: Grip spent to start the move [Grip]"
+        },
+        "dispMin": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 1500,
+         "description": "lunge: distance travelled by the shortest swipe (level 0) [units]"
+        },
+        "dispMax": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 1500,
+         "description": "lunge: distance travelled by the longest swipe (level 7) [units]"
+        },
+        "arcForward": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 500,
+         "description": "lunge: extra forward travel of a sideways move [units]"
+        },
+        "height": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 1000,
+         "description": "lunge: tip height the thumb drives toward [height]"
+        },
+        "whiffVulnerable": {
+         "type": "boolean",
+         "description": "lunge: a miss leaves this thumb open to a pin [true/false]"
+        },
+        "attack": {
+         "type": "boolean",
+         "description": "lunge: move can hit [true/false]"
+        }
+       }
+      },
+      "tuck": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "s": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 60,
+         "description": "tuck: startup: frames of wind-up before it can hit [frames]"
+        },
+        "a": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 60,
+         "description": "tuck: active: frames during which the thumb travels and can hit [frames]"
+        },
+        "rWhiff": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 120,
+         "description": "tuck: recovery after missing [frames]"
+        },
+        "rHit": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 120,
+         "description": "tuck: recovery after hitting (or after a clean non-attack move) [frames]"
+        },
+        "cost": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 100,
+         "description": "tuck: Grip spent to start the move [Grip]"
+        },
+        "dispMin": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 1500,
+         "description": "tuck: distance travelled by the shortest swipe (level 0) [units]"
+        },
+        "dispMax": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 1500,
+         "description": "tuck: distance travelled by the longest swipe (level 7) [units]"
+        },
+        "arcForward": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 500,
+         "description": "tuck: extra forward travel of a sideways move [units]"
+        },
+        "height": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 1000,
+         "description": "tuck: tip height the thumb drives toward [height]"
+        },
+        "whiffVulnerable": {
+         "type": "boolean",
+         "description": "tuck: a miss leaves this thumb open to a pin [true/false]"
+        },
+        "attack": {
+         "type": "boolean",
+         "description": "tuck: move can hit [true/false]"
+        }
+       }
+      },
+      "retreat": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "s": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 60,
+         "description": "retreat: startup: frames of wind-up before it can hit [frames]"
+        },
+        "a": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 60,
+         "description": "retreat: active: frames during which the thumb travels and can hit [frames]"
+        },
+        "rWhiff": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 120,
+         "description": "retreat: recovery after missing [frames]"
+        },
+        "rHit": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 120,
+         "description": "retreat: recovery after hitting (or after a clean non-attack move) [frames]"
+        },
+        "cost": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 100,
+         "description": "retreat: Grip spent to start the move [Grip]"
+        },
+        "dispMin": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 1500,
+         "description": "retreat: distance travelled by the shortest swipe (level 0) [units]"
+        },
+        "dispMax": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 1500,
+         "description": "retreat: distance travelled by the longest swipe (level 7) [units]"
+        },
+        "arcForward": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 500,
+         "description": "retreat: extra forward travel of a sideways move [units]"
+        },
+        "height": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 1000,
+         "description": "retreat: tip height the thumb drives toward [height]"
+        },
+        "whiffVulnerable": {
+         "type": "boolean",
+         "description": "retreat: a miss leaves this thumb open to a pin [true/false]"
+        },
+        "attack": {
+         "type": "boolean",
+         "description": "retreat: move can hit [true/false]"
+        }
+       }
+      },
+      "step": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "s": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 60,
+         "description": "step: startup: frames of wind-up before it can hit [frames]"
+        },
+        "a": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 60,
+         "description": "step: active: frames during which the thumb travels and can hit [frames]"
+        },
+        "rWhiff": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 120,
+         "description": "step: recovery after missing [frames]"
+        },
+        "rHit": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 120,
+         "description": "step: recovery after hitting (or after a clean non-attack move) [frames]"
+        },
+        "cost": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 100,
+         "description": "step: Grip spent to start the move [Grip]"
+        },
+        "dispMin": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 1500,
+         "description": "step: distance travelled by the shortest swipe (level 0) [units]"
+        },
+        "dispMax": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 1500,
+         "description": "step: distance travelled by the longest swipe (level 7) [units]"
+        },
+        "arcForward": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 500,
+         "description": "step: extra forward travel of a sideways move [units]"
+        },
+        "height": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 1000,
+         "description": "step: tip height the thumb drives toward [height]"
+        },
+        "whiffVulnerable": {
+         "type": "boolean",
+         "description": "step: a miss leaves this thumb open to a pin [true/false]"
+        },
+        "attack": {
+         "type": "boolean",
+         "description": "step: move can hit [true/false]"
+        }
+       }
+      },
+      "flank": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "s": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 60,
+         "description": "flank: startup: frames of wind-up before it can hit [frames]"
+        },
+        "a": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 60,
+         "description": "flank: active: frames during which the thumb travels and can hit [frames]"
+        },
+        "rWhiff": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 120,
+         "description": "flank: recovery after missing [frames]"
+        },
+        "rHit": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 120,
+         "description": "flank: recovery after hitting (or after a clean non-attack move) [frames]"
+        },
+        "cost": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 100,
+         "description": "flank: Grip spent to start the move [Grip]"
+        },
+        "dispMin": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 1500,
+         "description": "flank: distance travelled by the shortest swipe (level 0) [units]"
+        },
+        "dispMax": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 1500,
+         "description": "flank: distance travelled by the longest swipe (level 7) [units]"
+        },
+        "arcForward": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 500,
+         "description": "flank: extra forward travel of a sideways move [units]"
+        },
+        "height": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 1000,
+         "description": "flank: tip height the thumb drives toward [height]"
+        },
+        "whiffVulnerable": {
+         "type": "boolean",
+         "description": "flank: a miss leaves this thumb open to a pin [true/false]"
+        },
+        "attack": {
+         "type": "boolean",
+         "description": "flank: move can hit [true/false]"
+        }
+       }
+      },
+      "counter": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "s": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 60,
+         "description": "counter: startup: frames of wind-up before it can hit [frames]"
+        },
+        "a": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 60,
+         "description": "counter: active: frames during which the thumb travels and can hit [frames]"
+        },
+        "rWhiff": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 120,
+         "description": "counter: recovery after missing [frames]"
+        },
+        "rHit": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 120,
+         "description": "counter: recovery after hitting (or after a clean non-attack move) [frames]"
+        },
+        "cost": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 100,
+         "description": "counter: Grip spent to start the move [Grip]"
+        },
+        "dispMin": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 1500,
+         "description": "counter: distance travelled by the shortest swipe (level 0) [units]"
+        },
+        "dispMax": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 1500,
+         "description": "counter: distance travelled by the longest swipe (level 7) [units]"
+        },
+        "arcForward": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 500,
+         "description": "counter: extra forward travel of a sideways move [units]"
+        },
+        "height": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 1000,
+         "description": "counter: tip height the thumb drives toward [height]"
+        },
+        "whiffVulnerable": {
+         "type": "boolean",
+         "description": "counter: a miss leaves this thumb open to a pin [true/false]"
+        },
+        "attack": {
+         "type": "boolean",
+         "description": "counter: move can hit [true/false]"
+        }
+       }
+      },
+      "pin": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "s": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 60,
+         "description": "pin: startup: frames of wind-up before it can hit [frames]"
+        },
+        "a": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 60,
+         "description": "pin: not used [frames]"
+        },
+        "rWhiff": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 120,
+         "description": "pin: recovery after missing [frames]"
+        },
+        "rHit": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 120,
+         "description": "pin: not used [frames]"
+        },
+        "cost": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 100,
+         "description": "pin: Grip spent to start the move [Grip]"
+        },
+        "dispMin": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 1500,
+         "description": "pin: distance travelled by the shortest swipe (level 0) [units]"
+        },
+        "dispMax": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 1500,
+         "description": "pin: distance travelled by the longest swipe (level 7) [units]"
+        },
+        "arcForward": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 500,
+         "description": "pin: extra forward travel of a sideways move [units]"
+        },
+        "height": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 1000,
+         "description": "pin: tip height the thumb drives toward [height]"
+        },
+        "whiffVulnerable": {
+         "type": "boolean",
+         "description": "pin: a miss leaves this thumb open to a pin [true/false]"
+        },
+        "attack": {
+         "type": "boolean",
+         "description": "pin: move can hit [true/false]"
+        }
+       }
+      }
+     }
+    },
+    "cancel": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "windowFrames": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 30,
+       "description": "startup frames in which a half move can be cancelled [frames]"
+      },
+      "maxChain": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 10,
+       "description": "cancels allowed in a row [count]"
+      },
+      "extraCost": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 100,
+       "description": "extra Grip per cancel [Grip]"
+      },
+      "lungeExtraStartup": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 60,
+       "description": "extra wind-up on a Lunge that came from a cancel [frames]"
+      }
+     }
+    },
+    "upgradeWindowFrames": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 30,
+     "description": "startup frames in which a half swipe can grow into the full move [frames]"
+    },
+    "buffer": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "frames": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 60,
+       "description": "how long an early swipe is remembered [frames]"
+      },
+      "fumbleCost": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 100,
+       "description": "cost of swiping while a swipe is already remembered [Grip]"
+      }
+     }
+    },
+    "hit": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "nudgePush": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 1500,
+       "description": "push-back from a Jab [units]"
+      },
+      "nudgeGrip": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 200,
+       "description": "damage from a Jab [Grip]"
+      },
+      "pressGrip": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 200,
+       "description": "damage from a Lunge or Flank [Grip]"
+      },
+      "pressStagger": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 180,
+       "description": "how long a Press leaves the target open [frames]"
+      }
+     }
+    },
+    "clash": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "dotNum": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 10,
+       "description": "head-on test, top of the fraction [ratio]"
+      },
+      "dotDen": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10,
+       "description": "head-on test, bottom of the fraction [ratio]"
+      },
+      "evenWindow": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 60,
+       "description": "starts this close together trade evenly; later than this is a Parry [frames]"
+      },
+      "timingRef": {
+       "enum": [
+        "moveStart",
+        "activeStart"
+       ],
+       "description": "which start the Parry rule compares [word]"
+      },
+      "evenGrip": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 200,
+       "description": "damage to both in an Even Clash [Grip]"
+      },
+      "evenPush": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 1500,
+       "description": "push-back for both in an Even Clash [units]"
+      },
+      "evenRecovery": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 180,
+       "description": "recovery for both after an Even Clash [frames]"
+      },
+      "evenHitstop": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 60,
+       "description": "freeze on an Even Clash [frames]"
+      },
+      "parryGrip": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 200,
+       "description": "damage to a parried attacker [Grip]"
+      },
+      "parryStun": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 180,
+       "description": "how long a parried attacker is open [frames]"
+      },
+      "parryHitstop": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 60,
+       "description": "freeze on a Parry [frames]"
+      }
+     }
+    },
+    "pin": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "beats": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10,
+       "description": "beats to win [count]"
+      },
+      "beatFrames": {
+       "type": "integer",
+       "minimum": 5,
+       "maximum": 240,
+       "description": "length of one beat [frames]"
+      },
+      "suddenBeatFrames": {
+       "type": "integer",
+       "minimum": 5,
+       "maximum": 240,
+       "description": "length of one beat in Sudden Grip [frames]"
+      },
+      "landHitstop": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 60,
+       "description": "freeze when a pin lands [frames]"
+      },
+      "arcPeriod": {
+       "type": "integer",
+       "minimum": 4,
+       "maximum": 360,
+       "description": "one sweep of the kick-out arc [frames]"
+      },
+      "zoneBasePermille": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 1000,
+       "description": "sweet zone size at 0 Grip [‰ of arc]"
+      },
+      "zoneGripPermille": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 1000,
+       "description": "extra sweet zone at 100 Grip [‰ of arc]"
+      },
+      "reverseCenterPermille": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 1000,
+       "description": "not read by the sim: each style carries its own value [‰ of sweet zone]"
+      },
+      "reverseMinGrip": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 200,
+       "description": "a reversal needs more Grip than this when the pin lands [Grip]"
+      },
+      "reverseStartBeats": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 9,
+       "description": "beats already counted in a reversed pin [count]"
+      },
+      "kickGripGain": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 200,
+       "description": "Grip gained by kicking out [Grip]"
+      },
+      "kickGripLoss": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 200,
+       "description": "Grip lost by the pinner on a kick-out [Grip]"
+      },
+      "kickPush": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 1500,
+       "description": "separation after a kick-out [units]"
+      },
+      "resetFrames": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 180,
+       "description": "pause for both after a kick-out [frames]"
+      }
+     }
+    },
+    "grit": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "max": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10000,
+       "description": "Grit needed for the second chance [Grit]"
+      },
+      "perGripLost": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 100,
+       "description": "Grit per Grip point lost to the opponent [Grit]"
+      },
+      "perPress": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 1000,
+       "description": "extra Grit when Pressed [Grit]"
+      },
+      "perPinned": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 1000,
+       "description": "extra Grit when pinned [Grit]"
+      },
+      "wideZonePermille": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 1000,
+       "description": "sweet zone of the Grit flick [‰ of arc]"
+      },
+      "windowFrames": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 360,
+       "description": "how long the Grit chance holds the count [frames]"
+      }
+     }
+    },
+    "clock": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "sweatyAt": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1800,
+       "description": "Sweaty Palms starts (900 = 0:15) [frame]"
+      },
+      "suddenAt": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 1800,
+       "description": "Sudden Grip starts (1500 = 0:25) [frame]"
+      },
+      "bellAt": {
+       "type": "integer",
+       "minimum": 60,
+       "maximum": 1800,
+       "description": "bell (1800 = 0:30; a bout may never be longer) [frame]"
+      },
+      "regenPerFrame": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 6000,
+       "description": "Opening Clash regen (10 = 1 Grip/s, so 150 = 15 Grip/s) [1/600 Grip per frame]"
+      },
+      "regenDelay": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 600,
+       "description": "frames without spending before regen starts [frames]"
+      },
+      "lateRegenPerFrame": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 6000,
+       "description": "regen after Opening Clash (10 = 1 Grip/s) [1/600 Grip per frame]"
+      },
+      "sweatyCostNum": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 100,
+       "description": "late cost multiplier, top of the fraction (3/2 = ×1.5) [ratio]"
+      },
+      "sweatyCostDen": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "description": "late cost multiplier, bottom of the fraction [ratio]"
+      },
+      "bellGripMargin": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 200,
+       "description": "Grip lead needed to win at the bell [Grip]"
+      }
+     }
+    },
+    "grip": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "start": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 200,
+       "description": "Grip at bout start (capped by the style's maxGrip) [Grip]"
+      },
+      "max": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 200,
+       "description": "not read by the sim: use styles.*.maxGrip [Grip]"
+      },
+      "slipFrames": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 360,
+       "description": "lockout after reaching 0 Grip [frames]"
+      },
+      "slipVulnerableFrames": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 360,
+       "description": "part of the lockout that is open to a pin [frames]"
+      },
+      "slipRecoverGrip": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 200,
+       "description": "Grip after a slip [Grip]"
+      },
+      "stallRetreats": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "description": "Retreats without crossing center before the stall warning [count]"
+      },
+      "stallDrainPerFrame": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 6000,
+       "description": "drain while stalling (10 = 1 Grip/s) [1/600 Grip per frame]"
+      }
+     }
+    }
+   }
+  },
+  "styles": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "classic": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "lateralStartup": {
+       "type": "integer",
+       "minimum": -10,
+       "maximum": 20,
+       "description": "classic: change to Step and Flank startup [frames]"
+      },
+      "lateralDispPct": {
+       "type": "integer",
+       "minimum": 50,
+       "maximum": 150,
+       "description": "classic: Step and Flank distance [%]"
+      },
+      "pinBeatExtra": {
+       "type": "integer",
+       "minimum": -10,
+       "maximum": 30,
+       "description": "classic: extra frames per beat when this player pins [frames]"
+      },
+      "heavyExtra": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 50,
+       "description": "classic: extra Grip damage on Press and Parry [Grip]"
+      },
+      "whiffRecoveryExtra": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 60,
+       "description": "classic: extra recovery on a missed Lunge or Flank [frames]"
+      },
+      "reverseCenterPermille": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 1000,
+       "description": "classic: size of the reversal centre [‰ of sweet zone]"
+      },
+      "maxGrip": {
+       "type": "integer",
+       "minimum": 20,
+       "maximum": 200,
+       "description": "classic: starting and maximum Grip [Grip]"
+      }
+     }
+    },
+    "quickSlip": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "lateralStartup": {
+       "type": "integer",
+       "minimum": -10,
+       "maximum": 20,
+       "description": "quickSlip: change to Step and Flank startup [frames]"
+      },
+      "lateralDispPct": {
+       "type": "integer",
+       "minimum": 50,
+       "maximum": 150,
+       "description": "quickSlip: Step and Flank distance [%]"
+      },
+      "pinBeatExtra": {
+       "type": "integer",
+       "minimum": -10,
+       "maximum": 30,
+       "description": "quickSlip: extra frames per beat when this player pins [frames]"
+      },
+      "heavyExtra": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 50,
+       "description": "quickSlip: extra Grip damage on Press and Parry [Grip]"
+      },
+      "whiffRecoveryExtra": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 60,
+       "description": "quickSlip: extra recovery on a missed Lunge or Flank [frames]"
+      },
+      "reverseCenterPermille": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 1000,
+       "description": "quickSlip: size of the reversal centre [‰ of sweet zone]"
+      },
+      "maxGrip": {
+       "type": "integer",
+       "minimum": 20,
+       "maximum": 200,
+       "description": "quickSlip: starting and maximum Grip [Grip]"
+      }
+     }
+    },
+    "heavyKnuckle": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "lateralStartup": {
+       "type": "integer",
+       "minimum": -10,
+       "maximum": 20,
+       "description": "heavyKnuckle: change to Step and Flank startup [frames]"
+      },
+      "lateralDispPct": {
+       "type": "integer",
+       "minimum": 50,
+       "maximum": 150,
+       "description": "heavyKnuckle: Step and Flank distance [%]"
+      },
+      "pinBeatExtra": {
+       "type": "integer",
+       "minimum": -10,
+       "maximum": 30,
+       "description": "heavyKnuckle: extra frames per beat when this player pins [frames]"
+      },
+      "heavyExtra": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 50,
+       "description": "heavyKnuckle: extra Grip damage on Press and Parry [Grip]"
+      },
+      "whiffRecoveryExtra": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 60,
+       "description": "heavyKnuckle: extra recovery on a missed Lunge or Flank [frames]"
+      },
+      "reverseCenterPermille": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 1000,
+       "description": "heavyKnuckle: size of the reversal centre [‰ of sweet zone]"
+      },
+      "maxGrip": {
+       "type": "integer",
+       "minimum": 20,
+       "maximum": 200,
+       "description": "heavyKnuckle: starting and maximum Grip [Grip]"
+      }
+     }
+    },
+    "trapArtist": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "lateralStartup": {
+       "type": "integer",
+       "minimum": -10,
+       "maximum": 20,
+       "description": "trapArtist: change to Step and Flank startup [frames]"
+      },
+      "lateralDispPct": {
+       "type": "integer",
+       "minimum": 50,
+       "maximum": 150,
+       "description": "trapArtist: Step and Flank distance [%]"
+      },
+      "pinBeatExtra": {
+       "type": "integer",
+       "minimum": -10,
+       "maximum": 30,
+       "description": "trapArtist: extra frames per beat when this player pins [frames]"
+      },
+      "heavyExtra": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 50,
+       "description": "trapArtist: extra Grip damage on Press and Parry [Grip]"
+      },
+      "whiffRecoveryExtra": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 60,
+       "description": "trapArtist: extra recovery on a missed Lunge or Flank [frames]"
+      },
+      "reverseCenterPermille": {
+       "type": "integer",
+       "minimum": 0,
+       "maximum": 1000,
+       "description": "trapArtist: size of the reversal centre [‰ of sweet zone]"
+      },
+      "maxGrip": {
+       "type": "integer",
+       "minimum": 20,
+       "maximum": 200,
+       "description": "trapArtist: starting and maximum Grip [Grip]"
+      }
+     }
+    }
+   }
+  }
+ }
+}

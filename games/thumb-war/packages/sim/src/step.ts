@@ -211,7 +211,7 @@ function swipeTowardOpponent(t: Thumb, op: Thumb, dir: number): boolean {
 
 // ── per-frame phases ────────────────────────────────────────────────────────────────
 
-interface Pre { canPin: boolean; incoming: boolean }
+interface Pre { canPin: boolean; incoming: boolean; pinning: boolean }
 
 function bufferInput(b: Bout, i: number, byte: number, ev: SimEvent[] | null): void {
   const t = b.p[i]!;
@@ -236,11 +236,11 @@ function intake(b: Bout, i: number, byteIn: number, pre: Pre, ev: SimEvent[] | n
   if (byte === 0) return;
   const inp = decodeInput(byte);
 
+  if (pre.pinning) return; // from the start of the phase: P1's flick may just have ended the pin
   if (t.state === S.pinned) {
     if (inp.tap && inp.dir === Dir.up) flick(b, i, ev);
     return;
   }
-  if (t.state === S.pinning) return;
   if (t.state === S.slipped) {
     if (inp.dir === Dir.down && !inp.full) t.slipTuck = CONFIG.moves.tuck.a; // only Tuck is allowed while Slipped
     return;
@@ -461,17 +461,17 @@ function targetHeight(t: Thumb): number {
   }
 }
 
-function moveTip(b: Bout, i: number): void {
+/** `opX`, `opY`: the opponent's tip before either thumb moved this frame. */
+function moveTip(b: Bout, i: number, opX: number, opY: number): void {
   const t = b.p[i]!;
-  const op = b.p[1 - i]!;
   if (t.state === S.active && t.resolved === 0) {
     const k = t.t;
     t.x += idiv(t.vx * k, t.ma) - idiv(t.vx * (k - 1), t.ma);
     t.y += idiv(t.vy * k, t.ma) - idiv(t.vy * (k - 1), t.ma);
     clampTip(t);
   } else if (t.state === S.startup && t.move === M.pin) {
-    const dx = op.x - t.x;
-    const dy = op.y - t.y;
+    const dx = opX - t.x;
+    const dy = opY - t.y;
     const d = isqrt(dx * dx + dy * dy);
     if (d > 0) {
       const m = Math.min(W.pinSnapPerFrame, d);
@@ -560,11 +560,12 @@ function interactions(b: Bout, pinDue: boolean[], ev: SimEvent[] | null): void {
     const r = contactR(op);
     hits[i] = dist2(t.x, t.y, op.x, op.y) < r * r;
   }
+  const hitMoves = [a.move, c.move]; // a Press clears its target's move, so read both before applying
   for (let i = 0; i < 2; i++) {
     if (!hits[i]) continue;
     const t = b.p[i]!;
     const op = b.p[1 - i]!;
-    const move = t.move;
+    const move = hitMoves[i]!;
     if (move === M.jab) {
       damage(op, CONFIG.hit.nudgeGrip);
       pushBack(op, CONFIG.hit.nudgePush);
@@ -706,15 +707,17 @@ export function stepInPlace(b: Bout, in1: number, in2: number, ev: SimEvent[] | 
   if (b.over) return;
 
   const pre: [Pre, Pre] = [
-    { canPin: ringLit(b, 0), incoming: incomingAttack(b.p[1]) },
-    { canPin: ringLit(b, 1), incoming: incomingAttack(b.p[0]) },
+    { canPin: ringLit(b, 0), incoming: incomingAttack(b.p[1]), pinning: b.p[0].state === S.pinning },
+    { canPin: ringLit(b, 1), incoming: incomingAttack(b.p[0]), pinning: b.p[1].state === S.pinning },
   ];
   intake(b, 0, inputs[0]!, pre[0], ev);
   intake(b, 1, inputs[1]!, pre[1], ev);
   if (b.over) return;
 
-  moveTip(b, 0);
-  moveTip(b, 1);
+  const { x: x0, y: y0 } = b.p[0];
+  const { x: x1, y: y1 } = b.p[1];
+  moveTip(b, 0, x1, y1);
+  moveTip(b, 1, x0, y0);
   interactions(b, pinDue, ev);
   upkeep(b, ev);
   if (!b.over && F >= K.bellAt) bell(b, ev);

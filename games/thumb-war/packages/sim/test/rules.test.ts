@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   CONFIG, contactR, Dir, FLICK, GRIP_SCALE, M, Opening, Phase, S, TAP, BellRule, EndReason, STYLES, g, swipe,
-  encodeInput, decodeInput, isValidInput, isqrt, checksum, createBout, step, ringLit, type Bout,
+  encodeInput, decodeInput, isValidInput, isqrt, checksum, createBout, step, ringLit, type Bout, type Thumb,
 } from '../src/index.ts';
-import { first, has, run } from './helpers.ts';
+import { first, has, run, type Script } from './helpers.ts';
 
 const C = CONFIG.moves;
 const far = (b: Bout) => { b.p[1].x = 700; b.p[1].y = 600; }; // P2 tip out of every move's range
@@ -355,6 +355,80 @@ describe('clock and Grip economy (§4.7, §4.8)', () => {
     const center = run({}, 1800, undefined, (b) => { b.p[1].centerFrames = 5; });
     expect(center.b.winner).toBe(1);
     expect(center.b.bellRule).toBe(BellRule.center);
+  });
+});
+
+describe('seat order: what P1 does in a frame never changes what P2 reads in it', () => {
+  // Plays the scene as written and again with the seats swapped; `role` finds the same player in both.
+  const bothSeats = (script: Script, frames: number, setup: (hero: Thumb, foe: Thumb, s: number) => void, check: (r: ReturnType<typeof run>, hero: 0 | 1, foe: 0 | 1) => void) => {
+    for (const hero of [0, 1] as const) {
+      const foe = (1 - hero) as 0 | 1;
+      const sc: Script = hero === 0 ? script : Object.fromEntries(Object.entries(script).map(([f, [a, c]]) => [f, [c, a]]));
+      check(run(sc, frames, undefined, (b) => setup(b.p[hero]!, b.p[foe]!, hero === 0 ? 1 : -1)), hero, foe);
+    }
+  };
+  const FLANK = swipe(Dir.right, true);
+
+  it('a Flank and a Lunge that land on the same frame each count as what they are', () => {
+    bothSeats({ 1: [FLANK, LUNGE] }, 20, (h, _f, s) => { h.x = -250 * s; h.y = -50 * s; }, ({ b, ev }, hero, foe) => {
+      const hits = ev.filter((e) => e.type === 'hitPress');
+      expect(hits.map((e) => [e.p, e.v]).sort()).toEqual([[hero, M.flank], [foe, M.lunge]].sort());
+      expect(hits[0]!.f).toBe(hits[1]!.f);
+      expect([b.p[foe].opening, b.p[hero].opening]).toEqual([Opening.pressFlank, Opening.pressLunge]);
+    });
+  });
+
+  // The Jabber is level with the opponent, so the late swipe is not "toward" the Flank and stays a Jab, not a Counter.
+  it('a Flank and a Jab that land on the same frame: the Jab stays a Nudge', () => {
+    bothSeats({ 1: [FLANK, 0], 5: [0, JAB] }, 14, (h, f, s) => { h.x = -200 * s; h.y = 0; f.y = 0; }, ({ b, ev }, hero, foe) => {
+      const press = first(ev, 'hitPress')!, nudge = first(ev, 'hitNudge')!;
+      expect([press.p, press.v, nudge.p, nudge.f]).toEqual([hero, M.flank, foe, press.f]);
+      expect(ev.filter((e) => e.type === 'hitPress')).toHaveLength(1);
+      expect([b.p[foe].opening, b.p[hero].opening]).toEqual([Opening.pressFlank, Opening.none]);
+      expect(b.p[hero].state).not.toBe(S.staggered);
+    });
+  });
+
+  it('a Lunge and a late Jab never trade: the swipe at the Lunge becomes a Counter', () => {
+    bothSeats({ 1: [LUNGE, 0], 9: [0, JAB] }, 20, () => {}, ({ ev }) => {
+      expect(has(ev, 'hitPress') || has(ev, 'hitNudge')).toBe(false);
+      expect(has(ev, 'parry') || has(ev, 'clashEven')).toBe(true);
+    });
+  });
+
+  const pinnedPair = (h: Thumb, f: Thumb, pinT: number) => {
+    h.state = S.pinned; h.pinT = pinT; h.gripAtPin = h.grip;
+    f.state = S.pinning; f.x = h.x; f.y = h.y;
+  };
+  const center = CONFIG.pin.arcPeriod / 2 - 1; // the flick on the next frame is dead center
+
+  it("a pinner's input on the frame of a kick-out is ignored in both seats", () => {
+    bothSeats({ 1: [FLICK, JAB] }, 1, (h, f) => { pinnedPair(h, f, center); h.gripAtPin = 0; }, ({ b, ev }, hero, foe) => {
+      expect(has(ev, 'kickOut', hero)).toBe(true);
+      expect(b.p[foe].buf).toBe(0);
+    });
+  });
+
+  it('a pinner who taps on the frame they are reversed has not used their own flick', () => {
+    bothSeats({ 1: [FLICK, FLICK] }, 1, (h, f) => pinnedPair(h, f, center), ({ b, ev }, hero, foe) => {
+      expect(has(ev, 'reversal', hero)).toBe(true);
+      expect(has(ev, 'kickOutMiss')).toBe(false);
+      expect([b.p[foe].state, b.p[foe].flickUsed]).toEqual([S.pinned, 0]);
+    });
+  });
+
+  it('a pin in startup is pulled toward where the target stood at the start of the frame', () => {
+    const at: number[][] = [];
+    bothSeats({ 2: [0, swipe(Dir.right)], 1: [TAP, 0] }, 6, (h, f, s) => {
+      h.y = -100 * s; f.y = 60 * s;
+      f.state = S.recovery; f.vulnRecovery = 1; f.t = 1; f.dur = 2; // vulnerable for one more frame, then free to Step away
+    }, ({ b, ev }, hero, foe) => {
+      expect(has(ev, 'moveStart', hero) && has(ev, 'moveStart', foe)).toBe(true);
+      expect(b.p[foe].state).toBe(S.active);
+      const s = hero === 0 ? 1 : -1;
+      at.push([b.p[hero].x * s + 0, b.p[hero].y * s + 0]);
+    });
+    expect(at[1]).toEqual(at[0]);
   });
 });
 
