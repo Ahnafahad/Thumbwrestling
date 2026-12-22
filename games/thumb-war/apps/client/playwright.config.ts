@@ -7,6 +7,8 @@ export default defineConfig({
   timeout: 180_000,
   workers: 1, // software WebGL is CPU-bound; parallel browsers starve each other
   retries: process.env.CI ? 1 : 0,
+  // the retry is for diagnosis only (a second trace and screenshots): a test that passes only on retry fails the run
+  failOnFlakyTests: !!process.env.CI,
   reporter: [['list'], ['json', { outputFile: 'reports/playtest-results.json' }], ['html', { outputFolder: 'reports/playtest-html', open: 'never' }]],
   use: { baseURL: `http://localhost:${PORT}`, trace: 'off', screenshot: 'only-on-failure' },
   // Serves the *test* build (with window.__GAME__). Production `dist/` never has hooks.

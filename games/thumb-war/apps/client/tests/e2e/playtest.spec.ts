@@ -19,9 +19,24 @@ const waitFlow = (page: Page, flow: string, timeout = 20_000) =>
 const waitScreen = (page: Page, screen: string, timeout = 30_000) =>
   page.waitForFunction((s) => (window as any).__GAME__?.getState().screen === s, screen, { timeout });
 
-async function lastInputs(page: Page, n: number): Promise<Decoded[]> {
-  await page.waitForFunction((k) => (window as any).__GAME__.getState().inputs.length >= k, n, { timeout: 5_000 });
+/**
+ * Waits until the sim has run `frames` more ticks. Input is queued by the time a CDP touch or key
+ * call returns, and the frame queue hands the sim one byte per tick, so after a few ticks every
+ * byte sent so far is in the log. Waiting in game ticks, not wall time, keeps the checks exact on a
+ * slow runner: CI's software GL draws the phone viewport at ~1.5 s per frame, so a fixed 150 ms or
+ * 5 s wait can end before the next tick. The 90 s limit only catches a game that stopped ticking.
+ */
+async function settle(page: Page, frames = 8) {
+  const t0 = (await st(page) as unknown as { ticks: number }).ticks;
+  await page.waitForFunction(([t, n]) => { const g = (window as any).__GAME__.getState(); return g.ticks >= t + n || g.flow !== 'fight'; }, [t0, frames] as const, { timeout: 90_000, polling: 100 });
   const s = await st(page);
+  expect(s.flow, `the bout ended (clock ${s.clock}) before these inputs could be checked: split the test so each part has its own bout`).toBe('fight');
+}
+
+async function lastInputs(page: Page, n: number): Promise<Decoded[]> {
+  await settle(page);
+  const s = await st(page);
+  expect(s.inputs.length, 'inputs logged after the sim ran 8 more ticks').toBeGreaterThanOrEqual(n);
   return s.inputs.slice(-n).map((i) => decode(i.byte));
 }
 const clearInputs = (page: Page) => page.evaluate(() => (window as any).__GAME__.clearInputs());
@@ -243,7 +258,22 @@ async function mobileFight(page: Page, camera: 'side' | 'knuckle', leftHand: boo
   expect((await st(page)).settings).toMatchObject({ camera, leftHand });
   expect((await st(page)).camera).toBe(camera);
   const vp = page.viewportSize()!;
-  return { cdp: await page.context().newCDPSession(page), cx: vp.width / 2, cy: vp.height * 0.55 };
+  const cdp = await page.context().newCDPSession(page);
+  // TW_CPU_THROTTLE=6 reproduces a slow phone / CI runner locally
+  if (process.env.TW_CPU_THROTTLE) await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.TW_CPU_THROTTLE) });
+  // TW_SLOW_FRAME_MS=1600 reproduces CI's phone runs: SwiftShader takes ~1.6 s per frame in the GPU
+  // process while the main thread stays free, so touches arrive on time but the game (and its
+  // fixed-step ticks) only gets an animation frame every 1.6 s.
+  if (process.env.TW_SLOW_FRAME_MS) await page.evaluate((ms) => {
+    const raf = window.requestAnimationFrame.bind(window);
+    let open = -1, next = 0;
+    window.requestAnimationFrame = (cb) => raf(function gate(t: number) {
+      if (t !== open && t < next) return void raf(gate);
+      if (t !== open) { open = t; next = t + ms; }
+      cb(t);
+    });
+  }, Number(process.env.TW_SLOW_FRAME_MS));
+  return { cdp, cx: vp.width / 2, cy: vp.height * 0.55 };
 }
 
 async function expectSwipes(page: Page, cdp: CDPSession, cx: number, cy: number, label: string, cases: readonly (readonly [number, number, number])[]) {
@@ -255,7 +285,7 @@ async function expectSwipes(page: Page, cdp: CDPSession, cx: number, cy: number,
   }
 }
 
-test('mobile Side Profile: touch swipes, upgrade, tap, flick, edge margin @mobile', async ({ page }, info) => {
+test('mobile Side Profile: touch swipes and the fast-swipe upgrade @mobile', async ({ page }, info) => {
   test.setTimeout(180_000);
   const errors = collectErrors(page);
   const { cdp, cx, cy } = await mobileFight(page, 'side', false, info);
@@ -265,7 +295,7 @@ test('mobile Side Profile: touch swipes, upgrade, tap, flick, edge margin @mobil
   // window (the frame queue may merge both into one byte)
   await clearInputs(page);
   await swipe(page, cdp, cx - 60, cy, LONG, 0, 40, 4);
-  await page.waitForTimeout(150);
+  await settle(page);
   const em = await emits(page);
   expect(em.map((e) => e.kind)).toEqual(['commit', 'upgrade']);
   expect(em[1].t - em[0].t).toBeLessThanOrEqual(50);
@@ -275,8 +305,17 @@ test('mobile Side Profile: touch swipes, upgrade, tap, flick, edge margin @mobil
   await page.waitForTimeout(500);
   await clearInputs(page);
   await swipe(page, cdp, cx - 60, cy, LONG, 0, 500, 10);
-  await page.waitForTimeout(150);
+  await settle(page);
   expect((await emits(page)).map((e) => e.kind)).toEqual(['commit']);
+  await expectNotBlank(page, '#scene');
+  expect(errors).toEqual([]);
+});
+
+// A second bout: on a slow runner one 30 s bout can't hold every check above and below.
+test('mobile Side Profile: lunge, tap, flick, edge margin @mobile', async ({ page }, info) => {
+  test.setTimeout(180_000);
+  const errors = collectErrors(page);
+  const { cdp, cx, cy } = await mobileFight(page, 'side', false, info);
   // screenshot mid-lunge
   await page.waitForTimeout(400);
   await swipe(page, cdp, cx - 60, cy, LONG, 0, 40, 4);
@@ -291,13 +330,13 @@ test('mobile Side Profile: touch swipes, upgrade, tap, flick, edge margin @mobil
   await page.waitForTimeout(500);
   await clearInputs(page);
   await swipe(page, cdp, cx, cy, 0, -60, 50, 4);
-  await page.waitForTimeout(150);
+  await settle(page);
   expect((await st(page)).inputs.map((i) => decode(i.byte).kind)).toEqual(['swipe', 'flick']);
   // a swipe starting in the 24 px edge margin is ignored (OS back-swipe zone)
   await page.waitForTimeout(400);
   await clearInputs(page);
   await swipe(page, cdp, 8, cy, SHORT, 0, 120, 6);
-  await page.waitForTimeout(150);
+  await settle(page);
   expect((await st(page)).inputs).toEqual([]);
   await expectNotBlank(page, '#scene');
   await annotateRenderer(page, info);
