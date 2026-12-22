@@ -1,0 +1,23 @@
+{
+  "name": "@thumb-war/audio",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Thumb War audio engine: Web Audio buses, rollback-safe event→cue map, procedural placeholder kit.",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "bundle:demo": "esbuild demo/demo.ts --bundle --format=iife --outfile=dist-demo/demo.js && cp demo/index.html dist-demo/index.html",
+    "test:browser": "npm run bundle:demo && playwright test --trace off",
+    "loudness": "node scripts/loudness-report.ts",
+    "verify": "npm run typecheck && npm test && npm run test:browser"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "^22",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -8,8 +8,8 @@
     "tools/*"
   ],
   "scripts": {
-    "typecheck": "tsc --noEmit -p tsconfig.json && npm run typecheck -w @thumb-war/input -w @thumb-war/client",
-    "test": "vitest run && npm test -w @thumb-war/input -w @thumb-war/client",
+    "typecheck": "tsc --noEmit -p tsconfig.json && npm run typecheck -w @thumb-war/input -w @thumb-war/audio -w @thumb-war/client",
+    "test": "vitest run && npm test -w @thumb-war/input -w @thumb-war/audio -w @thumb-war/client",
     "golden:update": "node tests/golden/generate.ts",
     "bundle:sim": "esbuild tests/browser/entry.ts --bundle --format=iife --global-name=ThumbSim --outfile=dist-test/sim.iife.js",
     "test:browser": "npm run bundle:sim && playwright test --trace off",
