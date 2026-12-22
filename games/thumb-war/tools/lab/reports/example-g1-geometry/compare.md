@@ -13,7 +13,7 @@ EXAMPLE, NOT DESIGN. This file only shows how a proposal works. Its numbers were
 | Check | Target | Baseline | Proposal |
 |---|---|---|---|
 | Median bout length | 15–25 s | **PASS** · 22.7 s (22.1 s to 23.5 s) | **FAIL** · 30.0 s (30.0 s to 30.0 s) |
-| Every style pair | 45–55% | **FAIL** · 57.7% (55.7% to 59.6%) · worst: heavyKnuckle vs trapArtist | **FAIL** · 59.0% (57.0% to 60.9%) · worst: heavyKnuckle vs trapArtist |
+| Every style pair | 45–55% | **FAIL** · 57.6% (55.6% to 59.5%) · worst: heavyKnuckle vs trapArtist | **FAIL** · 58.9% (57.0% to 60.8%) · worst: heavyKnuckle vs trapArtist |
 | No finish family above 35% | ≤ 35% | **PASS** · 25.3% (24.7% to 25.9%) · top: bell: Grip lead | **FAIL** · 40.0% (39.4% to 40.7%) · top: bell: Grip lead |
 | Geometry | works from both sides | **OK WITH WARNINGS** | **OK WITH WARNINGS** |
 
@@ -42,9 +42,9 @@ Each value is followed by its 95% confidence interval. **Yes** means the differe
 |---|---|---|---|---|
 | Median bout length | 22.7 s (22.1 s to 23.5 s) | 30.0 s (30.0 s to 30.0 s) | +7.3 s (+6.5 s to +7.9 s) | **Yes** |
 | Mean bout length | 20.4 s (20.2 s to 20.5 s) | 22.9 s (22.8 s to 23.1 s) | +2.5 s (+2.3 s to +2.7 s) | **Yes** |
-| Won by a pin | 52.3% (51.6% to 52.9%) | 40.7% (40.0% to 41.4%) | −11.5 pts (−12.5 pts to −10.6 pts) | **Yes** |
-| Decided at the bell on Grip | 25.3% (24.7% to 25.9%) | 40.0% (39.4% to 40.7%) | +14.7 pts (+13.8 pts to +15.7 pts) | **Yes** |
-| Decided at the bell on center time | 22.3% (21.8% to 22.9%) | 19.2% (18.7% to 19.8%) | −3.1 pts (−3.9 pts to −2.3 pts) | **Yes** |
+| Won by a pin | 52.2% (51.5% to 52.9%) | 40.7% (40.0% to 41.4%) | −11.5 pts (−12.5 pts to −10.5 pts) | **Yes** |
+| Decided at the bell on Grip | 25.3% (24.7% to 25.9%) | 40.0% (39.4% to 40.7%) | +14.8 pts (+13.8 pts to +15.7 pts) | **Yes** |
+| Decided at the bell on center time | 22.4% (21.8% to 23.0%) | 19.2% (18.7% to 19.8%) | −3.2 pts (−4.0 pts to −2.4 pts) | **Yes** |
 | Draw | 0.1% (0.1% to 0.2%) | 0.0% (0.0% to 0.1%) | −0.1 pts (−0.2 pts to −0.0 pts) | **Yes** |
 
 **Pins**
@@ -53,27 +53,27 @@ Each value is followed by its 95% confidence interval. **Yes** means the differe
 |---|---|---|---|---|
 | Pins landed (including reversals) | 3.17 (3.14 to 3.20) | 6.22 (6.18 to 6.27) | +3.05 (+3.00 to +3.10) | **Yes** |
 | Pin attempts that land | 92.1% (91.8% to 92.5%) | 95.0% (94.9% to 95.2%) | +2.9 pts (+2.5 pts to +3.3 pts) | **Yes** |
-| Pins escaped by kick-out | 74.1% (73.8% to 74.5%) | 70.5% (70.2% to 70.9%) | −3.6 pts (−4.0 pts to −3.1 pts) | **Yes** |
+| Pins escaped by kick-out | 74.1% (73.8% to 74.5%) | 70.6% (70.2% to 70.9%) | −3.6 pts (−4.1 pts to −3.1 pts) | **Yes** |
 | Pins that are reversals | 11.3% (11.0% to 11.6%) | 24.4% (24.1% to 24.7%) | +13.1 pts (+12.6 pts to +13.5 pts) | **Yes** |
-| Pins that win the bout | 16.5% (16.2% to 16.8%) | 6.5% (6.4% to 6.7%) | −9.9 pts (−10.2 pts to −9.6 pts) | **Yes** |
+| Pins that win the bout | 16.5% (16.2% to 16.7%) | 6.5% (6.4% to 6.7%) | −9.9 pts (−10.2 pts to −9.6 pts) | **Yes** |
 | Grit used | 0.74 (0.73 to 0.75) | 0.57 (0.56 to 0.58) | −0.17 (−0.19 to −0.16) | **Yes** |
 
 **Move use**
 
 | | Baseline | Proposal | Difference | Clear? |
 |---|---|---|---|---|
-| Jab started | 15.94 (15.80 to 16.08) | 7.58 (7.46 to 7.70) | −8.37 (−8.55 to −8.18) | **Yes** |
-| Lunge started | 5.37 (5.33 to 5.42) | 6.83 (6.77 to 6.88) | +1.45 (+1.38 to +1.52) | **Yes** |
-| Tuck started | 1.72 (1.67 to 1.78) | 1.10 (1.06 to 1.14) | −0.63 (−0.69 to −0.56) | **Yes** |
+| Jab started | 15.95 (15.81 to 16.09) | 7.58 (7.45 to 7.70) | −8.37 (−8.56 to −8.18) | **Yes** |
+| Lunge started | 5.38 (5.33 to 5.42) | 6.83 (6.77 to 6.88) | +1.45 (+1.38 to +1.52) | **Yes** |
+| Tuck started | 1.72 (1.67 to 1.78) | 1.10 (1.06 to 1.13) | −0.63 (−0.70 to −0.56) | **Yes** |
 | Retreat started | 0.21 (0.21 to 0.22) | 0.18 (0.17 to 0.18) | −0.04 (−0.05 to −0.03) | **Yes** |
-| Step started | 1.92 (1.87 to 1.97) | 1.29 (1.26 to 1.31) | −0.63 (−0.69 to −0.58) | **Yes** |
-| Flank started | 0.35 (0.34 to 0.37) | 1.83 (1.81 to 1.85) | +1.48 (+1.46 to +1.50) | **Yes** |
-| Counter started | 3.75 (3.72 to 3.78) | 3.15 (3.13 to 3.17) | −0.60 (−0.64 to −0.57) | **Yes** |
-| Pin started | 3.05 (3.03 to 3.08) | 4.95 (4.92 to 4.98) | +1.90 (+1.86 to +1.94) | **Yes** |
+| Step started | 1.92 (1.87 to 1.97) | 1.28 (1.26 to 1.31) | −0.63 (−0.69 to −0.58) | **Yes** |
+| Flank started | 0.35 (0.34 to 0.36) | 1.83 (1.81 to 1.85) | +1.48 (+1.46 to +1.50) | **Yes** |
+| Counter started | 3.75 (3.72 to 3.78) | 3.15 (3.13 to 3.17) | −0.60 (−0.64 to −0.56) | **Yes** |
+| Pin started | 3.05 (3.03 to 3.08) | 4.95 (4.91 to 4.98) | +1.90 (+1.86 to +1.94) | **Yes** |
 | Jabs that miss | 52.0% (51.8% to 52.2%) | 70.5% (70.0% to 70.9%) | +18.5 pts (+18.0 pts to +19.0 pts) | **Yes** |
-| Lunges that miss | 9.4% (9.2% to 9.6%) | 8.8% (8.6% to 9.0%) | −0.6 pts (−0.9 pts to −0.4 pts) | **Yes** |
-| Flanks that miss | 82.0% (81.1% to 82.8%) | 21.9% (21.4% to 22.3%) | −60.1 pts (−61.1 pts to −59.1 pts) | **Yes** |
-| Counters that miss | 53.7% (53.3% to 54.1%) | 49.2% (48.8% to 49.6%) | −4.5 pts (−5.0 pts to −4.0 pts) | **Yes** |
+| Lunges that miss | 9.4% (9.2% to 9.6%) | 8.8% (8.6% to 9.0%) | −0.7 pts (−0.9 pts to −0.4 pts) | **Yes** |
+| Flanks that miss | 81.9% (81.0% to 82.8%) | 21.9% (21.4% to 22.4%) | −60.0 pts (−61.0 pts to −59.0 pts) | **Yes** |
+| Counters that miss | 53.7% (53.3% to 54.0%) | 49.2% (48.8% to 49.6%) | −4.5 pts (−5.0 pts to −3.9 pts) | **Yes** |
 
 **Exchanges**
 
@@ -83,7 +83,7 @@ Each value is followed by its 95% confidence interval. **Yes** means the differe
 | Lunge or Flank hits (Press) | 1.93 (1.91 to 1.95) | 3.77 (3.74 to 3.80) | +1.84 (+1.80 to +1.87) | **Yes** |
 | Even Clash (counted once per thumb) | 4.86 (4.80 to 4.92) | 3.21 (3.17 to 3.25) | −1.65 (−1.72 to −1.58) | **Yes** |
 | Parry | 0.81 (0.80 to 0.82) | 1.11 (1.09 to 1.13) | +0.30 (+0.28 to +0.32) | **Yes** |
-| Slip (0 Grip) | 0.98 (0.96 to 1.00) | 1.10 (1.07 to 1.13) | +0.12 (+0.09 to +0.16) | **Yes** |
+| Slip (0 Grip) | 0.98 (0.96 to 1.00) | 1.10 (1.07 to 1.13) | +0.12 (+0.08 to +0.15) | **Yes** |
 | Fumble | 1.80 (1.78 to 1.83) | 3.27 (3.24 to 3.30) | +1.47 (+1.43 to +1.51) | **Yes** |
 | Cancel (feint) | 0.04 (0.04 to 0.04) | 0.17 (0.16 to 0.18) | +0.13 (+0.13 to +0.14) | **Yes** |
 
@@ -92,14 +92,14 @@ Each value is followed by its 95% confidence interval. **Yes** means the differe
 | | Baseline | Proposal | Difference | Clear? |
 |---|---|---|---|---|
 | P1 seat | 49.9% (49.2% to 50.6%) | 50.3% (49.6% to 51.0%) | +0.4 pts (−0.6 pts to +1.4 pts) | no |
-| Style classic vs the other styles | 51.1% (50.0% to 52.3%) | 51.2% (50.1% to 52.3%) | +0.1 pts (−1.5 pts to +1.7 pts) | no |
-| Style quickSlip vs the other styles | 51.2% (50.1% to 52.3%) | 50.9% (49.8% to 52.0%) | −0.3 pts (−1.9 pts to +1.3 pts) | no |
-| Style heavyKnuckle vs the other styles | 53.5% (52.4% to 54.7%) | 54.7% (53.5% to 55.8%) | +1.1 pts (−0.5 pts to +2.7 pts) | no |
-| Style trapArtist vs the other styles | 44.1% (43.0% to 45.2%) | 43.3% (42.1% to 44.4%) | −0.9 pts (−2.4 pts to +0.7 pts) | no |
-| Bot coach vs the other bots | 25.7% (24.7% to 26.7%) | 20.4% (19.5% to 21.4%) | −5.2 pts (−6.6 pts to −3.9 pts) | **Yes** |
-| Bot hustler vs the other bots | 51.7% (50.6% to 52.8%) | 54.2% (53.0% to 55.3%) | +2.4 pts (+0.8 pts to +4.0 pts) | **Yes** |
-| Bot lightning vs the other bots | 72.4% (71.4% to 73.5%) | 69.6% (68.5% to 70.6%) | −2.9 pts (−4.3 pts to −1.4 pts) | **Yes** |
-| Bot professor vs the other bots | 50.2% (49.1% to 51.3%) | 55.9% (54.8% to 57.0%) | +5.7 pts (+4.1 pts to +7.3 pts) | **Yes** |
+| Style classic vs the other styles | 51.1% (50.0% to 52.2%) | 51.2% (50.1% to 52.4%) | +0.1 pts (−1.5 pts to +1.7 pts) | no |
+| Style quickSlip vs the other styles | 51.1% (50.0% to 52.3%) | 50.8% (49.7% to 52.0%) | −0.3 pts (−1.9 pts to +1.3 pts) | no |
+| Style heavyKnuckle vs the other styles | 53.5% (52.4% to 54.6%) | 54.6% (53.5% to 55.8%) | +1.1 pts (−0.5 pts to +2.7 pts) | no |
+| Style trapArtist vs the other styles | 44.3% (43.1% to 45.4%) | 43.3% (42.2% to 44.4%) | −1.0 pts (−2.5 pts to +0.6 pts) | no |
+| Bot coach vs the other bots | 25.7% (24.7% to 26.7%) | 20.4% (19.5% to 21.3%) | −5.3 pts (−6.6 pts to −3.9 pts) | **Yes** |
+| Bot hustler vs the other bots | 51.8% (50.7% to 52.9%) | 54.2% (53.0% to 55.3%) | +2.4 pts (+0.8 pts to +4.0 pts) | **Yes** |
+| Bot lightning vs the other bots | 72.4% (71.4% to 73.4%) | 69.5% (68.5% to 70.6%) | −2.9 pts (−4.3 pts to −1.4 pts) | **Yes** |
+| Bot professor vs the other bots | 50.2% (49.0% to 51.3%) | 55.9% (54.8% to 57.1%) | +5.8 pts (+4.2 pts to +7.4 pts) | **Yes** |
 
 **Winning finishes by move family** (share of decided bouts)
 
@@ -107,9 +107,9 @@ Each value is followed by its 95% confidence interval. **Yes** means the differe
 |---|---|---|
 | bell: Grip lead | 25.3% | 40.0% |
 | bell: center line | 22.4% | 19.2% |
-| lunge | 21.8% | 14.3% |
+| lunge | 21.7% | 14.3% |
 | grip | 12.6% | 9.5% |
-| flank | 0.6% | 6.9% |
+| flank | 0.6% | 7.0% |
 | counter | 11.7% | 6.1% |
 | reversal | 4.9% | 3.8% |
 | pin | 0.7% | 0.1% |
@@ -118,19 +118,19 @@ Each value is followed by its 95% confidence interval. **Yes** means the differe
 
 | | classic | quickSlip | heavyKnuckle | trapArtist |
 |---|---|---|---|---|
-| **classic** | — | 49.1% → 49.8% | 48.9% → 47.3% | 55.4% → 56.5% |
-| **quickSlip** | 50.9% → 50.2% | — | 48.2% → 47.7% | 54.6% → 54.7% |
-| **heavyKnuckle** | 51.1% → 52.7% | 51.8% → 52.3% | — | 57.7% → 59.0% |
-| **trapArtist** | 44.6% → 43.5% | 45.4% → 45.3% | 42.3% → 41.0% | — |
+| **classic** | — | 49.1% → 49.9% | 49.0% → 47.3% | 55.3% → 56.5% |
+| **quickSlip** | 50.9% → 50.1% | — | 48.0% → 47.8% | 54.4% → 54.7% |
+| **heavyKnuckle** | 51.0% → 52.7% | 52.0% → 52.2% | — | 57.6% → 58.9% |
+| **trapArtist** | 44.7% → 43.5% | 45.6% → 45.3% | 42.4% → 41.1% | — |
 
 **Bots** (row's win share against column, baseline → proposal)
 
 | | coach | hustler | lightning | professor |
 |---|---|---|---|---|
-| **coach** | — | 30.1% → 22.5% | 18.5% → 14.4% | 28.4% → 24.4% |
-| **hustler** | 69.9% → 77.5% | — | 28.2% → 33.2% | 56.9% → 51.7% |
-| **lightning** | 81.5% → 85.6% | 71.8% → 66.8% | — | 64.1% → 56.3% |
-| **professor** | 71.6% → 75.6% | 43.1% → 48.3% | 35.9% → 43.7% | — |
+| **coach** | — | 29.9% → 22.5% | 18.5% → 14.4% | 28.6% → 24.3% |
+| **hustler** | 70.1% → 77.5% | — | 28.2% → 33.2% | 56.9% → 51.6% |
+| **lightning** | 81.5% → 85.6% | 71.8% → 66.8% | — | 64.0% → 56.2% |
+| **professor** | 71.4% → 75.7% | 43.1% → 48.4% | 36.0% → 43.8% | — |
 
 **Bout length** (share of bouts, 3-second buckets)
 
@@ -146,7 +146,7 @@ Each value is followed by its 95% confidence interval. **Yes** means the differe
 | 21–24 s | 3.3% | 3.3% |
 | 24–27 s | 1.1% | 1.7% |
 | 27–30 s | 0.1% | 0.1% |
-| reached the bell | 47.7% | 59.3% |
+| reached the bell | 47.8% | 59.3% |
 
 ## Geometry of the proposal
 
