@@ -11,7 +11,7 @@ export class WakeLock {
   private wanted = false;
   private failures = 0;
 
-  constructor(private api: WakeLockSource | undefined = (navigator as { wakeLock?: WakeLockSource }).wakeLock) {}
+  constructor(private api: WakeLockSource | undefined = defaultSource()) {}
 
   get supported(): boolean { return !!this.api; }
   get held(): boolean { return !!this.sentinel; }
@@ -46,5 +46,17 @@ export class WakeLock {
       },
       () => { this.pending = false; this.failures++; }, // battery saver or hidden page: retried by refresh()
     );
+  }
+}
+
+/** The page's wake lock, unless a permissions policy (e.g. an embedding iframe) blocks it: then asking only logs a violation. */
+function defaultSource(): WakeLockSource | undefined {
+  try {
+    const doc = document as Document & { permissionsPolicy?: { allowsFeature(f: string): boolean }; featurePolicy?: { allowsFeature(f: string): boolean } };
+    const policy = doc.permissionsPolicy ?? doc.featurePolicy;
+    if (policy && !policy.allowsFeature('screen-wake-lock')) return undefined;
+    return (navigator as { wakeLock?: WakeLockSource }).wakeLock;
+  } catch {
+    return undefined;
   }
 }

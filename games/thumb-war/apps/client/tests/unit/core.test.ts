@@ -248,3 +248,14 @@ describe('settings', () => {
     expect(s.reducedMotion).toBe(true);
   });
 });
+
+describe('restricted contexts', () => {
+  it('serviceWorkerContainer returns null when reading navigator.serviceWorker throws (sandboxed iframe)', async () => {
+    const { serviceWorkerContainer } = await import('../../src/platform/index');
+    const sandboxed = Object.defineProperty({}, 'serviceWorker', { enumerable: true, get() { throw new DOMException("Service worker is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag.", 'SecurityError'); } });
+    expect(serviceWorkerContainer(sandboxed as Navigator)).toBeNull();
+    expect(serviceWorkerContainer({} as Navigator)).toBeNull();
+    const c = { controller: null };
+    expect(serviceWorkerContainer({ serviceWorker: c } as unknown as Navigator)).toBe(c);
+  });
+});

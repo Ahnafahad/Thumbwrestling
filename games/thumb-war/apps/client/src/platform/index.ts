@@ -74,13 +74,16 @@ export function createPlatform(host: Host, gfx: Graphics, boot: BootQuality) {
     set: (v: boolean) => { try { sessionStorage.setItem('thumbwar.bootUpdate', v ? '1' : '0'); } catch { /* storage blocked */ } },
   };
   // Test builds only register a worker with ?sw, so ordinary playtests stay independent of caches.
-  const wantsSw = __PWA__ && 'serviceWorker' in navigator && (!__TEST_HOOKS__ || testParam('sw') !== null);
+  // Read once: in a sandboxed iframe (no allow-same-origin) and some restricted webviews the getter
+  // throws. Then the game runs without offline support instead of hanging before Home.
+  const sw = __PWA__ && (!__TEST_HOOKS__ || testParam('sw') !== null) ? serviceWorkerContainer() : null;
+  const wantsSw = sw !== null;
   let swStarted = false;
   const startUpdates = () => {
     if (!wantsSw || swStarted) return;
     swStarted = true;
     updates = new UpdateManager({
-      container: navigator.serviceWorker as unknown as Container,
+      container: sw as unknown as Container,
       url: new URL('sw.js', document.baseURI).href,
       isSafe,
       isBooting: () => host.flow() === 'load',
@@ -148,7 +151,9 @@ export function createPlatform(host: Host, gfx: Graphics, boot: BootQuality) {
     quality.interrupt();
   }
 
-  if (wantsSw && navigator.serviceWorker.controller) startUpdates(); // repeat visit: a waiting update goes in now
+  let controlled = false;
+  try { controlled = !!sw?.controller; } catch { /* restricted context */ }
+  if (controlled) startUpdates(); // repeat visit: a waiting update goes in now
 
   return {
     quality,
@@ -195,4 +200,13 @@ export function createPlatform(host: Host, gfx: Graphics, boot: BootQuality) {
         }
       : null,
   };
+}
+
+/** navigator.serviceWorker, or null where it's missing or reading it throws (sandboxed or restricted contexts). */
+export function serviceWorkerContainer(nav: Navigator = navigator): ServiceWorkerContainer | null {
+  try {
+    return 'serviceWorker' in nav ? nav.serviceWorker ?? null : null;
+  } catch {
+    return null;
+  }
 }
