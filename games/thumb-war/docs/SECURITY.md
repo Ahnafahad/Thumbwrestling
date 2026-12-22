@@ -49,12 +49,19 @@ to confirm that a test fails.
 | A client submits its own reward | No route leads to the payout. Only a room pays, from its own record of a match both players agreed on |
 | Paid twice (retry, simultaneous uploads, restart, lost answer) | The room id is the payment key, and the profile remembers it for 14 days |
 | Crash between the two payouts | Verdict and debts are stored in one write; an alarm retries until both are paid, for up to 24 hours |
+| Payouts going live too early | `PAYOUTS` is off unless set to `on`. A match that ended while it was off is never paid later; switching off also stops retries |
 | Playing yourself, or an anonymous opponent, for rewards | Both players must have accounts, and different ones. Easily dodged with a second account: see R2 |
+| Trading wins between two accounts | At most 5 paid matches per opponent per 24 hours; after that neither side gains or loses. `[DESIGN]` numbers in `src/anti-farm.ts` |
 | Two purchases spending the same coins | One player's operations never overlap: no waiting between read and write |
 | Stolen or guessed secret | 256-bit secret, only its hash is stored. A wrong secret and an unknown player get the same answer |
 | Guessing a backup code | 80-bit key, 5 tries then 1 hour locked, plus 5 tries per address. Each code works once and cuts off the old device |
 | Faking a low trophy count to get easy opponents | Matchmaking uses the count in a server-signed ticket (up to 6 hours old) |
 | Broken economy table | The Worker refuses to start |
+
+**Match record.** Each account counts its verified, disputed, invalid, unconfirmed (opponent never uploaded) and withheld (it never
+uploaded) matches. None of these pay. The counts are hints for spotting patterns, **not proof**: until inputs are signed, a cheater
+can cause a dispute that also counts against an honest opponent, so never punish on them automatically. The record keeps opponent
+ids for about 26 hours and is never sent to a client. Matches where nobody uploads are not counted.
 
 A stolen device secret gives full access until the owner imports a backup code. A player without one can't get the account back.
 The ticket travels in the WebSocket URL; it can only be used to play, for 6 hours.
@@ -72,8 +79,8 @@ All three were reproduced with a hostile peer against the mock sim.
 ## Remaining risk
 | ID | Severity | Risk | What it needs |
 |---|---|---|---|
-| R1 | High before trophies (P4 phase) | **A loser can always void a match**: quit, withhold the result, fake a desync or upload a different replay. The result stays `pending` or `disputed` and names no winner | Each player signs their input stream, so one replay proves both sides. Until then unverified matches pay nothing, so a sore loser can deny the winner's reward |
-| R2 | High before trophies | Two cooperating clients, or one person with two accounts, can produce valid wins and be paid for them | Limits on repeat opponents, a daily coin cap (`dailyMatchCoinCap` exists, currently off) |
+| R1 | High before trophies (P4 phase) | **A loser can always void a match**: quit, withhold the result, fake a desync or upload a different replay. The result stays `pending` or `disputed` and names no winner | Signed inputs (design below). Until then payouts stay off |
+| R2 | High before trophies | Two cooperating clients, or one person with two accounts, can produce valid wins and be paid for them | Repeat-opponent limit built. A ring of accounts still gets around it; a daily coin cap would help (`dailyMatchCoinCap` exists, currently off) |
 | R3 | High at launch | Anyone can send 100,000 junk requests and end the day's quota; even rejected requests count. The game fails closed, with no bill | One free Cloudflare rate-limiting rule (by IP, 10 s window). Needs the account (D5); rules are set per zone, so probably a custom domain |
 | R4 | Medium | **Players see each other's IP address**; that is how WebRTC connects directly | Say so in the privacy notice. With TURN available, offer "hide my IP" (relay only). **Creative Director decision** |
 | R5 | Medium | No TURN yet (D5): players behind strict NATs can't connect. They get a clear error after the timeout | TURN credentials per match, short lifetime |
@@ -85,6 +92,50 @@ All three were reproduced with a hostile peer against the mock sim.
 
 **Personal data:** the Worker uses the IP address in memory for rate limits. The matchmaker sees only a keyed hash, dropped with the socket.
 An SDP, which contains IP addresses, is stored only while the other player is absent, and at most until the room is deleted.
+
+## Signed inputs: design for R1
+For session B to build in `packages/net`; the server side goes in `apps/server`. **Goal: one upload proves the match**, so a loser gains
+nothing by withholding, tampering or faking a desync.
+
+**Keys.** For each match the client makes a non-extractable ECDSA P-256 key pair and adds `&k=<public key, 88 characters>` when it
+connects to the room, which costs no extra request. The room keeps the first key per slot and passes it to the other player, so
+nobody in between can swap it. A reconnect must bring the same key; store the pair in IndexedDB so it survives a reload.
+
+**What is signed.** Every 30 frames, and once when the bout ends, each player signs:
+
+`"TWI1" | room id | bout | slot | n | OWN(n) | m | PEER(m) | c | checksum(c)`
+
+- `OWN(n)`: SHA-256 chain over the player's own inputs for the first `n` frames. It starts from room, bout, seed, sim version and both styles.
+- `PEER(m)`: the same chain over the opponent's inputs, as far as they have **arrived**. This is the key part: every signature is also a
+  receipt, so a player can't later deny inputs they received or invent others.
+- `c`: the last checksum frame confirmed by both sides.
+
+Always build the chain from confirmed inputs, never predicted ones.
+
+**On the wire.** The receiver can rebuild everything except `n`, `m` and the signature, so that is 72 bytes. Send it in 4 packets in a row
+after each signing point, and keep sending the bout's last one until it is acknowledged. That adds about 0.6 KB/s to today's
+2.6 KB/s in each direction. The receiver checks it, keeps only the newest valid one, and treats a bad one as a protocol violation. In
+Chromium on our test machine signing took 0.1 ms and checking 0.1 ms (p95 0.2 and 0.3), at 2 of each per second. **Measure on a real phone.**
+Both are asynchronous: never wait for them inside a tick.
+
+**How `/verify` uses it.** The upload becomes the replay plus the opponent's newest signature for each bout. The server rebuilds both
+chains, checks the signature against the key the room stored, and re-simulates.
+
+| What arrives | Result |
+|---|---|
+| Opponent's signature covers every frame of every bout | `verified` from this one upload |
+| It covers only part of a bout | `abandoned`: proven up to that frame, nobody named as winner |
+| Signed checksum differs from the server's | The signer lied or runs a broken build: recorded against them, with proof |
+| Two signatures by one player for the same bout and frame that contradict each other | Proof of cheating by that player |
+| No signature | As today: both uploads must match |
+
+**What it can't solve.** A player who sees defeat coming can vanish before signing the final frames. No signature can tell "they left" from
+"I stopped listening". Options: keep both room sockets open during the match (they can hibernate) and use which one dropped first as
+evidence, plus the `abandoned` count per account. **Creative Director decision:** the bible (§14) gives the win to the player who remains;
+paying for that means trusting this weaker evidence. My recommendation: count the win, pay no trophies, and limit repeat quitters.
+It also does nothing against two cooperating accounts (R2) or bots (R6).
+
+**Build order:** P1 and P2 first, then chain and signature as a pure module with test vectors shared by client and server, then packets, then `/verify`.
 
 ## Failure drills
 | Drill | Result |
@@ -103,11 +154,10 @@ open; rejoin the queue if its socket closes without a match; send `join` straigh
 a server-side close to a socket that had never sent anything, so don't rely on seeing it.
 
 ## Cost
-About 6,600 matches a day, or 1,270 daily players, fit in the free tier (`apps/server/evidence/load-test.md`).
+About 6,600 matches a day, or about 1,270 daily players, fit in the free tier (`apps/server/evidence/load-test.md`).
 
 ## Before launch
 1. P1, P2 and P4 fixed and retested with the real sim registered in `sim-registry.ts`. This review used the mock sim.
-2. R1 and R2 designed before trophies go live. **The payout code already awards the `[DESIGN]` placeholder amounts** for verified
-   Quick Matches, so don't launch with it before then.
+2. `PAYOUTS` stays off until signed inputs (R1) and P1–P4 are done. It would pay the `[DESIGN]` placeholder amounts.
 3. On the first deploy (D5): set `ROOM_SECRET`, `ALLOWED_ORIGINS` and the edge rule; check billed duration and verify CPU.
 4. Accepting any open risk is the Creative Director's call.
