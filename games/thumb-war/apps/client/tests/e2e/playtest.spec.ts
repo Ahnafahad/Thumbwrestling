@@ -119,7 +119,7 @@ test('every screen is reachable and works with keyboard focus', async ({ page },
 test('keyboard fight: bytes follow the camera, pause works, bout reaches the result screen', async ({ page }, info) => {
   test.setTimeout(240_000);
   const errors = collectErrors(page);
-  await goHome(page, '/?seed=11&low');
+  await goHome(page, '/?seed=11&low&idlebot'); // mapping checks need a bout that can't end early; vs-ai.spec.ts plays the real bots
   await startFight(page);
   await expect(page.locator('#hud')).toBeVisible();
   // the chant intro uses the Hero camera, then the default Side Profile camera takes over

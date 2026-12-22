@@ -32,7 +32,7 @@ export class Hud {
       <div class="hud-top">
         <div class="gripbox" data-side="0"><div class="who"><span>YOU</span><b></b></div><div class="grip you" role="meter" aria-label="Your Grip" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="pips"></div></div>
         <div><div class="clock" id="clock">30</div><div class="phase-label" id="phase-label"></div></div>
-        <div class="gripbox right" data-side="1"><div class="who"><b></b><span>CPU</span></div><div class="grip opp" role="meter" aria-label="Opponent Grip" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="pips"></div></div>
+        <div class="gripbox right" data-side="1"><div class="who"><b></b><span id="opp-name">CPU</span></div><div class="grip opp" role="meter" aria-label="Opponent Grip" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="pips"></div></div>
       </div>
       <div class="banner" id="banner" aria-live="assertive"></div>
       <div class="chant" id="chant" hidden></div>
@@ -79,6 +79,12 @@ export class Hud {
 
   setReducedMotion(r: boolean) {
     this.el.classList.toggle('reduced', r);
+  }
+
+  /** Opponent label on the right Grip box (bot name in vs-AI). */
+  setOpponentName(name: string) {
+    const el = this.el.querySelector<HTMLElement>('#opp-name');
+    if (el) el.textContent = name;
   }
 
   update(v: SimView, match: MatchState) {

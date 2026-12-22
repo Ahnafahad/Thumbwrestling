@@ -19,7 +19,7 @@ import { createArena } from './render/arena';
 import { CameraRig } from './render/cameras';
 import { Fighters } from './render/fighters';
 import { PALETTE } from './render/style';
-import { createBot, idleBot, sim, toSimByte, type BotBrain, type BotKind, type SimEvent, type SimState, type SimView } from './sim';
+import { BOT_INFO, createBot, idleBot, sim, toSimByte, type BotBrain, type BotKind, type SimEvent, type SimState, type SimView } from './sim';
 import { newMatch, nextBout, recordBout, type Format, type MatchState } from './sim/match';
 import { Hud } from './ui/hud';
 import { Screens } from './ui/screens';
@@ -156,6 +156,7 @@ function resetBout() {
 function startMatch(format: Format, opp: BotKind) {
   unlockAudio();
   opponent = opp;
+  hud.setOpponentName(BOT_INFO[opp].name.replace(/^The /, '').toUpperCase());
   if (__TEST_HOOKS__) for (const k of Object.keys(eventTally)) delete eventTally[k];
   match = newMatch(format);
   resetBout();
