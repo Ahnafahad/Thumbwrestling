@@ -18,22 +18,19 @@ Message types: `packages/net/src/signaling.ts`. Room tokens are HMAC-SHA256 (`RO
 match **seed**; replays must carry it. Each slot may submit one replay; the result is `verified` only when both replays are
 byte-identical and re-simulate cleanly. Trophies/coins (PlayerDO) are P4 and must only read the room's `final` record.
 
-## Free-tier budget (DO: 100k requests/day, each inbound WebSocket message counts)
-| Item | Requests |
-|---|---|
-| Matchmaker: 2 upgrades + 2 joins | 4 |
-| Room: 2 upgrades + 2 SDP + 2 bye | 6 |
-| Verify: 2 uploads | 2 |
-| **One Quick Match (measured in `test/server.test.ts`)** | **12** |
-| Matchmaker alarm while someone waits | ≤ 1 per 2 s |
-| Room TTL alarm | 1 per room |
+Security model, limits and open risks: [`docs/SECURITY.md`](../../docs/SECURITY.md). All caps live in `src/limits.ts`.
+- `/mm` and `/room` accept `&v=<simVersion>`; mismatches get error `version_unsupported` / `version_mismatch` and close code 4002.
+- Repeating the same `/verify` upload returns the current status, which is how the first uploader learns the outcome.
+- Browsers on another origin need `ALLOWED_ORIGINS`.
 
-≈ 13–14 per match → **~7,000 matches/day** inside 100k. The matchmaker alarm is the one cost that grows with idle waiting,
-not with matches (see PROJECT_STATUS follow-ups).
+## Free-tier budget
+About 13 Durable Object requests and 12 rows written per match, so **about 7,700 matches a day**. Measured, with sources:
+[`evidence/load-test.md`](evidence/load-test.md).
 
 ## Commands
 ```
 npm test -w @thumb-war/server        # Miniflare (real workerd): routes, DOs, limits + two-browser end-to-end match
+npm run load -w @thumb-war/server       # load and cost test → evidence/ (about 45 s)
 npm run dev -w @thumb-war/server     # wrangler dev --local (needs .dev.vars from .dev.vars.example)
 npm run build:check -w @thumb-war/server   # wrangler dry-run bundle, no account needed
 ```
