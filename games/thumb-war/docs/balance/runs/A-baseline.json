@@ -1,0 +1,185 @@
+{
+ "label": "Run A: baseline (bible Grip costs)",
+ "seed": 1,
+ "sets": [
+  "moves.jab.cost=6",
+  "moves.lunge.cost=18",
+  "moves.retreat.cost=8",
+  "moves.step.cost=5",
+  "moves.flank.cost=12",
+  "moves.counter.cost=10",
+  "moves.pin.cost=15"
+ ],
+ "bouts": 20000,
+ "seconds": 3.561182698,
+ "summary": {
+  "bouts": 20000,
+  "medianS": 30,
+  "p10S": 3.1,
+  "p90S": 30,
+  "falls": 6728,
+  "bellGrip": 9106,
+  "bellCenter": 4144,
+  "draws": 22,
+  "seatP1": 0.50005,
+  "styleMatrix": [
+   [
+    0.5,
+    0.486,
+    0.5156,
+    0.5432
+   ],
+   [
+    0.514,
+    0.5,
+    0.498,
+    0.5356
+   ],
+   [
+    0.4844,
+    0.502,
+    0.5,
+    0.5354
+   ],
+   [
+    0.4568,
+    0.4644,
+    0.4646,
+    0.5
+   ]
+  ],
+  "styleN": [
+   [
+    2500,
+    2500,
+    2500,
+    2500
+   ],
+   [
+    2500,
+    2500,
+    2500,
+    2500
+   ],
+   [
+    2500,
+    2500,
+    2500,
+    2500
+   ],
+   [
+    2500,
+    2500,
+    2500,
+    2500
+   ]
+  ],
+  "botMatrix": [
+   [
+    0.5,
+    0.3734076433121019,
+    0.2692307692307692,
+    0.4014423076923077
+   ],
+   [
+    0.6265923566878981,
+    0.5,
+    0.2692307692307692,
+    0.663261217948718
+   ],
+   [
+    0.7307692307692307,
+    0.7307692307692307,
+    0.5,
+    0.7311698717948718
+   ],
+   [
+    0.5985576923076923,
+    0.33673878205128205,
+    0.2688301282051282,
+    0.5
+   ]
+  ],
+  "finishes": {
+   "Lunge (Press → Pin)": 3026,
+   "Counter (Parry → Pin)": 1658,
+   "Reversal": 981,
+   "Grip attrition (Slip → Pin)": 389,
+   "Counter whiff punished (Pin)": 351,
+   "Lunge whiff punished (Pin)": 53,
+   "Pin whiff punished (Pin)": 155,
+   "Flank (Press → Pin)": 115
+  },
+  "families": {
+   "lunge": 3079,
+   "bell: Grip lead": 9106,
+   "bell: center line": 4144,
+   "counter": 2009,
+   "reversal": 981,
+   "grip": 389,
+   "pin": 155,
+   "flank": 115
+  },
+  "perBout": {
+   "moveStart jab": 17.87455,
+   "moveStart counter": 3.09805,
+   "whiff jab": 8.63845,
+   "whiff counter": 1.67675,
+   "pinRingOn": 3.16135,
+   "pinRingOff": 3.16035,
+   "hitNudge": 7.4345,
+   "parry": 0.58105,
+   "moveStart lunge": 4.2821,
+   "hitPress": 1.6097,
+   "fumble": 1.0667,
+   "moveStart pin": 1.88185,
+   "pinLanded": 1.7067,
+   "gritReady": 1.41,
+   "kickOutMiss": 0.78105,
+   "gritUsed": 0.44465,
+   "beat": 0.96265,
+   "boutEnd": 1,
+   "clashEven": 4.2431,
+   "moveStart step": 1.70705,
+   "moveStart retreat": 0.2105,
+   "moveStart tuck": 3.15645,
+   "whiff lunge": 0.36225,
+   "moveStart flank": 0.34425,
+   "whiff flank": 0.2826,
+   "phaseChange": 1.3793,
+   "kickOut": 1.4423,
+   "slip": 2.06775,
+   "stallWarning": 0.00115,
+   "bell": 0.6636,
+   "reversal": 0.2482,
+   "whiff pin": 0.1383,
+   "cancel": 0.039
+  },
+  "hist": [
+   1732,
+   2478,
+   327,
+   699,
+   467,
+   860,
+   136,
+   12,
+   2,
+   15,
+   13272
+  ],
+  "gate": {
+   "median": false,
+   "styles": true,
+   "finishes": false,
+   "maxFamily": [
+    "bell: Grip lead",
+    0.45580138151967164
+   ],
+   "worstStyle": [
+    "classic vs trapArtist",
+    0.5432
+   ]
+  }
+ }
+}

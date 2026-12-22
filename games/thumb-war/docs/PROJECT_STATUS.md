@@ -1,8 +1,13 @@
 # Thumb War — Project status
 
-- **Stage:** 3 → 4. Game bible v1.3 (D1–D4, D7 decided). Art direction in `ART_DIRECTION.md`. Next phase: **P1 Core sim**.
-- **Built so far:** no game code (deliberate, bible §18). Look-dev for style and camera only (`lookdev/`): its hands are placeholders with a known-wrong grip and pose.
-- **Next (local, start first):** G1 grip and full-hand pose analysis (all 5 fingers, every joint), Tier 1 video jobs, synthesis, grip blockout in Blender. See Prompt 1 in `02-PHASE-1-HANDOFF.md`.
-- **Next (cloud, fresh session):** Phase P1. See Prompt 2 in `02-PHASE-1-HANDOFF.md`.
-- **CD to do:** 15-minute grip photo and slow-mo capture (work order job 7). Decision D5 (Cloudflare account) before P2 previews; D6 (monetization) before P4.
+- **Stage:** 4 (build). Game bible v1.4. **Phase P1 Core sim: exit gate met (2026-12-18)**, on branch `claude/modest-volta-bwfbhy`, not merged to `main` (CD decides).
+- **Built in P1** (`packages/sim`, `packages/bots`, `tools/balance`; see `README.md`):
+  - Pure, integer-only 60 Hz `step(state, in1, in2)`: state machine, 8 moves with frame data, cancels / upgrade / buffer / fumble, clash and parry, pin / kick-out / reversal / Grit, 30 s clock phases, Grip regen, stall rule, 22 event types, replays, Bo1 / Bo3 match layer. Every tunable is in `packages/sim/src/config.ts`.
+  - Four bots (Coach, Hustler, Lightning, Professor) on the same 1-byte inputs with reaction-delayed perception.
+  - Balance CLI: 20,000 bouts in ~4 s; report in `docs/balance/BALANCE-REPORT.md`.
+- **Gate evidence:** §16.1: 83 Vitest tests (47 sim rules + 4 property tests, 10 bot / match, 22 golden); §16.2: 21 golden replays identical in Node, Chromium and WebKit (Playwright); balance draft: median 22.7 s, finish variety OK, Trap Artist fails the style gate (42–45%).
+- **Blocked on the CD:** D8 (Parry timing) and D9 (late-bout Grip), see `DECISIONS.md`. D5 (Cloudflare account) before P2 previews; D6 before P4.
+- **Waiting on local research** (no `local/*` branch yet): G1 base arrangement / distance / surface, B1 reach, A1 frame data, C1 pin and kick-out timing. Numbers marked `[VERIFY]` in `config.ts` (`RESEARCH_TODO`).
+- **Next (cloud):** P2 Feel: input recognizer, renderer with stand-in hands, vs-AI mode, preview deploy; tuning pass 2 (bimodal bout length, Trap Artist, slip-refill exploit, Flank's role, Professor bot v2).
+- **CD to do:** 15-minute grip photo and slow-mo capture (work order job 7); decide D8, D9.
 - **Last updated:** 2026-12-18

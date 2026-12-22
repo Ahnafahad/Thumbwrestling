@@ -4,7 +4,7 @@
 > simulation rules, technical architecture, content specs, quality gates and build order in one
 > document. Everything else (code, assets, research) traces back to a section here.
 >
-> **Status:** `DRAFT v1.3 — D1–D4, D7 decided; D5 deferred; D6 open`
+> **Status:** `DRAFT v1.4 — D1–D4, D7 decided; D5 deferred; D6, D8, D9 open · P1 core sim built (gate: §16.1 + §16.2 green, balance draft in docs/balance/)`
 > **Creative Director:** project owner. **Lead developer:** Claude (cloud session).
 > **Supersedes:** [`reference/blueprint-v0.md`](reference/blueprint-v0.md) (brainstorm, kept for history).
 > **Companion:** [`01-LOCAL-WORK-ORDER.md`](01-LOCAL-WORK-ORDER.md) — the work the local machine does (video analysis, Blender, asset generation).
@@ -142,6 +142,7 @@ Top-down world, integer units. Seen from Player 1's side:
 
 - Each thumb: **tip** `(x, y)`, **height** `h`, **facing vector** (last move direction), **state** (§4.4).
 - **Geometry to be corrected from research `[VERIFY:G1]`:** base arrangement, base distance, surface shape and reach come from the G1 grip analysis and the grip blockout (work order §4a), not from guesswork.
+- Bases sit at `y = ±BASE_Y (600) [TUNE] [VERIFY:G1]` (P1 build: the sketch's ±1000 with REACH 850 left the tips 300 apart at full stretch, so they could never touch; tips start 500 apart and can both cross the center line). All numbers live in `packages/sim/src/config.ts`.
 - Each tip is constrained to a reach disc around its base: `|tip − base| ≤ REACH (850) [TUNE] [VERIFY:B1,G1]`.
 - **Contact:** tips closer than `CONTACT_R = 160 [TUNE]` horizontally.
 - **On top:** in contact, the higher `h` is on top. Only the thumb on top can pin.
@@ -163,9 +164,11 @@ Frames: **S** startup (anticipation), **A** active, **R** recovery. "Vulnerable"
 | **Pin** | tap / swipe-down while ring lit | 6 | — | 24 (whiff) | 15 | snaps onto the target | §4.6 |
 | **Kick-out** | flick up while pinned | — | — | — | — | — | §4.6 |
 
-**Cancels (feint chains):** during frames 1–3 of a Jab, Step or Tuck startup, a new swipe cancels into the new move (max 2 cancels in a chain, +4 Grip each). A cancelled-into Lunge gets **+3 S** and a visible tell (the "telegraphed finisher"). This gives the feint game without making Lunge unreactable.
+**Cancels (feint chains):** during frames 1–3 of a Jab, Step or Tuck startup, a new swipe cancels into the new move (max 2 cancels in a chain, +4 Grip each). A cancelled-into Lunge gets **+3 S** and a visible tell (the "telegraphed finisher"). This gives the feint game without making Lunge unreactable. A full swipe in the *same* direction as the half move is the §5.2 upgrade, not a cancel (no telegraph, pays the cost difference), so feints into Lunge come from Step or Tuck.
 
-**Input buffer:** one swipe arriving during S or R of the current move is buffered for 9 f (150 ms) and fires on the first actionable frame.
+**Grip costs, tuning pass 1** `[TUNE]` (balance report 2026-12-18): Jab 4, Lunge 13, Tuck 4, Retreat 6, Step 4, Flank 9, Counter 7, **Pin 5**. With the costs above nobody could afford a pin after 0:15.
+
+**Input buffer:** one swipe arriving during S or R of the current move is buffered for 9 f (150 ms) and fires on the first actionable frame. A tap is buffered the same way, so a pin can be queued during recovery and fires if the ring is lit.
 
 ### 4.4 Thumb state machine
 ```
@@ -181,7 +184,7 @@ Vulnerable states: Recovery after a whiffed Lunge, Flank or Pin; Staggered; Parr
 ### 4.5 Clash and parry `PROPOSED [TUNE]`
 A clash happens when both thumbs are in **Active** frames, in contact, and moving into each other (approach vectors dot < −0.5).
 - **Even Clash:** both actives started within 3 f of each other. Both −12 Grip, both pushed back 200, both 18 f recovery (not vulnerable). Hit-stop 4 f.
-- **Parry:** one side's active started ≥ 4 f *later* (they met the attack instead of trading). The later side wins: attacker −25 Grip and **Parried 30 f (vulnerable)**; defender loses nothing. Hit-stop 6 f.
+- **Parry:** one side's active started ≥ 4 f *later* (they met the attack instead of trading). `OPEN D8`: the P1 sim compares *move start* (who committed later); with *active start* a reactive Counter (≥ 11 f) almost always trades evenly and parries are 75% rarer (balance report, run D). The later side wins: attacker −25 Grip and **Parried 30 f (vulnerable)**; defender loses nothing. Hit-stop 6 f.
 - A Counter that meets nothing whiffs: 20 f recovery and vulnerable. Spamming Counter is punishable.
 
 This is the core "fast and slow" mind game: Jabs are too fast to react to and must be *read*. Lunges can be *reacted to* with a Counter. Feints bait Counters that whiff.
@@ -189,10 +192,10 @@ This is the core "fast and slow" mind game: Jabs are too fast to react to and mu
 ### 4.6 Pinning, kick-out, reversal, Grit `PROPOSED [TUNE]`
 1. **Opening.** The opponent becomes vulnerable (whiffed Lunge or Flank, Staggered, Parried, Slipped).
 2. **Pin ring.** If my tip is within `PIN_R = 210` of theirs and I'm not in S/R, a ring pulses on their thumb (also visible to them as a danger cue).
-3. **Pin.** Tap anywhere or swipe down: Pin startup 6 f. If the target is still in range and still vulnerable at frame 6, the pin lands (hit-stop 8 f). Otherwise it whiffs (24 f recovery, *I* am vulnerable).
+3. **Pin.** Tap anywhere or swipe down: Pin startup 6 f. If the target is still in range, still vulnerable and not higher than me when the 6 startup frames end, the pin lands (hit-stop 8 f). Otherwise it whiffs (24 f recovery, *I* am vulnerable).
 4. **Count.** 3 beats, 30 f each (1.5 s). In **Sudden Grip** (§4.7) beats are 15 f.
 5. **Kick-out.** The pinned player sees a timing arc sweeping across a sweet zone (period 36 f). **One flick up** per pin. Sweet zone size = `8% + 22% × (Grip/100)` of the arc. Hit → escape: both separate, pinned +10 Grip, pinner −10 Grip, 20 f reset. Miss or no flick → count completes → **fall lost**.
-6. **Reverse pin** (anti-cheese, exactly as v0): only if **(a)** the pinner pinned while the defender had > 50 Grip *and* the defender's flick lands in the **center 30%** of the sweet zone, or **(b)** the defender Parries a Lunge while the attacker is Slipped. Result: positions swap and the original pinner is now pinned, at beat 2.
+6. **Reverse pin** (anti-cheese, exactly as v0): only if **(a)** the pinner pinned while the defender had > 50 Grip *and* the defender's flick lands in the **center 30%** of the sweet zone, or **(b)** the defender Parries a Lunge while the attacker is Slipped. Result: positions swap and the original pinner is now pinned, at beat 2. (P1 build: (b) means the Parry itself drops the attacker to 0 Grip, since a Slipped thumb can't Lunge; "at beat 2" = one beat already counted, two to go. Each pin gets its own single flick.)
 7. **Grit (once per match):** taking damage (Grip loss, Presses, being pinned) fills Grit. When full, the first failed kick-out instead triggers a **second, wide-zone flick** with a slow-mo dramatization. Used once, gone.
 
 ### 4.7 The 30-second clock `LOCKED` (from v0) with numbers `[TUNE]`
@@ -205,7 +208,7 @@ This is the core "fast and slow" mind game: Jabs are too fast to react to and mu
 
 ### 4.8 Grip, anti-mash, anti-stall `PROPOSED [TUNE]`
 - Grip 0–100, starts at 100 (style-dependent, §11.3).
-- **Fumble:** a swipe that arrives while the buffer is already full costs 3 Grip and replaces the buffered swipe. Mashing drains you into **Slipped** (0 Grip → 60 f lockout, only Tuck allowed, first 30 f vulnerable).
+- **Fumble:** a swipe that arrives while the buffer is already full costs 3 Grip and replaces the buffered swipe. Mashing drains you into **Slipped** (0 Grip → 60 f lockout, only Tuck allowed, first 30 f vulnerable). Starting a move you can't afford also Slips you, and the move is cancelled. While Slipped, a Tuck swipe only lowers the thumb (smaller contact radius for 6 f); it doesn't move or cost Grip.
 - **Stall rule:** 3 Retreats without your tip crossing the center line triggers a **Slip Warning**: Grip regen becomes −5/s until you cross center.
 
 ### 4.9 Winning a match — `DECIDED D2`: **player-selectable**, single bout or best-of-3
@@ -216,7 +219,7 @@ Format is a match setting: **Bo1** (≈ 30 s) or **Bo3** (≈ 1–1.5 min). Betw
 - The sim stays per-bout. The match layer counts bouts. Replays and the server verifier carry `format`.
 
 ### 4.10 Events emitted by the sim
-`moveStart, hitNudge, hitPress, clashEven, parry, whiff, slip, pinRingOn/Off, pinLanded, beat, kickOut, reversal, gritReady, gritUsed, phaseChange, bell, boutEnd`, each stamped `(frame, player)`. Presentation de-duplicates by `(frame, type, player)` so rollbacks never double-fire effects.
+`moveStart, cancel, fumble, hitNudge, hitPress, clashEven, parry, whiff, slip, stallWarning, pinRingOn/Off, pinLanded, beat, kickOut, kickOutMiss, reversal, gritReady, gritUsed, phaseChange, bell, boutEnd`, each stamped `(frame, player)`. Presentation de-duplicates by `(frame, type, player)` so rollbacks never double-fire effects.
 
 ---
 
@@ -469,6 +472,8 @@ No third-party analytics. Optional anonymous aggregate funnel counters stored in
 | ~~D4~~ | Name | **DECIDED:** "Thumb War". Trademark check before public launch | — |
 | D5 | Cloudflare account | **DEFERRED** by the CD: create the free account later, needed at P2 for previews | public previews, TURN |
 | **D6** | Real-money monetization at 1.0 | **none** | economy |
+| **D8** | Clash timing (§4.5): does *move start* or *active start* decide a Parry? | **move start** (Counters work on reaction) | P2 feel tuning |
+| **D9** | Late-bout Grip (§4.7): keep "regen stops" in Sweaty Palms? | **keep for now**, tune pins/kick-out first, decide on the phone in P2 | P2 feel tuning |
 
 ---
 
@@ -479,7 +484,7 @@ No throwaway prototypes (C1). Each phase ships production code and ends at a gat
 | Phase | Where | Delivers | Exit gate |
 |---|---|---|---|
 | **P0 Research** | local (parallel) | Video analyses A–D (work order) | Reports committed to `docs/research/` |
-| **P1 Core sim** | cloud | `packages/sim`, frame data, bots v1, balance CLI | §16.1, §16.2, balance gate draft |
+| **P1 Core sim** ✅ | cloud | `packages/sim`, frame data, bots v1, balance CLI | §16.1, §16.2, balance gate draft (2026-12-18: all three met) |
 | **P2 Feel** | cloud + CD phone | input recognizer, renderer with stand-in hands (rig contract), camera, feel spec, vs-AI mode, preview deploy | CD signs off feel on a real phone |
 | **P3 Online** | cloud | signaling, rollback, TURN, friend links, quick match | §16.3 |
 | **P4 Meta** | cloud | accounts, trophies, coins, shop, verifier | security review |
@@ -547,3 +552,8 @@ Which local analysis job (work order) feeds which section of this bible:
 | 2026-12-18 | D4 | Name: "Thumb War" | CD |
 | 2026-12-18 | D7 | Side Profile is the default play camera; Over-the-Knuckle selectable; Hero + Broadcast for intros/replays | CD |
 | 2026-12-18 | D5 | Cloudflare account deferred to later (needed by P2) | CD |
+| 2026-12-18 | — | P1: space model corrected, bases ±1000 → ±600 (tips could never touch); `[VERIFY:G1]` still applies | Lead dev |
+| 2026-12-18 | — | P1 tuning pass 1: Grip costs Jab 6→4, Lunge 18→13, Retreat 8→6, Step 5→4, Flank 12→9, Counter 10→7, Pin 15→5 (balance runs A/B) | Lead dev (`[TUNE]`) |
+| 2026-12-18 | — | P1 clarifications: same-direction full swipe = upgrade not cancel; taps buffer like swipes; pin resolves when its 6 startup frames end; reverse pin (b) = Parry drops the Lunging attacker to 0 Grip; unaffordable move = Slip; Slipped Tuck only lowers the thumb; extra events `cancel, fumble, stallWarning, kickOutMiss` | Lead dev |
+| 2026-12-18 | D8 | OPEN: Parry timing by move start (built, recommended) vs active start (bible text) | CD to decide |
+| 2026-12-18 | D9 | OPEN: late-bout Grip regen; measured (run C), recommended keep for now | CD to decide |

@@ -47,3 +47,23 @@ jobs:
           name: playtest-${{ matrix.template }}
           path: templates/${{ matrix.template }}/reports/
           retention-days: 7
+
+  thumb-war-sim:
+    # Bible §16.1 (unit + property tests) and §16.2 (golden replays identical in Node, Chromium and WebKit).
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: games/thumb-war
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci || npm install --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+        env: { PROP_RUNS: '500' }
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run test:browser
+        env: { CI: 'true' }
+      - name: Balance smoke (2,000 bouts; the gate itself is a report, not a CI failure yet)
+        run: node tools/balance/src/cli.ts --bouts 2000 || true
