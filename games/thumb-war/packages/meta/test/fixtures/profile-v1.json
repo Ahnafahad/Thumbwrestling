@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "playerId": "P040G2081040G2081",
+  "createdAt": 1799064000000,
+  "auth": {
+    "deviceSecretHash": "8d0eaf860aba00b7565144182225a1e73f574d8593f3926f0ab0d364d17c91c8",
+    "backupKeyHash": null,
+    "backupFailures": 0,
+    "backupLockedUntil": 0
+  },
+  "trophies": 0,
+  "trophiesBest": 0,
+  "coins": 0,
+  "coinsEarnedTotal": 0,
+  "coinsSpentTotal": 0,
+  "daily": {
+    "day": 20822,
+    "firstWinClaimed": false,
+    "matchCoins": 0
+  },
+  "stats": {
+    "matches": 0,
+    "wins": 0,
+    "losses": 0,
+    "draws": 0
+  },
+  "roadClaimed": [],
+  "inventory": {
+    "cosmetics": [],
+    "styles": [
+      "classic"
+    ]
+  },
+  "equipped": {
+    "style": "classic",
+    "cosmetics": {}
+  },
+  "flags": {},
+  "ledger": []
+}
