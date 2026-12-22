@@ -15,7 +15,7 @@ function counted(ctx: any, s: ReturnType<typeof zero>) {
       if (k === 'kv') {
         return {
           get: (key: string) => (s.rowsRead++, t.kv.get(key)),
-          put: (key: string, v: string) => (s.rowsWritten++, (s.bytesWritten += v.length), t.kv.put(key, v)),
+          put: (key: string, v: any) => (s.rowsWritten++, (s.bytesWritten += JSON.stringify(v).length), t.kv.put(key, v)),
         };
       }
       const f = t[k];
@@ -65,7 +65,7 @@ function instrument(Base: any, name: string, methods: Record<string, 'fetches' |
 const SOCKET_OBJECT = { fetch: 'fetches', webSocketMessage: 'messages', alarm: 'alarms' } as const;
 export const RoomDO = instrument(RealRoom, 'room', SOCKET_OBJECT);
 export const MatchmakerDO = instrument(RealMatchmaker, 'matchmaker', SOCKET_OBJECT);
-export const PlayerDO = instrument(RealPlayer, 'player', { create: 'fetches', read: 'fetches', run: 'fetches', applyResult: 'fetches' });
+export const PlayerDO = instrument(RealPlayer, 'player', { create: 'fetches', read: 'fetches', run: 'fetches', recordMatch: 'fetches' });
 export default {
   fetch(req: Request, env: any) {
     if (new URL(req.url).pathname === '/__stats') return Response.json(stats);

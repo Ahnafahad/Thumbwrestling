@@ -32,7 +32,9 @@ Security model, limits and open risks: [`docs/SECURITY.md`](../../docs/SECURITY.
 - To be paid, play with a ticket: `/mm?ticket=…`, or `Authorization: Bearer <ticket>` on `/friend` and `/friend/:room/join`. Tickets
   last 6 hours; a bad one gives `ticket_invalid`. Without a ticket the match works but pays nobody.
 - `/verify` adds `reward` once verified: the receipt, `{pending: true}` while a payout is being retried, or `{error}`.
-- Payout path: `room.ts` records the debt with the verdict → `PlayerDO.applyResult` → alarm retries. No route reaches it.
+- **Payouts are off unless the variable `PAYOUTS` is `on`.** While off, `reward` is `{error: 'PAYOUTS_OFF'}`. Past the repeat-opponent limit
+  (`src/anti-farm.ts`) it is `{error: 'REPEAT_OPPONENT'}`.
+- Payout path: `room.ts` records what to report with the verdict → `PlayerDO.recordMatch` → alarm retries. No route reaches it.
 
 ## Free-tier budget
 About 15 Durable Object requests and 15 rows written per paid match, so **about 6,600 matches a day**. Measured, with sources:

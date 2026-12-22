@@ -52,7 +52,7 @@ async function win(winner: Player, loser: Player, w = api) {
 }
 
 beforeAll(async () => {
-  mf = await startWorker({ entry: '../test/entry.crashy.ts', limits: 'limits.fast.ts', economy: 'economy.rich.ts', onLog: (l) => logs.push(l) });
+  mf = await startWorker({ entry: '../test/entry.crashy.ts', limits: 'limits.fast.ts', economy: 'economy.rich.ts', vars: { PAYOUTS: 'on' }, onLog: (l) => logs.push(l) });
   api = new Api(mf);
 }, 60_000);
 afterAll(async () => {
@@ -203,6 +203,111 @@ describe('results', () => {
   });
 });
 
+const record = async (p: Player, w = api): Promise<any> => ((await (await w.mf.dispatchFetch(`http://localhost/__stored?player=${p.playerId}`)).json()) as any).record;
+
+describe('unrewarded matches are counted per account', () => {
+  it('disputed, invalid, unconfirmed and withheld: counted once each, paying nothing', async () => {
+    const [a, b] = [await create(), await create()];
+    const disputed = await quickMatch(a, b);
+    await api.verify(disputed.ta.token, replay(disputed.seed));
+    for (let i = 0; i < 3; i++) await api.verify(disputed.tb.token, replay(disputed.seed, { variant: 4 }));
+    const invalid = await quickMatch(a, b);
+    for (const t of [invalid.ta, invalid.tb]) await api.verify(t.token, replay(invalid.seed + 1));
+    const silent = await quickMatch(a, b); // b never uploads
+    await api.verify(silent.ta.token, replay(silent.seed));
+    const unplayed = await quickMatch(a, b); // nobody uploads: says nothing about either player
+    expect(unplayed.seed).toBeTypeOf('number');
+    await sleep(3_600); // rooms live 3 s here
+    expect((await record(a)).counts).toEqual({ verified: 0, disputed: 1, invalid: 1, unconfirmed: 1, withheld: 0 });
+    expect((await record(b)).counts).toEqual({ verified: 0, disputed: 1, invalid: 1, unconfirmed: 0, withheld: 1 });
+    for (const p of [a, b]) expect(await me(p)).toMatchObject({ trophies: 0, coins: 0, stats: { matches: 0 } });
+    // The player's own view doesn't include the record or any opponent.
+    const view = await (await api.http('/player', { headers: auth(a) })).text();
+    for (const s of ['counts', 'recent', b.playerId]) expect(view).not.toContain(s);
+  }, 15_000);
+});
+
+describe('repeat opponents', () => {
+  it('the 6th match in a day against the same player changes nothing for either; a new opponent still pays', async () => {
+    const [a, b, c] = [await create(), await create(), await create()];
+    for (let i = 0; i < 5; i++) expect((await win(a, b)).second.reward.trophiesDelta).toBe(18);
+    const before = [await me(a), await me(b)];
+    const sixth = await win(a, b);
+    expect(sixth.second).toMatchObject({ status: 'verified', winner: 1, reward: { error: 'REPEAT_OPPONENT' } });
+    const swapped = await win(b, a); // changing sides doesn't help
+    expect(swapped.second.reward).toEqual({ error: 'REPEAT_OPPONENT' });
+    expect([await me(a), await me(b)]).toEqual(before);
+    expect(await record(a)).toMatchObject({ limited: 2, counts: { verified: 7 } });
+    expect((await win(a, c)).second.reward.trophiesDelta).toBe(18);
+  }, 20_000);
+});
+
+describe('payout switch', () => {
+  it('is off by default: matches verify and are counted, nobody is paid, not even after switching on', async () => {
+    const persist = await mkdtemp(join(tmpdir(), 'thumb-war-off-'));
+    const opts = { persist, entry: '../test/entry.crashy.ts' };
+    let one = await startWorker(opts);
+    try {
+      let w = new Api(one);
+      const [a, b] = [await create(w), await create(w)];
+      const m = await win(a, b, w);
+      expect(m.second).toMatchObject({ status: 'verified', winner: 1, reward: { error: 'PAYOUTS_OFF' } });
+      await one.dispose();
+      one = await startWorker({ ...opts, vars: { PAYOUTS: 'on' } });
+      w = new Api(one);
+      await (await w.verify(m.ta.token, m.r)).text();
+      expect(await me(a, w)).toMatchObject({ trophies: 0, coins: 0, stats: { matches: 0 } });
+      expect((await record(a, w)).counts.verified).toBe(1);
+      expect((await win(a, b, w)).second.reward.trophiesDelta).toBe(18); // new matches do pay
+    } finally {
+      await one.dispose();
+      await rm(persist, { recursive: true, force: true });
+    }
+  }, 30_000);
+
+  it('a report left over from when payouts were off stays unpaid after switching on', async () => {
+    const persist = await mkdtemp(join(tmpdir(), 'thumb-war-late-'));
+    const opts = { persist, entry: '../test/entry.crashy.ts' };
+    let one = await startWorker(opts);
+    try {
+      let w = new Api(one);
+      const [a, b] = [await create(w), await create(w)];
+      await w.mf.dispatchFetch(`http://localhost/__fault?player=${a.playerId}&when=before&n=1000`).then((r) => r.text());
+      const m = await win(a, b, w);
+      expect(m.second.reward).toEqual({ pending: true });
+      await one.dispose();
+      one = await startWorker({ ...opts, vars: { PAYOUTS: 'on' } });
+      w = new Api(one);
+      expect(((await (await w.verify(m.ta.token, m.r)).json()) as any).reward).toEqual({ error: 'PAYOUTS_OFF' });
+      expect(await me(a, w)).toMatchObject({ trophies: 0, coins: 0 });
+    } finally {
+      await one.dispose();
+      await rm(persist, { recursive: true, force: true });
+    }
+  }, 30_000);
+
+  it('switching off stops debts that are still being retried', async () => {
+    const persist = await mkdtemp(join(tmpdir(), 'thumb-war-kill-'));
+    const opts = { persist, entry: '../test/entry.crashy.ts', limits: 'limits.fast.ts' };
+    let one = await startWorker({ ...opts, vars: { PAYOUTS: 'on' } });
+    try {
+      let w = new Api(one);
+      const [a, b] = [await create(w), await create(w)];
+      await w.mf.dispatchFetch(`http://localhost/__fault?player=${b.playerId}&when=before&n=1000`).then((r) => r.text());
+      const m = await win(a, b, w);
+      await one.dispose();
+      one = await startWorker(opts);
+      w = new Api(one);
+      await (await w.verify(m.tb.token, m.r)).text();
+      expect(await me(b, w)).toMatchObject({ coins: 0, stats: { matches: 0 } });
+      expect((await record(b, w)).counts.verified).toBe(1);
+    } finally {
+      await one.dispose();
+      await rm(persist, { recursive: true, force: true });
+    }
+  }, 30_000);
+});
+
 describe('payout failures', () => {
   const fault = (p: Player, when: 'before' | 'after', n: number, w = api) =>
     w.mf.dispatchFetch(`http://localhost/__fault?player=${p.playerId}&when=${when}&n=${n}`).then((r) => r.text());
@@ -229,9 +334,19 @@ describe('payout failures', () => {
     expect(((await (await api.verify(m.ta.token, m.r)).json()) as any).reward).toMatchObject({ trophiesDelta: 18, coinsDelta: 150 });
   });
 
+  it('an unpaid match whose answer was lost is still counted once', async () => {
+    const [a, b] = [await create(), await create()];
+    await fault(a, 'after', 1);
+    const m = await quickMatch(a, b);
+    await api.verify(m.ta.token, replay(m.seed));
+    await api.verify(m.tb.token, replay(m.seed, { variant: 4 }));
+    await sleep(800);
+    for (const p of [a, b]) expect((await record(p)).counts.disputed).toBe(1);
+  });
+
   it('server dies between the two payouts: after a restart the second player is still paid, once', async () => {
     const persist = await mkdtemp(join(tmpdir(), 'thumb-war-pay-'));
-    const opts = { persist, entry: '../test/entry.crashy.ts', limits: 'limits.fast.ts', economy: 'economy.rich.ts' };
+    const opts = { persist, entry: '../test/entry.crashy.ts', limits: 'limits.fast.ts', economy: 'economy.rich.ts', vars: { PAYOUTS: 'on' } };
     let one = await startWorker(opts);
     try {
       let w = new Api(one);

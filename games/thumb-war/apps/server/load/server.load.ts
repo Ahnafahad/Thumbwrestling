@@ -35,7 +35,7 @@ const quantile = (xs: number[], q: number) => [...xs].sort((a, b) => a - b)[Math
 const pct = (xs: number[]) => ({ p50: Math.round(quantile(xs, 0.5)), p95: Math.round(quantile(xs, 0.95)), max: Math.round(Math.max(...xs)) });
 
 async function playMatches() {
-  const mf = await startWorker({ entry: '../load/entry.ts', limits: '../load/limits.short.ts' });
+  const mf = await startWorker({ entry: '../load/entry.ts', limits: '../load/limits.short.ts', vars: { PAYOUTS: 'on' } });
   try {
     const api = new Api(mf);
     const wait: number[] = [];

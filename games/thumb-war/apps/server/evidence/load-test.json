@@ -3,43 +3,43 @@
   "machine": "4 × Intel(R) Xeon(R) Processor @ 2.80GHz, local workerd via Miniflare",
   "players": 400,
   "matches": 200,
-  "seconds": 10.059,
+  "seconds": 20.011,
   "perMatch": {
     "workerRequests": 6,
-    "doRequestsIfEveryMessageCounts": 15.01,
-    "doRequestsBilledAt20to1": 9.31,
-    "rowsWritten": 15.07,
-    "rowsRead": 25,
-    "workerdCpuMs": 26
+    "doRequestsIfEveryMessageCounts": 15.02,
+    "doRequestsBilledAt20to1": 9.32,
+    "rowsWritten": 15.06,
+    "rowsRead": 28.02,
+    "workerdCpuMs": 25.9
   },
   "latencyMs": {
     "queue": {
-      "p50": 162,
-      "p95": 454,
-      "max": 616
+      "p50": 43,
+      "p95": 81,
+      "max": 10013
     },
     "signaling": {
-      "p50": 187,
-      "p95": 482,
-      "max": 624
+      "p50": 15,
+      "p95": 30,
+      "max": 57
     },
     "verify": {
-      "p50": 156,
-      "p95": 415,
-      "max": 638
+      "p50": 7,
+      "p95": 15,
+      "max": 34
     }
   },
   "newAccount": {
     "doRequests": 1,
     "rowsWritten": 1,
-    "bytes": 563
+    "bytes": 760
   },
   "lonely25s": {
     "alarms": 1,
     "rowsWritten": 2
   },
   "fullQueue": {
-    "joinMs": 7,
+    "joinMs": 4,
     "refused": 503
   },
   "raw": {
@@ -48,30 +48,30 @@
       "fetches": 800,
       "messages": 800,
       "alarms": 200,
-      "rowsRead": 4400,
-      "rowsWritten": 2612,
+      "rowsRead": 5000,
+      "rowsWritten": 2608,
       "bytesWritten": 0,
-      "busyMs": 11105
+      "busyMs": 1630
     },
     "matchmaker": {
       "objects": 1,
       "fetches": 400,
-      "messages": 400,
-      "alarms": 1,
-      "rowsRead": 200,
-      "rowsWritten": 1,
+      "messages": 401,
+      "alarms": 3,
+      "rowsRead": 203,
+      "rowsWritten": 3,
       "bytesWritten": 0,
-      "busyMs": 238
+      "busyMs": 158
     },
     "player": {
-      "objects": 408,
+      "objects": 404,
       "fetches": 800,
       "messages": 0,
       "alarms": 0,
       "rowsRead": 800,
       "rowsWritten": 800,
-      "bytesWritten": 486000,
-      "busyMs": 220
+      "bytesWritten": 690000,
+      "busyMs": 191
     }
   }
 }

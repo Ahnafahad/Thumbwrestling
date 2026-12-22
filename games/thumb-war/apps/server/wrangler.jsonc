@@ -18,6 +18,7 @@
   // Approximate, per Cloudflare location, per route and client address (src/ratelimit.ts is the stricter per-isolate one).
   "ratelimits": [{ "name": "EDGE_LIMIT", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } }],
   // Other origins allowed to call the API, comma-separated. Same-origin always works.
-  "vars": { "ALLOWED_ORIGINS": "" },
+  // PAYOUTS stays off until R1, R2 and P1–P4 in docs/SECURITY.md are settled.
+  "vars": { "ALLOWED_ORIGINS": "", "PAYOUTS": "off" },
   "observability": { "enabled": false }
 }
