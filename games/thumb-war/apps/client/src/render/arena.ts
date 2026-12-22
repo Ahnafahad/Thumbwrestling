@@ -15,8 +15,16 @@ export type Arena = {
   /** 0 = Opening Clash, 1 = Sweaty Palms, 2 = Sudden Grip. */
   setTension(level: number): void;
   setMirrored(m: boolean): void;
-  update(t: number, reducedMotion: boolean): void;
+  /**
+   * @param linear true when the frame goes through the HDR composer (high tier). Additive layers
+   * then add in linear light instead of display space, so the light cone needs ~1/4 the opacity
+   * to look the same; at full opacity it covered the whole frame in a brown haze.
+   */
+  update(t: number, reducedMotion: boolean, linear?: boolean): void;
 };
+
+/** Matches the cone's look between display-space (low/medium) and linear HDR (high) blending. [TUNE] */
+export const CONE_LINEAR_GAIN = 0.25;
 
 export type ArenaQuality = { shadowMap: number; crowd: number; bokeh: number };
 
@@ -119,7 +127,7 @@ export function createArena(q: ArenaQuality): Arena {
 
   // crowd: instanced silhouettes in a ring, two rows
   const dark = new THREE.MeshBasicMaterial({ color: PALETTE.crowd });
-  const body = new THREE.CapsuleGeometry(0.07, 0.12, 2, 7), head = new THREE.SphereGeometry(0.06, 9, 6);
+  const body = new THREE.CapsuleGeometry(0.07, 0.12, 2, 7), head = new THREE.SphereGeometry(0.06, 8, 5); // 64 tris: flat dark silhouettes, more segments are invisible
   const N = q.crowd;
   const bodies = new THREE.InstancedMesh(body, dark, N), heads = new THREE.InstancedMesh(head, dark, N);
   const m = new THREE.Matrix4(), one = new THREE.Quaternion();
@@ -185,13 +193,13 @@ export function createArena(q: ArenaQuality): Arena {
       logo.repeat.x = mirrored ? 1 : -1;
       logo.offset.x = mirrored ? 0 : 1;
     },
-    update(t, reducedMotion) {
+    update(t, reducedMotion, linear = false) {
       const targetAngle = [0.36, 0.3, 0.26][tension] ?? 0.36;
       spot.angle += (targetAngle - spot.angle) * 0.05;
       spot.intensity = [3.4, 3.8, 4.2][tension] ?? 3.4;
       const s = targetAngle / 0.36;
       cone.scale.set(s, 1, s);
-      (cone.material as THREE.MeshBasicMaterial).opacity = 0.06 + tension * 0.012;
+      (cone.material as THREE.MeshBasicMaterial).opacity = (0.06 + tension * 0.012) * (linear ? CONE_LINEAR_GAIN : 1);
       bokehMat.opacity = reducedMotion ? 0.4 : 0.38 + 0.05 * Math.sin(t * 0.7);
     },
   };

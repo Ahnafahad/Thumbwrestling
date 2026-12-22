@@ -6,7 +6,7 @@ import './ui/ui.css';
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { VfxBloomPass } from './render/vfxBloom';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { describe, isGameKey, type Emit } from '@thumb-war/input';
 import { SOUND_IDS } from '@thumb-war/audio';
@@ -56,7 +56,8 @@ world.add(vfx.group);
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, rig.camera));
-if (quality.bloom) composer.addPass(new UnrealBloomPass(new THREE.Vector2(1, 1), 0.55, 0.35, 1.0)); // HDR VFX + cone only
+const bloom = quality.bloom ? new VfxBloomPass() : null; // HDR VFX only; see render/vfxBloom.ts
+if (bloom) composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
 function resize() {
@@ -315,9 +316,10 @@ renderer.setAnimationLoop((now) => {
   fighters.update(prevView, curView, alpha, elapsedS, settings.reducedMotion);
   rig.track(fighters.midpoint(mid), !!curView.pin);
   rig.update(dt, elapsedS);
-  arena.update(elapsedS, settings.reducedMotion);
+  const hdr = quality.bloom && platform.quality.bloom;
+  arena.update(elapsedS, settings.reducedMotion, hdr);
   vfx.update(dt);
-  if (quality.bloom && platform.quality.bloom) composer.render(dt);
+  if (hdr) composer.render(dt);
   else renderer.render(scene, rig.camera);
   platform.endFrame();
 });
@@ -381,5 +383,9 @@ exposeTestHooks({
     for (const x of buf) sum += x * x;
     return Math.sqrt(sum / buf.length);
   },
+  /** Live bloom tuning (high tier only); null when the tier has no bloom. */
+  bloom: (o?: { threshold?: number; strength?: number }) => { if (bloom && o) Object.assign(bloom, o); return bloom && { threshold: bloom.threshold, strength: bloom.strength }; },
+  /** A fixed spark + flash burst between the hands, for checking glow per tier. */
+  vfxBurst: () => { const at = fighters.midpoint(new THREE.Vector3()); vfx.sparksAt(at, 40, 0xffd27a, 0.12, 0.08); vfx.flashAt(at, 0.9); },
   platform: platform.debug,
 });
