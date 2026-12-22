@@ -99,6 +99,7 @@ const stepper = new FixedStep();
 const dispatcher = new EventDispatcher();
 const inputLog: { frame: number; byte: number; desc: string; kind: string; screen?: string }[] = [];
 const eventLog: SimEvent[] = [];
+const eventTally: Record<string, number> = {}; // test hooks: event counts for the current match
 const idleBot_ = testFlag('idlebot'); // test builds: an opponent that never moves
 let seed = testParam('seed') ?? (Date.now() & 0xffff);
 
@@ -131,7 +132,7 @@ wireEffects(dispatcher, {
     else if (e.type === 'phaseChange') { hud.callout(e.data === 1 ? 'Sweaty Palms' : 'Sudden Grip!', 1200); arena.setTension(e.data ?? 0); }
     else if (e.type === 'bell') hud.callout('Bell!');
   },
-  log: (e) => { eventLog.push(e); if (eventLog.length > 200) eventLog.shift(); },
+  log: (e) => { eventLog.push(e); if (eventLog.length > 200) eventLog.shift(); if (__TEST_HOOKS__) eventTally[e.type] = (eventTally[e.type] ?? 0) + 1; },
 });
 
 const emitLog: { t: number; kind: string; desc: string }[] = [];
@@ -155,6 +156,7 @@ function resetBout() {
 function startMatch(format: Format, opp: BotKind) {
   unlockAudio();
   opponent = opp;
+  if (__TEST_HOOKS__) for (const k of Object.keys(eventTally)) delete eventTally[k];
   match = newMatch(format);
   resetBout();
   screens.hideAll();
@@ -228,6 +230,9 @@ function afterBout() {
 }
 
 function tick() {
+  // advance() can run several ticks per animation frame: once the bout has ended, the rest are no-ops
+  // (otherwise the finished bout would be recorded once per remaining tick).
+  if (flow !== 'fight') return;
   const b1 = binding.queue.take();
   const b2 = bot.next(state); // packages/bots speak sim bytes already
   if (b1) {
@@ -312,6 +317,7 @@ exposeTestHooks({
     emits: emitLog.slice(),
     events: eventLog.slice(-40).map((e) => e.type),
     opponent: bot.kind,
+    tally: { ...eventTally },
     bout: { winner: state.bout.winner, endReason: state.bout.endReason, bellRule: state.bout.bellRule },
     ikErrorMm: fighters.ikError.map((e) => Math.round(e * 1000)),
   }),

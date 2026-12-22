@@ -2,15 +2,21 @@
   "name": "thumb-war",
   "private": true,
   "type": "module",
-  "workspaces": ["packages/*", "apps/*", "tools/*"],
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "tools/*"
+  ],
   "scripts": {
-    "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json && npm run typecheck -w @thumb-war/input -w @thumb-war/client",
+    "test": "vitest run && npm test -w @thumb-war/input -w @thumb-war/client",
     "golden:update": "node tests/golden/generate.ts",
     "bundle:sim": "esbuild tests/browser/entry.ts --bundle --format=iife --global-name=ThumbSim --outfile=dist-test/sim.iife.js",
     "test:browser": "npm run bundle:sim && playwright test --trace off",
     "balance": "node tools/balance/src/cli.ts",
-    "verify": "npm run typecheck && npm test && npm run test:browser"
+    "verify": "npm run typecheck && npm test && npm run test:browser",
+    "build:client": "npm run build -w @thumb-war/client",
+    "playtest:client": "npm run playtest -w @thumb-war/client"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",

@@ -67,3 +67,30 @@ jobs:
         env: { CI: 'true' }
       - name: Balance smoke (2,000 bouts; the gate itself is a report, not a CI failure yet)
         run: node tools/balance/src/cli.ts --bouts 2000 || true
+
+  thumb-war-client:
+    # packages/input + apps/client on the real sim: unit tests, production build with the test-hook leak
+    # check, and real-input Playwright playtests (keyboard + touch, full matches vs all four bots).
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: games/thumb-war
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci || npm install --no-audit --no-fund
+      - run: npm run typecheck -w @thumb-war/input -w @thumb-war/client
+      - run: npm test -w @thumb-war/input -w @thumb-war/client
+      - name: Production build (fails if window.__GAME__ test hooks leak)
+        run: npm run build -w @thumb-war/client
+      - run: npx playwright install --with-deps chromium
+      - name: Playtests (test build, real keyboard and touch input)
+        run: npm run playtest -w @thumb-war/client
+        env: { CI: 'true' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playtest-thumb-war-client
+          path: games/thumb-war/apps/client/reports/
+          retention-days: 7
