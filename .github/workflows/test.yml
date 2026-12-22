@@ -88,6 +88,8 @@ jobs:
       - name: Playtests (test build, real keyboard and touch input)
         run: npm run playtest -w @thumb-war/client
         env: { CI: 'true' }
+      - name: ffmpeg for the platform suite's audio fixtures
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Platform tests (PWA updates, offline, quality tiers, mobile lifecycle, assets)
         run: npm run playtest:platform -w @thumb-war/client
         env: { CI: 'true' }
