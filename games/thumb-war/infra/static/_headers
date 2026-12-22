@@ -1,0 +1,22 @@
+# Cloudflare Workers Static Assets response headers for the Thumb War client.
+# Copied into apps/client/dist by tools/ci/prepare-deploy.mjs right before a deploy.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Cross-Origin-Opener-Policy: same-origin
+  X-Frame-Options: DENY
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.workers.dev wss://*.workers.dev https://stun.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'none'
+
+# Vite file names are content-hashed: cache for a year.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Entry points must revalidate so a deploy or rollback takes effect immediately.
+/index.html
+  Cache-Control: no-cache
+/
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache

@@ -1,0 +1,89 @@
+# INERT TEMPLATE — GitHub only runs workflows under .github/workflows/. Decision D5 (Cloudflare account) is
+# DEFERRED and a public launch needs the CD's approval (CLAUDE.md, bible §18 P6). To enable, follow
+# games/thumb-war/docs/RELEASE.md §"Enabling deploys (after D5)".
+#
+# Three locks, all held by the CD:
+#   1. manual trigger only (workflow_dispatch) with a release tag;
+#   2. repository variable THUMB_WAR_DEPLOY == "enabled";
+#   3. GitHub environment "thumb-war-production" with the CD as required reviewer (approval before any step runs).
+# The backend Worker deploys only when THUMB_WAR_DEPLOY_SERVER == "enabled" as well (P3+, needs ROOM_SECRET).
+name: thumb-war-production
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to ship (e.g. thumb-war-v0.2.0), created on main after RELEASE.md §Verify'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: thumb-war-production
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: vars.THUMB_WAR_DEPLOY == 'enabled' && startsWith(inputs.tag, 'thumb-war-v')
+    runs-on: ubuntu-latest
+    environment: thumb-war-production
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: games/thumb-war
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: 'false'
+      CI: 'true'
+      TAG: ${{ inputs.tag }}
+      PRODUCTION_URL: ${{ vars.THUMB_WAR_PRODUCTION_URL }}
+      DEPLOY_SERVER: ${{ vars.THUMB_WAR_DEPLOY_SERVER }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Tag is on main
+        run: git merge-base --is-ancestor "$(git rev-parse HEAD)" origin/main || { echo "::error::$TAG is not on main"; exit 1; }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Secrets present
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::CLOUDFLARE_API_TOKEN secret is not set"; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::CLOUDFLARE_ACCOUNT_ID secret is not set"; exit 1; }
+          test -n "$PRODUCTION_URL" || { echo "::error::THUMB_WAR_PRODUCTION_URL variable is not set"; exit 1; }
+      - run: npm ci
+      # Re-verify the exact tagged tree (the CI run on main is evidence, this is the guarantee).
+      - run: node tools/ci/run-scripts.mjs typecheck
+      - run: node tools/ci/run-scripts.mjs test
+      - run: npm run build -w apps/client
+      - run: node tools/ci/check-prod-hooks.mjs apps/client/dist
+      - run: node tools/ci/bundle-report.mjs apps/client/dist --out reports/ci
+      - run: node tools/ci/check-licences.mjs --out reports/ci
+      - name: Stage build (headers, version stamp)
+        run: node tools/ci/prepare-deploy.mjs --sha "$(git rev-parse HEAD)"
+      - name: Deploy backend Worker (only when enabled)
+        if: vars.THUMB_WAR_DEPLOY_SERVER == 'enabled'
+        run: npx wrangler deploy --config apps/server/wrangler.jsonc --env="" --message "$TAG"
+      - name: Deploy client Worker
+        run: npx wrangler deploy --config infra/wrangler.toml --env="" --message "$TAG"
+      - run: npx playwright install --with-deps chromium
+      - name: Smoke test production
+        run: node tools/ci/smoke.mjs "$PRODUCTION_URL" --expect-sha "$(git rev-parse HEAD)" --out reports/ci
+      - name: Roll back on a failed smoke test
+        if: failure()
+        run: |
+          npx wrangler rollback --config infra/wrangler.toml --env="" -y -m "auto-rollback: smoke failed for $TAG" || true
+          if [ "$DEPLOY_SERVER" = "enabled" ]; then
+            npx wrangler rollback --config apps/server/wrangler.jsonc --env="" -y -m "auto-rollback: $TAG" || true
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: thumb-war-release-${{ inputs.tag }}
+          path: games/thumb-war/reports/ci/
+          retention-days: 90
