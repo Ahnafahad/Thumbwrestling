@@ -20,7 +20,9 @@ import {
 import { ACTION, FLICK, decode } from '@thumb-war/input';
 import type { BoutPhase, MoveName, PinView, Player, Sim, SimEvent, SimEventType, SimView, ThumbStateName, ThumbView } from './api';
 
-export type RealState = { bout: Bout; events: readonly SimEvent[] };
+/** `events` = client-shaped events of the last step; `raw` = the same events as packages/sim emitted them
+ * (the audio engine consumes the sim's `{ f, type, p, v }` shape directly). */
+export type RealState = { bout: Bout; events: readonly SimEvent[]; raw: readonly RawEvent[] };
 
 /** Converts one @thumb-war/input byte to the packages/sim byte for player `me` in bout `b`. */
 export function toSimByte(byte: number, b: Bout, me: Player): number {
@@ -118,16 +120,19 @@ export type RealBoutOptions = { seed: number } & SimBoutOptions;
 
 export const realSim: Sim<RealState> & {
   createWith(opts: RealBoutOptions): RealState;
+  /** Wraps a bout built elsewhere (the match layer's `nextBout`). */
+  fromBout(b: Bout): RealState;
   stepRaw(s: RealState, simP1: number, simP2: number): RealState;
 } = {
-  create: () => ({ bout: createBout(), events: [] }),
-  createWith: (opts) => ({ bout: createBout(opts), events: [] }),
+  create: () => ({ bout: createBout(), events: [], raw: [] }),
+  createWith: (opts) => ({ bout: createBout(opts), events: [], raw: [] }),
+  fromBout: (b) => ({ bout: b, events: [], raw: [] }),
   step(s, p1, p2) {
     return this.stepRaw(s, toSimByte(p1, s.bout, 0), toSimByte(p2, s.bout, 1));
   },
   stepRaw(s, a, c) {
     const r = simStep(s.bout, a, c);
-    return { bout: r.state, events: mapEvents(r.events, r.state) };
+    return { bout: r.state, events: mapEvents(r.events, r.state), raw: r.events };
   },
   view: (s) => viewOf(s.bout),
   events: (s) => s.events,

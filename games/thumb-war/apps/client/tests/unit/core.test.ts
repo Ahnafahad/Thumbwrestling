@@ -6,6 +6,8 @@ import { EventDispatcher } from '../../src/fx/dispatcher';
 import { CONFIG, FLICK as SIM_FLICK, S, TAP as SIM_TAP, createBout, decodeInput, isValidInput } from '@thumb-war/sim';
 import { MAX_BOUTS, newMatch, nextBout, recordBout } from '../../src/sim/match';
 import { mapEvents, realSim as sim, toSimByte } from '../../src/sim/real';
+import { audioSettingsFrom, hitstopFor } from '../../src/audio/audio';
+import { DEFAULT_SETTINGS as AUDIO_DEFAULTS } from '@thumb-war/audio';
 import { BOT_KINDS, createBot, type BotKind } from '../../src/sim/bot';
 import { BOUT_FRAMES, type SimEvent } from '../../src/sim/api';
 import { defaults, sanitize } from '../../src/ui/settings';
@@ -153,7 +155,7 @@ describe('packages/sim adapter (src/sim/real.ts)', () => {
     for (let phase = 0; phase < CONFIG.pin.arcPeriod; phase++) {
       const b = createBout();
       b.p[0].state = S.pinned; b.p[1].state = S.pinning; b.p[0].pinT = phase; b.p[0].gripAtPin = 0;
-      const s0 = { bout: b, events: [] };
+      const s0 = sim.fromBout(b);
       const pv = sim.view(s0).pin!;
       expect(pv.pinner).toBe(1);
       const inZone = pv.arc >= pv.sweet[0] && pv.arc <= pv.sweet[1];
@@ -175,7 +177,7 @@ describe('match layer (packages/sim, §4.9)', () => {
     let m = newMatch(3);
     let seed = 9;
     while (!m.over) {
-      let s = { bout: nextBout(m), events: [] as readonly SimEvent[] };
+      let s = sim.fromBout(nextBout(m));
       const me = createBot('hustler', seed, 0), them = createBot('lightning', seed + 1);
       while (s.bout.over === 0) s = sim.stepRaw(s, me.next(s), them.next(s));
       m = recordBout(m, s.bout);
@@ -184,6 +186,35 @@ describe('match layer (packages/sim, §4.9)', () => {
     }
     expect([0, 1, 2]).toContain(m.winner);
     expect(m.bouts.length).toBeLessThanOrEqual(MAX_BOUTS[3]);
+  });
+});
+
+describe('audio wiring (src/audio/audio.ts)', () => {
+  it('maps the settings sliders onto the engine buses; 0 is silence; mute passes through', () => {
+    const a = audioSettingsFrom({ volSfx: 1, volMusic: 1, volAnnouncer: 0, muted: true });
+    expect(a.sfxDb).toBe(0);
+    expect(a.announcerDb).toBe(-Infinity);
+    expect(a.musicDb).toBe(AUDIO_DEFAULTS.musicDb);
+    expect(a.crowdDb).toBe(AUDIO_DEFAULTS.crowdDb); // the crowd follows "Music & crowd"
+    expect(a.muted).toBe(true);
+    expect(audioSettingsFrom({ volSfx: 0.5, volMusic: 0, volAnnouncer: 1, muted: false }).crowdDb).toBe(-Infinity);
+  });
+  it('passes the sim hit-stop keyed like the engine ledger, only when there is one', () => {
+    const ev = [{ f: 10, type: 'parry' as const, p: 1, v: 0 }];
+    expect(hitstopFor(ev, 0)).toBeUndefined();
+    expect(hitstopFor(ev, CONFIG.clash.parryHitstop)).toEqual({ '10:parry:1': CONFIG.clash.parryHitstop });
+  });
+  it('a real parry step reports the sim hit-stop with its events', () => {
+    // any bout where a step emits an event and sets hitstop: play bot vs bot until one happens
+    let s = sim.create({ seed: 3 });
+    const a = createBot('lightning', 3, 0), b = createBot('hustler', 4);
+    let found: Record<string, number> | undefined;
+    while (s.bout.over === 0 && !found) {
+      s = sim.stepRaw(s, a.next(s), b.next(s));
+      found = hitstopFor(s.raw, s.bout.hitstop);
+    }
+    expect(found).toBeDefined();
+    expect(Object.values(found!)[0]).toBeGreaterThan(0);
   });
 });
 

@@ -8,8 +8,9 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { describe, type Emit } from '@thumb-war/input';
-import { setCrowd, setVolumes, sfx, unlockAudio } from './audio/audio';
+import { describe, isGameKey, type Emit } from '@thumb-war/input';
+import { SOUND_IDS } from '@thumb-war/audio';
+import { audioSettingsFrom, createAudio, hitstopFor } from './audio/audio';
 import { EventDispatcher } from './fx/dispatcher';
 import { wireEffects } from './fx/effects';
 import { Vfx } from './fx/vfx';
@@ -73,7 +74,7 @@ resize();
 const settings: Settings = loadSettings();
 function applySettings() {
   saveSettings(settings);
-  setVolumes(settings);
+  audio.setSettings(audioSettingsFrom(settings));
   const mirror = settings.leftHand;
   world.scale.x = mirror ? -1 : 1;
   arena.setMirrored(mirror);
@@ -109,16 +110,29 @@ const screens = new Screens(document.querySelector('#ui')!, settings, {
   resume: () => resume(),
   quitToHome: () => goHome(),
   rematch: () => startMatch(match.format, opponent),
-  uiSound: () => { unlockAudio(); sfx.ui(); },
+  uiSound: () => { audio.unlock(); audio.playSound('tick', { bus: 'sfx', gainDb: -14 }); },
 });
 const hud = new Hud(document.querySelector('#ui')!, () => pause());
+// One audio engine for the session (packages/audio/README.md). It unlocks on the first gesture (iOS).
+const audio = createAudio({
+  seed,
+  settings,
+  onCaption: (key, text, delaySec) => { if (flow === 'fight' || flow === 'boutEnd') hud.caption(key, text, delaySec); },
+  onCaptionCancel: (key) => hud.retractCaption(key),
+});
+audio.attachUnlock(window);
 const binding = new InputBinding(document.querySelector('#gesture')!, () => ({ camera: settings.camera, leftHand: settings.leftHand }), onEmit);
-addEventListener('pointerdown', () => unlockAudio(), { capture: true });
+// The kick-out prompt names the input the player is actually using (Space on keyboard, flick on touch).
+hud.setKickPrompt(!coarse);
+addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') hud.setKickPrompt(false); }, { capture: true });
 addEventListener('keydown', (e) => {
-  unlockAudio();
+  if (isGameKey(e.code)) hud.setKickPrompt(true);
   if (e.code === 'Escape' && flow === 'fight') pause();
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden && flow === 'fight') pause(); });
+document.addEventListener('visibilitychange', () => {
+  audio.setPageVisible(!document.hidden);
+  if (document.hidden && flow === 'fight') pause();
+});
 
 wireEffects(dispatcher, {
   vfx,
@@ -144,17 +158,19 @@ function onEmit(e: Emit) {
 
 function resetBout() {
   // Grit carries between the bouts of a match (§4.6.7): the match layer builds each bout.
-  state = match.over ? sim.create({ seed }) : { bout: nextBout(match), events: [] };
+  state = match.over ? sim.create({ seed }) : sim.fromBout(nextBout(match));
   seed = (seed + 1) & 0x7fffffff;
   prevView = curView = sim.view(state);
   dispatcher.reset();
+  audio.resetBout();
+  hud.resetBout();
   arena.setTension(0);
   bot = idleBot_ ? idleBot : createBot(opponent, seed * 7 + 3);
   stepper.reset();
 }
 
 function startMatch(format: Format, opp: BotKind) {
-  unlockAudio();
+  audio.unlock();
   opponent = opp;
   hud.setOpponentName(BOT_INFO[opp].name.replace(/^The /, '').toUpperCase());
   if (__TEST_HOOKS__) for (const k of Object.keys(eventTally)) delete eventTally[k];
@@ -163,7 +179,9 @@ function startMatch(format: Format, opp: BotKind) {
   screens.hideAll();
   hud.show(true);
   hud.update(curView, match);
-  setCrowd(true);
+  // chant intro (§9): pre-render the kit and bring the crowd up behind it
+  audio.warmUp(SOUND_IDS);
+  audio.startCrowd();
   if (testFlag('fast')) return beginFight();
   flow = 'intro';
   flowTimer = 0;
@@ -198,7 +216,8 @@ function goHome() {
   binding.setEnabled(false);
   hud.show(false);
   hud.setChant(null);
-  setCrowd(false);
+  audio.stopCrowd();
+  hud.resetBout();
   resetBout();
   screens.show('home');
   rig.set('broadcast');
@@ -244,6 +263,9 @@ function tick() {
   prevView = curView;
   curView = sim.view(state);
   dispatcher.dispatch(sim.events(state), curView.frame);
+  // Audio reads the sim's own events; one frame per step offline (a rollback would pass the re-simulated range).
+  const f = state.bout.frame;
+  audio.update({ events: state.raw, from: f, to: f, hitstop: hitstopFor(state.raw, state.bout.hitstop) });
   if (curView.result !== -1) endBout(curView.result);
 }
 
@@ -325,4 +347,17 @@ exposeTestHooks({
   renderer: () => ({ ...renderer.info.render, programs: renderer.info.programs?.length ?? 0 }),
   clearInputs: () => { inputLog.length = 0; emitLog.length = 0; },
   checksum: () => sim.checksum(state),
+  audio: () => ({ state: audio.contextState, stats: audio.stats, muted: audio.settings.muted }),
+  /** Output level through a test-only analyser on the engine's output node (not the speakers). */
+  audioRms: () => {
+    const g = audio.graph;
+    if (!g) return 0;
+    const w = window as unknown as { __an?: AnalyserNode };
+    if (!w.__an) { w.__an = g.output.context.createAnalyser(); w.__an.fftSize = 2048; g.output.connect(w.__an); }
+    const buf = new Float32Array(w.__an.fftSize);
+    w.__an.getFloatTimeDomainData(buf);
+    let sum = 0;
+    for (const x of buf) sum += x * x;
+    return Math.sqrt(sum / buf.length);
+  },
 });

@@ -12,6 +12,8 @@ export type Settings = {
   volSfx: number; // 0…1
   volMusic: number;
   volAnnouncer: number;
+  /** Mutes every sound (the sliders keep their values). */
+  muted: boolean;
   leftHand: boolean;
   reducedMotion: boolean;
   haptics: boolean;
@@ -30,6 +32,7 @@ export function defaults(prefersReducedMotion = false): Settings {
     volSfx: 0.8,
     volMusic: 0.5,
     volAnnouncer: 0.8,
+    muted: false,
     leftHand: false,
     reducedMotion: prefersReducedMotion,
     haptics: true,
@@ -51,7 +54,7 @@ export function sanitize(raw: unknown, base: Settings): Settings {
     const v = r[k];
     if (typeof v === 'number' && Number.isFinite(v)) out[k] = Math.min(1, Math.max(0, v));
   }
-  for (const k of ['leftHand', 'reducedMotion', 'haptics', 'coachingBar', 'inputTrail'] as const) if (typeof r[k] === 'boolean') out[k] = r[k] as boolean;
+  for (const k of ['muted', 'leftHand', 'reducedMotion', 'haptics', 'coachingBar', 'inputTrail'] as const) if (typeof r[k] === 'boolean') out[k] = r[k] as boolean;
   if (r.quickMatchPref === 'bo1' || r.quickMatchPref === 'bo3' || r.quickMatchPref === 'any') out.quickMatchPref = r.quickMatchPref;
   return out;
 }

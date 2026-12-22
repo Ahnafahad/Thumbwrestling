@@ -139,7 +139,10 @@ input[type=range] { width: 46%; accent-color: var(--gold); height: 32px; }
 @keyframes pop { from { transform: translate(-50%, -50%) rotate(-3deg) scale(0.6); } }
 .kickout { position: absolute; left: 50%; bottom: calc(70px + var(--safe-b)); transform: translateX(-50%); width: min(78vw, 320px); text-align: center; }
 .kickout[hidden] { display: none; }
-.kickout .lbl { font-weight: 900; font-size: 18px; letter-spacing: 0.06em; margin-bottom: 6px; color: var(--gold-hi); text-shadow: 0 2px 0 var(--ink); }
+.kickout { background: #140d1b; border: 3px solid var(--gold); border-radius: 16px; padding: 10px 14px 12px; box-shadow: 0 4px 0 var(--ink), 0 8px 24px rgba(0, 0, 0, 0.55); }
+.kickout .lbl { font-weight: 900; font-size: 18px; letter-spacing: 0.06em; margin-bottom: 8px; color: #ffe6a6; }
+.caption { position: absolute; left: 50%; top: calc(120px + var(--safe-t, 0px)); transform: translateX(-50%); max-width: min(86vw, 420px); padding: 4px 12px; border-radius: 10px; background: rgba(16, 10, 22, 0.86); color: var(--cream); font-weight: 800; font-size: 15px; letter-spacing: 0.04em; text-align: center; pointer-events: none; }
+.caption[hidden] { display: none; }
 .arc { position: relative; height: 26px; border-radius: 99px; border: 3px solid var(--ink); background: #241a2e; overflow: hidden; }
 .arc .zone { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(90deg, var(--you) 0 6px, #7ff4ea 6px 12px); }
 .arc .needle { position: absolute; top: -2px; bottom: -2px; width: 6px; margin-left: -3px; background: var(--cream); border: 2px solid var(--ink); border-radius: 3px; }

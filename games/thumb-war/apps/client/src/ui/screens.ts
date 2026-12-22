@@ -220,7 +220,7 @@ export class Screens {
     const st = this.screen('settings', 'top');
     const card = h('div', { class: 'card' });
     const changed = () => this.act.settingsChanged(s);
-    const toggle = (key: 'leftHand' | 'reducedMotion' | 'haptics' | 'coachingBar' | 'inputTrail', label: string, hint: string) => {
+    const toggle = (key: 'muted' | 'leftHand' | 'reducedMotion' | 'haptics' | 'coachingBar' | 'inputTrail', label: string, hint: string) => {
       const row = h('div', { class: 'setting' }, `<span>${label}<span class="hint">${hint}</span></span>`);
       const t = h('button', { type: 'button', class: 'toggle', role: 'switch', 'aria-checked': String(s[key]), 'aria-label': label, id: `set-${key}` });
       t.addEventListener('click', () => { s[key] = !s[key]; t.setAttribute('aria-checked', String(s[key])); this.act.uiSound(); changed(); });
@@ -241,6 +241,7 @@ export class Screens {
       h('h2', {}, 'Default match format'),
       seg<Format>('Default format', [[1, 'Single bout'], [3, 'Best of 3']], s.format, (v) => { s.format = v; this.formatChoice = v; changed(); }, 'set-format'),
       h('h2', {}, 'Sound'),
+      toggle('muted', 'Mute all sound', 'Your volume levels are kept'),
       slider('volSfx', 'Sound effects'),
       slider('volMusic', 'Music & crowd'),
       slider('volAnnouncer', 'Announcer'),

@@ -23,6 +23,10 @@ export class Hud {
   private chant: HTMLElement;
   private last = new Map<string, string | number | boolean>();
   private bannerTimer = 0;
+  private cap: HTMLElement;
+  private kickLbl: HTMLElement;
+  private capKey: string | null = null;
+  private capTimers: number[] = [];
 
   constructor(root: HTMLElement, onPause: () => void) {
     this.el = document.createElement('div');
@@ -36,7 +40,8 @@ export class Hud {
       </div>
       <div class="banner" id="banner" aria-live="assertive"></div>
       <div class="chant" id="chant" hidden></div>
-      <div class="kickout" id="kickout" hidden><div class="lbl">FLICK UP TO KICK OUT!</div><div class="arc"><div class="zone"></div><div class="needle"></div></div></div>
+      <div class="caption" id="caption" aria-live="polite" hidden></div>
+      <div class="kickout" id="kickout" hidden><div class="lbl" id="kick-lbl">FLICK UP TO KICK OUT!</div><div class="arc"><div class="zone"></div><div class="needle"></div></div></div>
       <div class="trail" id="trail"></div>
       <button type="button" class="icon-btn" id="pause-btn" aria-label="Pause">II</button>`;
     root.append(this.el);
@@ -54,6 +59,8 @@ export class Hud {
     this.needle = this.kick.querySelector('.needle')!;
     this.trail = this.el.querySelector('#trail')!;
     this.chant = this.el.querySelector('#chant')!;
+    this.cap = this.el.querySelector('#caption')!;
+    this.kickLbl = this.el.querySelector('#kick-lbl')!;
     this.el.querySelector('#pause-btn')!.addEventListener('click', onPause);
   }
 
@@ -109,8 +116,8 @@ export class Hud {
       this.clock.className = `clock ${v.phase}`;
       this.phase.textContent = PHASE_LABEL[v.phase];
     });
-    // kick-out arc: only for YOU while pinned
-    const pinnedMe = !!v.pin && v.pin.pinner === 1;
+    // kick-out arc: only for YOU while pinned, and only while the bout is still live
+    const pinnedMe = !!v.pin && v.pin.pinner === 1 && v.result === -1;
     this.set('kick', pinnedMe, () => (this.kick.hidden = !pinnedMe));
     if (pinnedMe && v.pin) {
       this.zone.style.left = `${v.pin.sweet[0] * 100}%`;
@@ -126,6 +133,39 @@ export class Hud {
     void this.banner.offsetWidth; // restart the pop animation
     this.banner.classList.add('show');
     this.bannerTimer = window.setTimeout(() => this.banner.classList.remove('show'), ms);
+  }
+
+  /** Keyboard players kick out with Space (§5.1); touch players flick up. */
+  setKickPrompt(keyboard: boolean) {
+    this.set('kickLbl', keyboard, () => (this.kickLbl.textContent = keyboard ? 'PRESS SPACE TO KICK OUT!' : 'FLICK UP TO KICK OUT!'));
+  }
+
+  /** Announcer captions from the audio engine (§15.3). Shown after `delaySec`, withdrawn if the sound is. */
+  caption(key: string, text: string, delaySec = 0, ms = 1400) {
+    this.capTimers.push(window.setTimeout(() => {
+      this.capKey = key;
+      this.cap.textContent = text;
+      this.cap.hidden = false;
+      this.capTimers.push(window.setTimeout(() => { if (this.capKey === key) this.clearCaption(); }, ms));
+    }, delaySec * 1000));
+  }
+
+  retractCaption(key: string) {
+    if (this.capKey === key) this.clearCaption();
+  }
+
+  clearCaption() {
+    this.capKey = null;
+    this.cap.hidden = true;
+    this.cap.textContent = '';
+  }
+
+  /** New bout / leaving the fight: drop pending captions and the kick-out prompt. */
+  resetBout() {
+    for (const t of this.capTimers.splice(0)) clearTimeout(t);
+    this.clearCaption();
+    this.kick.hidden = true;
+    this.last.delete('kick');
   }
 
   setChant(text: string | null) {
