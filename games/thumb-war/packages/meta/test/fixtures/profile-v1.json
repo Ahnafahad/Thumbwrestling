@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "playerId": "P040G2081040G2081",
+  "createdAt": 1799064000000,
+  "auth": {
+    "deviceSecretHash": "8d0eaf860aba00b7565144182225a1e73f574d8593f3926f0ab0d364d17c91c8",
+    "backupKeyHash": "0c686438ba6e6da2c3dda7231262e5a786dad2e4a63fa6245f0186b18a93616e",
+    "backupFailures": 0,
+    "backupLockedUntil": 0
+  },
+  "trophies": 154,
+  "trophiesBest": 166,
+  "coins": 254,
+  "coinsEarnedTotal": 354,
+  "coinsSpentTotal": 100,
+  "daily": {
+    "day": 20822,
+    "firstWinClaimed": true,
+    "matchCoins": 204
+  },
+  "stats": {
+    "matches": 12,
+    "wins": 9,
+    "losses": 3,
+    "draws": 0
+  },
+  "roadClaimed": [
+    "road-100"
+  ],
+  "inventory": {
+    "cosmetics": [
+      "wrap-01"
+    ],
+    "styles": [
+      "classic"
+    ]
+  },
+  "equipped": {
+    "style": "classic",
+    "cosmetics": {
+      "wrap": "wrap-01"
+    }
+  },
+  "flags": {
+    "tip.lunge": 2
+  },
+  "ledger": [
+    {
+      "key": "m:fixture-0000",
+      "at": 1799063280000,
+      "trophies": 30,
+      "coins": 70
+    },
+    {
+      "key": "m:fixture-0001",
+      "at": 1799063340000,
+      "trophies": 18,
+      "coins": 20
+    },
+    {
+      "key": "m:fixture-0002",
+      "at": 1799063400000,
+      "trophies": 18,
+      "coins": 20
+    },
+    {
+      "key": "m:fixture-0003",
+      "at": 1799063460000,
+      "trophies": -20,
+      "coins": 8
+    },
+    {
+      "key": "m:fixture-0004",
+      "at": 1799063520000,
+      "trophies": 18,
+      "coins": 20
+    },
+    {
+      "key": "m:fixture-0005",
+      "at": 1799063580000,
+      "trophies": 18,
+      "coins": 20
+    },
+    {
+      "key": "m:fixture-0006",
+      "at": 1799063640000,
+      "trophies": 30,
+      "coins": 20
+    },
+    {
+      "key": "m:fixture-0007",
+      "at": 1799063700000,
+      "trophies": -12,
+      "coins": 8
+    },
+    {
+      "key": "m:fixture-0008",
+      "at": 1799063760000,
+      "trophies": 18,
+      "coins": 20
+    },
+    {
+      "key": "m:fixture-0009",
+      "at": 1799063820000,
+      "trophies": 30,
+      "coins": 20
+    },
+    {
+      "key": "m:fixture-0010",
+      "at": 1799063880000,
+      "trophies": 18,
+      "coins": 20
+    },
+    {
+      "key": "m:fixture-0011",
+      "at": 1799063940000,
+      "trophies": -12,
+      "coins": 8
+    },
+    {
+      "key": "p:fixture-buy-0001",
+      "at": 1799064000000,
+      "trophies": 0,
+      "coins": -100,
+      "ref": "wrap-01"
+    }
+  ]
+}
