@@ -3,38 +3,43 @@
   "machine": "4 × Intel(R) Xeon(R) Processor @ 2.80GHz, local workerd via Miniflare",
   "players": 400,
   "matches": 200,
-  "seconds": 24.684,
+  "seconds": 10.059,
   "perMatch": {
     "workerRequests": 6,
-    "doRequestsIfEveryMessageCounts": 13.04,
-    "doRequestsBilledAt20to1": 7.33,
-    "rowsWritten": 12.11,
-    "rowsRead": 17.04,
-    "workerdCpuMs": 24.85
+    "doRequestsIfEveryMessageCounts": 15.01,
+    "doRequestsBilledAt20to1": 9.31,
+    "rowsWritten": 15.07,
+    "rowsRead": 25,
+    "workerdCpuMs": 26
   },
   "latencyMs": {
     "queue": {
-      "p50": 30,
-      "p95": 160,
-      "max": 15008
+      "p50": 162,
+      "p95": 454,
+      "max": 616
     },
     "signaling": {
-      "p50": 19,
-      "p95": 51,
-      "max": 151
+      "p50": 187,
+      "p95": 482,
+      "max": 624
     },
     "verify": {
-      "p50": 8,
-      "p95": 21,
-      "max": 95
+      "p50": 156,
+      "p95": 415,
+      "max": 638
     }
+  },
+  "newAccount": {
+    "doRequests": 1,
+    "rowsWritten": 1,
+    "bytes": 563
   },
   "lonely25s": {
     "alarms": 1,
     "rowsWritten": 2
   },
   "fullQueue": {
-    "joinMs": 3,
+    "joinMs": 7,
     "refused": 503
   },
   "raw": {
@@ -43,18 +48,30 @@
       "fetches": 800,
       "messages": 800,
       "alarms": 200,
-      "rowsRead": 3200,
-      "rowsWritten": 2414,
-      "busyMs": 1216
+      "rowsRead": 4400,
+      "rowsWritten": 2612,
+      "bytesWritten": 0,
+      "busyMs": 11105
     },
     "matchmaker": {
       "objects": 1,
       "fetches": 400,
-      "messages": 402,
-      "alarms": 6,
-      "rowsRead": 208,
-      "rowsWritten": 8,
-      "busyMs": 172
+      "messages": 400,
+      "alarms": 1,
+      "rowsRead": 200,
+      "rowsWritten": 1,
+      "bytesWritten": 0,
+      "busyMs": 238
+    },
+    "player": {
+      "objects": 408,
+      "fetches": 800,
+      "messages": 0,
+      "alarms": 0,
+      "rowsRead": 800,
+      "rowsWritten": 800,
+      "bytesWritten": 486000,
+      "busyMs": 220
     }
   }
 }

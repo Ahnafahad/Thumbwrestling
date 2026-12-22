@@ -42,16 +42,25 @@ async function playMatches() {
     const signaling: number[] = [];
     const verify: number[] = [];
     let wsMessages = 0;
+    let rewarded = 0;
     const outcomes: string[] = [];
+    // Accounts first; their cost is reported on its own, not as part of a match.
+    const tickets: string[] = [];
+    for (let i = 0; i < PLAYERS; i += 50) {
+      const made = await Promise.all(Array.from({ length: 50 }, () => api.http('/player', { method: 'POST' }).then((r) => r.json() as any)));
+      tickets.push(...made.map((p) => p.ticket));
+    }
+    const accounts = (await stats(mf)).player;
+    const httpBefore = api.requests;
     const cpu0 = workerdCpu();
     const t0 = Date.now();
     const player = async (i: number) => {
       await sleep((i / PLAYERS) * ARRIVAL_WINDOW_MS);
       const joined = performance.now();
-      const mm = await api.ws('/mm?v=mock-1');
-      // Roughly bell-shaped trophies around 500.
-      const trophies = 200 + ((i * 37) % 200) + ((i * 91) % 200) + ((i * 53) % 200);
-      mm.send({ t: 'join', pref: (['bo1', 'bo3', 'any'] as const)[i % 3], trophies });
+      const mm = await api.ws(`/mm?v=mock-1&ticket=${tickets[i]}`);
+      // The claim is ignored: the ticket says everyone has 0 trophies.
+      const claimed = 200 + ((i * 37) % 200) + ((i * 91) % 200) + ((i * 53) % 200);
+      mm.send({ t: 'join', pref: (['bo1', 'bo3', 'any'] as const)[i % 3], trophies: claimed });
       let m: any;
       do {
         m = await mm.next(60_000);
@@ -75,12 +84,13 @@ async function playMatches() {
       const v: any = await (await api.verify(m.token, replay(j.seed, { fmt: m.fmt }))).json();
       verify.push(performance.now() - t);
       outcomes.push(v.status ?? JSON.stringify(v));
+      if (v.status === 'verified') rewarded += v.reward?.coinsDelta > 0 ? 1 : 0;
     };
     await Promise.all(Array.from({ length: PLAYERS }, (_, i) => player(i)));
     const cpuS = workerdCpu() - cpu0;
     const seconds = (Date.now() - t0) / 1000;
     await sleep(17_000); // every room expires, so its alarm and deletes are counted
-    return { http: api.requests, wsMessages, cpuS, seconds, outcomes, wait: pct(wait), signaling: pct(signaling), verify: pct(verify), server: await stats(mf) };
+    return { accounts, http: api.requests - httpBefore, wsMessages, cpuS, seconds, outcomes, rewarded, wait: pct(wait), signaling: pct(signaling), verify: pct(verify), server: await stats(mf) };
   } finally {
     await mf.dispose();
   }
@@ -131,14 +141,17 @@ it('load and cost', async () => {
   const count = (s: string) => m.outcomes.filter((o) => o === s).length;
   expect(count('pending') + count('verified')).toBe(PLAYERS);
   expect(count('verified')).toBe(matches);
+  expect(m.rewarded).toBe(matches);
   const { room, matchmaker: mm } = m.server;
+  const pay = Object.fromEntries(Object.entries(m.server.player).map(([k, v]) => [k, (v as number) - m.accounts[k]])) as any;
+  expect(pay.rowsWritten).toBe(PLAYERS); // everyone paid exactly once
   const per = (n: number) => Math.round((n / matches) * 100) / 100;
   const perMatch = {
     workerRequests: per(m.http),
-    doRequestsIfEveryMessageCounts: per(room.fetches + mm.fetches + room.messages + mm.messages + room.alarms + mm.alarms),
-    doRequestsBilledAt20to1: per(room.fetches + mm.fetches + (room.messages + mm.messages) / 20 + room.alarms + mm.alarms),
-    rowsWritten: per(room.rowsWritten + mm.rowsWritten),
-    rowsRead: per(room.rowsRead + mm.rowsRead),
+    doRequestsIfEveryMessageCounts: per(pay.fetches + room.fetches + mm.fetches + room.messages + mm.messages + room.alarms + mm.alarms),
+    doRequestsBilledAt20to1: per(pay.fetches + room.fetches + mm.fetches + (room.messages + mm.messages) / 20 + room.alarms + mm.alarms),
+    rowsWritten: per(pay.rowsWritten + room.rowsWritten + mm.rowsWritten),
+    rowsRead: per(pay.rowsRead + room.rowsRead + mm.rowsRead),
     workerdCpuMs: per(m.cpuS * 1000),
   };
   const result = {
@@ -146,6 +159,7 @@ it('load and cost', async () => {
     machine: `${cpus().length} × ${cpus()[0]!.model}, local workerd via Miniflare`,
     players: PLAYERS, matches, seconds: m.seconds, perMatch,
     latencyMs: { queue: m.wait, signaling: m.signaling, verify: m.verify },
+    newAccount: { doRequests: m.accounts.fetches / PLAYERS, rowsWritten: m.accounts.rowsWritten / PLAYERS, bytes: Math.round(m.accounts.bytesWritten / PLAYERS) },
     lonely25s: { alarms: lonely.alarms, rowsWritten: lonely.rowsWritten },
     fullQueue: full, raw: m.server,
   };
